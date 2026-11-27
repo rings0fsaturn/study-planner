@@ -45,7 +45,7 @@ It turns the counterexample into the shortest path in plain words.
 
 ## Current verdict
 
-Verified against `SyncEngine.ts` in the F1 fix commit, whose parent is `988c2ce`.
+Verified against `SyncEngine.ts` at commit `0c81d23`.
 
 F1 was a duplicated history on a fresh-device restore, and it is fixed.
 The fix is that `saveSnapshot` pulls the delta before it reads the payload (`SyncEngine.ts:382` before `:385`), so the snapshot's cursor covers every row it contains.
