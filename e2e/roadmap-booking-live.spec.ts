@@ -12,11 +12,13 @@ import { test, expect, type Page } from '@playwright/test';
  * every sheet via the backdrop without committing any event.
  *
  * Credentials come from env so they are not committed:
- *   E2E_LIVE_EMAIL / E2E_LIVE_PASSWORD  (falls back to the shared dev account).
+ *   E2E_LIVE_EMAIL / E2E_LIVE_PASSWORD  (required; the spec skips when unset).
  */
 const APP_URL = 'http://localhost:5173';
-const EMAIL = process.env.E2E_LIVE_EMAIL ?? 'iamrohitsaji@gmail.com';
-const PASSWORD = process.env.E2E_LIVE_PASSWORD ?? '123456';
+const EMAIL = process.env.E2E_LIVE_EMAIL ?? '';
+const PASSWORD = process.env.E2E_LIVE_PASSWORD ?? '';
+
+test.skip(!EMAIL || !PASSWORD, 'E2E_LIVE_EMAIL / E2E_LIVE_PASSWORD not set');
 
 async function signIn(page: Page): Promise<void> {
   await page.goto(`${APP_URL}/study/sign-in`);

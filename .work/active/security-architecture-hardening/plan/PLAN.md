@@ -95,7 +95,7 @@ The queue payload has one fewer field that can drift.
 
 ### Depends on
 
-- [ ] none
+- [x] none
 
 ### Files
 
@@ -117,10 +117,10 @@ The spec skips honestly instead of signing in with a fallback.
 ### Verification
 
 - [ ] Unit. No source file matches the shared-account email pattern.
-- [ ] Live. Run the spec with `E2E_LIVE_EMAIL` unset. Pass when it is skipped with the credential annotation, not failed.
+- [x] Live. Run the spec with `E2E_LIVE_EMAIL` unset. Pass when it is skipped with the credential annotation, not failed.
 - [ ] Live. Run the spec with the new credential in env. Pass when it signs in and completes.
 - [ ] Live. Sign in with the old credential. Pass when it is rejected.
-- [ ] Performance. Not applicable. No runtime path changes.
+- [x] Performance. Not applicable. No runtime path changes.
 
 ## P1. Event write seam
 
