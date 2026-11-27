@@ -66,6 +66,10 @@ export class SyncEngine {
   // queue rows twice.
   private flushInFlight: Promise<void> | null = null;
 
+  // Prevents overlapping pulls (snapshot, restore, visibility) from appending
+  // the same foreign rows twice.
+  private pullInFlight: Promise<number> | null = null;
+
   constructor(
     private supabase: SupabaseClientLike,
     private eventStore: EventStore,
@@ -265,7 +269,15 @@ export class SyncEngine {
 
   async pullAndMerge(): Promise<number> {
     if (this.destroyed) return 0;
+    if (this.pullInFlight) return this.pullInFlight;
 
+    this.pullInFlight = this.doPullAndMerge().finally(() => {
+      this.pullInFlight = null;
+    });
+    return this.pullInFlight;
+  }
+
+  private async doPullAndMerge(): Promise<number> {
     const lastPulledId = await this.getLastPulledId();
 
     this.notifyState({ status: 'syncing', lastError: null });
@@ -356,7 +368,27 @@ export class SyncEngine {
     // abort. We must not snapshot a state that's inconsistent with the server.
     if (this.state.status === 'error') return;
 
+    // ── INDUSTRY RULE ────────────────────────────────────────────────────────
+    // Pull the delta before capturing the snapshot.
+    //
+    // The flush above assigned remote ids to our own events. lastPulledId still
+    // points before those rows, so a snapshot taken now would hold events whose
+    // remote ids sit above its asOfRemoteId. A restoring client would then pull
+    // those rows again and keep a second copy of each. Advancing the cursor
+    // straight to our own inserted ids is not enough either: another device can
+    // insert between the old cursor and those ids, and skipping it loses history.
+    // pullAndMerge consumes every row in between, including other devices' rows.
+    // ────────────────────────────────────────────────────────────────────────
+    await this.pullAndMerge();
+    if (this.getState().status === 'error') return;
+
     const events = await this.eventStore.getAll();
+
+    // A write can land between the pull and this read. That event has no remote
+    // id yet, so the payload would again claim less than it holds. The next
+    // flush schedules another snapshot, so leave this one to it.
+    if ((await this.eventStore.table('sync_queue').count()) > 0) return;
+
     const lastPulledId = await this.getLastPulledId();
 
     const snapshot: SnapshotPayload = {

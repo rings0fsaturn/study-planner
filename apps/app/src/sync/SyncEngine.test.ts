@@ -342,6 +342,17 @@ describe('SyncEngine', () => {
   });
 
   describe('pullAndMerge', () => {
+    it('does not duplicate a foreign event when two pulls overlap', async () => {
+      fakeSupabase._events.push(
+        { id: 1, user_id: userId, kind: 'RoadmapCreated', payload: { roadmapId: 'r1' }, client_id: 'other-client', device_local_id: 1, created_at: '2024-01-15T08:00:00Z' }
+      );
+
+      const engine = createEngine();
+      await Promise.all([engine.pullAndMerge(), engine.pullAndMerge()]);
+
+      expect(await eventStore.getAll()).toHaveLength(1);
+    });
+
     it('fetches only events with id > lastPulledId', async () => {
       // Seed remote with events from another device
       fakeSupabase._events.push(
@@ -555,7 +566,7 @@ describe('SyncEngine', () => {
       const payload = JSON.parse(text);
 
       expect(payload.schemaVersion).toBe(1);
-      expect(payload.asOfRemoteId).toBe(0);
+      expect(payload.asOfRemoteId).toBe(2);
       expect(payload.events).toHaveLength(2);
       expect(payload.events[0].kind).toBe('SessionLogged');
       expect(payload.events[0].payload.duration).toBe(30);
@@ -575,6 +586,35 @@ describe('SyncEngine', () => {
       const payload = JSON.parse(await blob.text());
 
       expect(payload.asOfRemoteId).toBe(5);
+    });
+  });
+
+  describe('snapshot cursor', () => {
+    it('covers its own flushed events so a second device does not duplicate them', async () => {
+      const writer = createEngine();
+      await writer.logEvent('RoadmapCreated', { roadmapId: 'r1' });
+      await writer.logEvent('MaterialAdded', { materialId: 'm1' });
+      await writer.flushQueue();
+      await writer.saveSnapshot();
+
+      const second = createEventStore(`${userId}-device-two`);
+      await second.db.open();
+      const engine2 = new SyncEngine(
+        fakeSupabase as unknown as SupabaseClientLike,
+        second.eventStore,
+        userId,
+        'second-client',
+        undefined,
+        '',
+      );
+      engines.push(engine2);
+
+      await engine2.restoreFromCloud();
+
+      const events = await second.eventStore.getAll();
+      expect(events.map(e => e.kind).sort()).toEqual(['MaterialAdded', 'RoadmapCreated']);
+
+      second.db.close();
     });
   });
 
