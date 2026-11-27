@@ -71,15 +71,13 @@ class FakeUserClient:
                 raise IngestionError("conflict", "assessment with this client id already exists")
         self.assessments[row["id"]] = row
 
-    def enqueue_generation(
-        self, assessment_id: str, job_id: str, material_id: str, correlation_id: str
-    ) -> dict:
+    def enqueue_generation(self, assessment_id: str, job_id: str, correlation_id: str) -> dict:
         if assessment_id not in self.assessments:
             raise IngestionError("not_found", "assessment not found")
         row = {
             "id": job_id,
             "user_id": self.assessments[assessment_id]["user_id"],
-            "material_id": material_id,
+            "material_id": self.assessments[assessment_id]["material_id"],
             "kind": "generation",
             "status": "queued",
             "attempt": 1,
@@ -954,7 +952,7 @@ def test_generation_job_readable_through_jobs_endpoint(_override_client: FakeUse
         "created_at": "2026-08-14T00:00:00Z",
         "updated_at": "2026-08-14T00:00:00Z",
     }
-    _override_client.enqueue_generation("a1", "job-gen-1", "mat-1", "corr-1")
+    _override_client.enqueue_generation("a1", "job-gen-1", "corr-1")
     response = asyncio.run(_request("GET", "/v1/jobs/job-gen-1"))
     assert response.status_code == 200
     body = response.json()

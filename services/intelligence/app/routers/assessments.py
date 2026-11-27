@@ -344,7 +344,7 @@ def generate_assessment(
                 "correlation_id": correlation_id,
             }
         )
-        job_row = client.enqueue_generation(assessment_id, job_id, material_id, correlation_id)
+        job_row = client.enqueue_generation(assessment_id, job_id, correlation_id)
     except IngestionError as exc:
         return service_error(request, exc)
     return JSONResponse(status_code=202, content=async_job_from_row(job_row))
@@ -384,7 +384,7 @@ def regenerate_assessment(
     job_id = str(uuid.uuid4())
     correlation_id = str(uuid.uuid4())
     try:
-        job_row = client.enqueue_generation(assessmentId, job_id, material_id, correlation_id)
+        job_row = client.enqueue_generation(assessmentId, job_id, correlation_id)
     except IngestionError as exc:
         return service_error(request, exc)
     return JSONResponse(status_code=202, content=async_job_from_row(job_row))

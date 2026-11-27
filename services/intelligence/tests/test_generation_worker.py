@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 
 import pytest
 
@@ -221,7 +222,7 @@ def test_happy_path_inserts_question_and_marks_ready() -> None:
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     processed = make_worker(repo, queue, adapter, telemetry).run_once()
@@ -254,6 +255,50 @@ def test_happy_path_inserts_question_and_marks_ready() -> None:
     assert not queue.queues["assessment_generate"]
 
 
+def test_material_identity_comes_from_the_assessment_row() -> None:
+    """The queue cannot point the assessment at a different material (S1)."""
+    repo = FakeGenerationRepo()
+    repo.seed(assessment(), material())
+    queue = FakeQueue()
+    adapter = FakeAdapter([ok_response()])
+    telemetry = FakeTelemetry()
+    # A crafted payload naming another material must not steer the worker.
+    queue.send(
+        "assessment_generate",
+        {"jobId": "j1", "assessmentId": "a1", "materialId": "m-other", "correlationId": "corr-1"},
+    )
+
+    make_worker(repo, queue, adapter, telemetry).run_once()
+
+    assert len(repo.completed) == 1
+    assert repo.completed[0][0]["material_id"] == "m1"
+    assert adapter.calls != []
+
+
+def test_foreign_material_owner_fails_closed_without_a_provider_call() -> None:
+    """Defense in depth: an assessment pointing at a foreign material dies (S1)."""
+    repo = FakeGenerationRepo()
+    repo.seed(assessment(), replace(material(), owner_id="u2"))
+    queue = FakeQueue()
+    adapter = FakeAdapter([])
+    telemetry = FakeTelemetry()
+    queue.send(
+        "assessment_generate",
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
+    )
+
+    make_worker(repo, queue, adapter, telemetry).run_once()
+
+    assert adapter.calls == []
+    assert repo.completed == []
+    assert repo.assessment_updates[-1][0] == "a1"
+    assert repo.assessment_updates[-1][1] == "failed"
+    assert repo.assessment_updates[-1][2][0]["code"] == "validation_failed"
+    assert repo.job_updates[-1]["status"] == "failed"
+    assert repo.job_updates[-1]["error_code"] == "validation_failed"
+    assert not queue.queues["assessment_generate"]
+
+
 def test_redelivered_message_for_terminal_assessment_is_dropped() -> None:
     repo = FakeGenerationRepo()
     seeded = assessment()
@@ -264,7 +309,7 @@ def test_redelivered_message_for_terminal_assessment_is_dropped() -> None:
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     make_worker(repo, queue, adapter, telemetry).run_once()
@@ -284,7 +329,7 @@ def test_quota_failure_fails_job_retryable_and_keeps_assessment_generating(
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     with caplog.at_level(logging.WARNING, logger="generation.worker"):
@@ -319,7 +364,7 @@ def test_timeout_fails_job_retryable() -> None:
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     make_worker(repo, queue, adapter, telemetry).run_once()
@@ -341,7 +386,7 @@ def test_unsupported_request_fails_job_non_retryable() -> None:
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     make_worker(repo, queue, adapter, telemetry).run_once()
@@ -367,7 +412,7 @@ def test_safety_block_fails_assessment_with_warning(
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     with caplog.at_level(logging.WARNING, logger="generation.worker"):
@@ -417,7 +462,7 @@ def test_malformed_output_repairs_and_succeeds(
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     with caplog.at_level(logging.INFO, logger="generation.worker"):
@@ -461,7 +506,7 @@ def test_malformed_output_repair_exhausted_fails_assessment(
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     with caplog.at_level(logging.WARNING, logger="generation.worker"):
@@ -502,7 +547,7 @@ def test_objective_repair_failure_resamples_and_succeeds(
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     with caplog.at_level(logging.INFO, logger="generation.worker"):
@@ -534,7 +579,7 @@ def test_repair_exhausted_names_the_repeated_gate() -> None:
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     make_worker(repo, queue, adapter, telemetry).run_once()
@@ -561,7 +606,7 @@ def test_repair_malformed_response_names_the_reason() -> None:
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     make_worker(repo, queue, adapter, telemetry).run_once()
@@ -582,7 +627,7 @@ def test_format_failure_repairs_and_succeeds(
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     with caplog.at_level(logging.INFO, logger="generation.worker"):
@@ -605,7 +650,7 @@ def test_citation_drop_fails_without_repair() -> None:
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     make_worker(repo, queue, adapter, telemetry).run_once()
@@ -626,7 +671,7 @@ def test_unverified_quote_warning_lands_on_ready_assessment() -> None:
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     make_worker(repo, queue, adapter, telemetry).run_once()
@@ -658,7 +703,7 @@ def test_embedder_unavailable_fails_job_retryable(
     )
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     with caplog.at_level(logging.WARNING, logger="generation.worker"):
@@ -711,7 +756,7 @@ def test_non_retryable_context_error_fails_the_assessment(
     )
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     with caplog.at_level(logging.WARNING, logger="generation.worker"):
@@ -750,7 +795,7 @@ def test_unexpected_exception_redelivers_message() -> None:
     )
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     worker.run_once()
@@ -797,7 +842,7 @@ def test_written_recipe_uses_written_schema_and_accepts_written_row() -> None:
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     make_worker(repo, queue, adapter, telemetry).run_once()
@@ -853,7 +898,7 @@ def test_written_answer_block_drops_unexpected_provider_keys() -> None:
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     make_worker(repo, queue, adapter, telemetry).run_once()
@@ -878,7 +923,7 @@ def test_written_format_failure_repairs_with_written_schema() -> None:
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     make_worker(repo, queue, adapter, telemetry).run_once()
@@ -913,7 +958,7 @@ def test_written_repair_failure_resamples_and_succeeds(
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     with caplog.at_level(logging.INFO, logger="generation.worker"):
@@ -942,7 +987,7 @@ def test_written_repair_exhausted_fails_assessment_malformed() -> None:
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     make_worker(repo, queue, adapter, telemetry).run_once()
@@ -976,7 +1021,7 @@ def test_written_repair_malformed_response_names_the_reason() -> None:
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     make_worker(repo, queue, adapter, telemetry).run_once()
@@ -995,7 +1040,7 @@ def test_written_citation_drop_fails_without_repair() -> None:
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     make_worker(repo, queue, adapter, telemetry).run_once()
@@ -1013,7 +1058,7 @@ def test_written_quota_failure_keeps_assessment_generating() -> None:
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
 
     make_worker(repo, queue, adapter, telemetry).run_once()
@@ -1056,7 +1101,7 @@ def scoped_chunks(count: int) -> list[RetrievedChunk]:
 def scoped_worker(repo, queue, adapter, telemetry, context_builder) -> GenerationWorker:
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
     return GenerationWorker(
         repo=repo,
@@ -1170,7 +1215,7 @@ def test_a_message_for_a_deleted_assessment_is_archived_not_retried() -> None:
     telemetry = FakeTelemetry()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a-gone", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a-gone", "correlationId": "corr-1"},
     )
 
     processed = make_worker(repo, queue, adapter, telemetry).run_once()
@@ -1190,7 +1235,7 @@ def test_a_retryable_storage_fault_redelivers_then_archives_at_the_cap() -> None
     queue = FakeQueue()
     queue.send(
         "assessment_generate",
-        {"jobId": "j1", "assessmentId": "a1", "materialId": "m1", "correlationId": "corr-1"},
+        {"jobId": "j1", "assessmentId": "a1", "correlationId": "corr-1"},
     )
     worker = make_worker(repo, queue, FakeAdapter([]), FakeTelemetry())
 

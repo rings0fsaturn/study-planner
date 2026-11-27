@@ -430,9 +430,8 @@ class GenerationWorker:
         payload = message.payload
         job_id = str(payload.get("jobId") or "")
         assessment_id = str(payload.get("assessmentId") or "")
-        material_id = str(payload.get("materialId") or "")
         correlation_id = str(payload.get("correlationId") or "")
-        if not (job_id and assessment_id and material_id):
+        if not (job_id and assessment_id):
             logger.error("generation message missing identity fields: %s", payload)
             self._queue.complete(GENERATION_QUEUE, message.msg_id, False)
             return
@@ -446,6 +445,10 @@ class GenerationWorker:
             logger.info("generation message for terminal assessment %s dropped", assessment_id)
             self._queue.complete(GENERATION_QUEUE, message.msg_id, True)
             return
+        # S1: the assessment row is the only owner of material identity. The
+        # queue carries no material id, so a crafted payload cannot point this
+        # job at another user's material.
+        material_id = str(assessment.get("material_id") or "")
         material = self._repo.get_material(material_id)
         recipe = assessment.get("recipe") or {}
         difficulty = int(recipe.get("difficulty") or 3)
@@ -503,6 +506,26 @@ class GenerationWorker:
                 error_message="assessment owner is unknown",
                 retryable=False,
                 outcome="provider_error",
+                latency_ms=0.0,
+                repair_attempted=False,
+                message_id=message.msg_id,
+            )
+            return
+        if material.owner_id != blueprint.owner_id:
+            # Defense in depth for S1: an assessment row that references a
+            # material owned by someone else must never reach the provider.
+            self._fail_assessment(
+                blueprint,
+                warnings=[
+                    {
+                        "code": "validation_failed",
+                        "message": "assessment material owner mismatch",
+                    }
+                ],
+                error_code="validation_failed",
+                error_message="assessment material owner mismatch",
+                retryable=False,
+                outcome=outcome_for_error_code("validation_failed"),
                 latency_ms=0.0,
                 repair_attempted=False,
                 message_id=message.msg_id,

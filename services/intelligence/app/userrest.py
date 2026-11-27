@@ -118,15 +118,18 @@ class UserScopedClient:
             )
 
     def enqueue_generation(
-        self, assessment_id: str, job_id: str, material_id: str, correlation_id: str
+        self, assessment_id: str, job_id: str, correlation_id: str
     ) -> dict[str, Any]:
-        """Call the DB-atomic enqueue RPC; returns the job row (row shape)."""
+        """Call the DB-atomic enqueue RPC; returns the job row (row shape).
+
+        The RPC reads the material from the owned assessment (S1), so the
+        caller cannot point a generation at another user's material.
+        """
         response = self._http.post(
             f"{self._base}/rest/v1/rpc/enqueue_assessment_generation",
             json={
                 "p_assessment_id": assessment_id,
                 "p_job_id": job_id,
-                "p_material_id": material_id,
                 "p_correlation_id": correlation_id,
             },
             headers=self._headers(),
