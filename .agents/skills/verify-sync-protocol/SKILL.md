@@ -69,7 +69,7 @@ Pulling the delta is what makes both properties hold.
 |---|---|
 | `Write` | `SyncEngine.logEvent` (`SyncEngine.ts:105`) and `EventStore.append` (`EventStore.ts:36`) |
 | `Flush` | `doFlushQueue` (`SyncEngine.ts:165-266`), insert at `:201`, queue delete at `:204-210` |
-| `WriterPull` | `pullAndMerge` (`SyncEngine.ts:270-343`), overlapping calls coalesce through `pullInFlight` at `:272`, cursor advance at `:326-328` |
+| `WriterPull` | `pullAndMerge` (`SyncEngine.ts:270-346`), overlapping calls coalesce through `pullInFlight` at `:272`, cursor advance at `:334-336` |
 | `ForeignWrite` | another device inserting into the remote `events` table, seen by this device as a foreign row during a pull |
 | `SaveSnapshot` | `saveSnapshot` (`SyncEngine.ts:350-436`), flush at `:365`, pull at `:382`, payload at `:385`, pending-write guard at `:390`, `asOfRemoteId` at `:396` |
 | `Restore` | `doRestoreFromCloud` (`SyncEngine.ts:481-608`), validation at `:563-580`, wipe and append at `:583-592`, cursor at `:595`, delta pull at `:601` |
