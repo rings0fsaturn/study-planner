@@ -9,11 +9,13 @@ describe('EventStore', () => {
   beforeEach(async () => {
     db = new Dexie('StudyTrackerTest');
     db.version(1).stores({
-      events: '++id, kind, createdAt'
+      events: '++id, kind, createdAt',
+      sync_queue: '++id, kind, createdAt, retries'
     });
     eventStore = new EventStore(db);
     await db.open();
     await db.table('events').clear();
+    await db.table('sync_queue').clear();
   });
 
   it('append persists an event and returns its id', async () => {
@@ -25,6 +27,33 @@ describe('EventStore', () => {
 
     expect(typeof id).toBe('number');
     expect(id).toBeGreaterThan(0);
+  });
+
+  it('enqueues every appended event for sync', async () => {
+    const createdAt = '2024-01-15T10:00:00.000Z';
+    const id = await eventStore.append('SessionLogged', { duration: 45 }, createdAt);
+
+    const queue = await db.table('sync_queue').toArray();
+
+    expect(queue).toHaveLength(1);
+    expect(queue[0].kind).toBe('SessionLogged');
+    expect(queue[0].payload).toEqual({ duration: 45 });
+    expect(queue[0].createdAt).toBe(createdAt);
+    expect(queue[0].localId).toBe(id);
+    expect(queue[0].retries).toBe(0);
+  });
+
+  it('rolls back the event when the queue write fails', async () => {
+    db.table('sync_queue').hook('creating', () => {
+      throw new Error('queue write failed');
+    });
+
+    await expect(eventStore.append('SessionLogged', { duration: 45 })).rejects.toThrow(
+      'queue write failed'
+    );
+
+    expect(await db.table('events').count()).toBe(0);
+    expect(await db.table('sync_queue').count()).toBe(0);
   });
 
   it('getAll returns all events in insertion order', async () => {
@@ -100,6 +129,14 @@ describe('EventStore', () => {
       expect(ids).toHaveLength(0);
       const stored = await eventStore.getAll();
       expect(stored).toHaveLength(0);
+    });
+
+    it('adds no sync_queue rows', async () => {
+      await eventStore.bulkAppend([
+        { kind: 'SessionLogged', payload: { duration: 30 }, createdAt: '2024-01-15T10:00:00Z' },
+      ]);
+
+      expect(await db.table('sync_queue').count()).toBe(0);
     });
   });
 

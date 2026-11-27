@@ -3,9 +3,9 @@ _state.md: active/security-architecture-hardening/state.md · Plan: plan/PLAN.md
 
 ## Now / Next
 
-- Doing: closing the S1+S2 phase; code and unit verification complete.
-- Next: operator pushes 035 and rotates the shared account; then P1.
-- Blocked: live push (CLI login-role auth failure) and credential rotation.
+- Doing: closing the P1 phase; code, tests, typecheck, and lint are green.
+- Next: P2, or the independent P3, P6, P8, and P9.
+- Blocked: S1/S2 live boxes need the operator's migration push and credential rotation; P1 live and perf boxes need the real stack.
 
 ## Session log
 
@@ -19,3 +19,9 @@ _state.md: active/security-architecture-hardening/state.md · Plan: plan/PLAN.md
 - 2026-11-27 REVIEW OCR preview plus manual test review and thermo-nuclear pass; no blocking findings.
 - 2026-11-27 COMMIT S1 f360628 fix(intelligence): bind assessment generation to the owned material.
 - 2026-11-27 COMMIT S2 9b1200f fix(e2e): remove the committed credential fallback.
+- 2026-11-27 RED   EventStore queue, rollback, bulkAppend queue, concurrent-flush, and provider-watch tests failed as intended.
+- 2026-11-27 EDIT  EventStore.append writes the event and queue row in one transaction; logEvent no longer writes queue; provider watches sync_queue.
+- 2026-11-27 EDIT  flushQueue coalesces in-flight calls; fixtures for five test files gained the sync_queue table.
+- 2026-11-27 GREEN focused 68 passed; full app suite 1289 passed; typecheck and lint clean.
+- 2026-11-27 REVIEW OCR rule group plus manual review and thermo-nuclear pass; no blocking finding.
+- 2026-11-27 COMMIT P1 pending; plan P1 unit boxes ticked, live and perf boxes stay open.

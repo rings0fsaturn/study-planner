@@ -270,6 +270,35 @@ describe('SyncProvider', () => {
     });
   });
 
+  describe('queue watch', () => {
+    it('flushes a direct EventStore.append that bypasses logEvent', async () => {
+      render(
+        <SyncProvider
+          supabase={fakeSupabase}
+          userId="test-user-123"
+          eventStore={eventStore}
+        >
+          <div data-testid="app-child">app ready</div>
+        </SyncProvider>
+      );
+
+      await waitFor(() => {
+        expect(screen.getByTestId('app-child')).toBeInTheDocument();
+      });
+
+      await eventStore.append('SessionLogged', { duration: 45 });
+
+      await waitFor(
+        () => {
+          expect(fakeSupabase._events).toHaveLength(1);
+        },
+        { timeout: 2000 }
+      );
+      expect(fakeSupabase._events[0].kind).toBe('SessionLogged');
+      expect(await eventStore.table('sync_queue').count()).toBe(0);
+    });
+  });
+
   describe('restoreFromCloud on mount', () => {
     it('calls restoreFromCloud when mounted', async () => {
       const restoreSpy = vi.spyOn(SyncEngine.prototype, 'restoreFromCloud');

@@ -126,7 +126,7 @@ The spec skips honestly instead of signing in with a fallback.
 
 ### Depends on
 
-- [ ] none
+- [x] none
 
 ### Files
 
@@ -166,10 +166,10 @@ A crash between the event write and the queue write can no longer strand an even
 
 ### Verification
 
-- [ ] Unit. `append` writes one `events` row and one `sync_queue` row.
-- [ ] Unit. A forced queue write failure rolls back the event row.
-- [ ] Unit. `logEvent` does not add a second queue row.
-- [ ] Unit. `bulkAppend` adds no queue rows.
+- [x] Unit. `append` writes one `events` row and one `sync_queue` row.
+- [x] Unit. A forced queue write failure rolls back the event row.
+- [x] Unit. `logEvent` does not add a second queue row.
+- [x] Unit. `bulkAppend` adds no queue rows.
 - [ ] Live. Generate an assessment, then query the remote `events` table for `AssessmentCreated`. Pass when one row exists.
 - [ ] Live. Clear IndexedDB in a fresh profile, sign in, and open the Assessment Library. Pass when the pointer is restored from the snapshot.
 - [ ] Performance. Measure 100 sequential `SessionLogged` writes before and after. Pass within 20 percent, with one transaction per write.

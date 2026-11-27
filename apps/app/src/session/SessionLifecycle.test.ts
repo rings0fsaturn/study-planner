@@ -12,6 +12,7 @@ function createTestDb(): { db: Dexie; eventStore: EventStore } {
   const db = new Dexie(DB_NAME);
   db.version(1).stores({
     events: '++id, kind, createdAt',
+    sync_queue: '++id, kind, createdAt, retries',
     activeSession: 'id',
   });
   return { db, eventStore: new EventStore(db) };

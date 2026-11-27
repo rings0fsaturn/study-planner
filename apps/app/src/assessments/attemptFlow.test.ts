@@ -104,6 +104,7 @@ function harness(
   const db = new Dexie(dbName) as AssessmentAttemptsDexie
   db.version(1).stores({
     events: '++id, kind, createdAt',
+    sync_queue: '++id, kind, createdAt, retries',
     assessmentAttempts: 'clientAttemptId, attemptId, questionId, assessmentId, status, submittedAt',
     assessmentContentCache: 'assessmentId',
   })

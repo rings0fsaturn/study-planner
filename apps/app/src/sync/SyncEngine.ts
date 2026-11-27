@@ -62,6 +62,10 @@ export class SyncEngine {
   // from both wiping + bulkAppending the snapshot and duplicating events.
   private restoreInFlight: Promise<void> | null = null;
 
+  // Prevents a scheduled flush and an explicit flush from pushing the same
+  // queue rows twice.
+  private flushInFlight: Promise<void> | null = null;
+
   constructor(
     private supabase: SupabaseClientLike,
     private eventStore: EventStore,
@@ -98,14 +102,6 @@ export class SyncEngine {
     if (this.destroyed) throw new Error('SyncEngine has been destroyed');
 
     const localId = await this.eventStore.append(kind, payload, createdAt);
-
-    await this.eventStore.table('sync_queue').add({
-      kind,
-      payload,
-      createdAt,
-      localId,
-      retries: 0,
-    });
 
     this.writeCount++;
 
@@ -154,7 +150,15 @@ export class SyncEngine {
 
   async flushQueue(): Promise<void> {
     if (this.destroyed) return;
+    if (this.flushInFlight) return this.flushInFlight;
 
+    this.flushInFlight = this.doFlushQueue().finally(() => {
+      this.flushInFlight = null;
+    });
+    return this.flushInFlight;
+  }
+
+  private async doFlushQueue(): Promise<void> {
     if (this.flushTimer) {
       clearTimeout(this.flushTimer);
       this.flushTimer = null;
@@ -691,6 +695,15 @@ export class SyncEngine {
   }
 
   // ─── Public controls ──────────────────────────────────────────────────────
+
+  /**
+   * Schedule a flush for queue rows written outside logEvent, without
+   * shortening an existing retry backoff.
+   */
+  scheduleFlushIfIdle(delayMs = 200): void {
+    if (this.destroyed || this.flushTimer) return;
+    this.scheduleFlush(delayMs);
+  }
 
   async forceSyncNow(): Promise<void> {
     if (this.destroyed) return;

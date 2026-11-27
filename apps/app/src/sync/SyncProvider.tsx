@@ -1,8 +1,10 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { liveQuery } from 'dexie';
 import { SyncEngine } from './SyncEngine';
 import type { SupabaseClientLike, SyncState } from './types';
 import type { EventStore } from '../events/EventStore';
 import { DurabilityHooks } from '../lib/DurabilityHooks';
+import { logger } from '../lib/logger';
 
 const DEFAULT_OPTIONS = {
   visibilityIdleThresholdMs: 5 * 60 * 1000,
@@ -189,6 +191,23 @@ export function SyncProvider({
       clearTimeout(longWaitCopyTimeoutId);
     };
   }, [supabase, userId, eventStore, initialRestoreSafetyTimeoutMs]);
+
+  useEffect(() => {
+    const subscription = liveQuery(() => eventStore.table('sync_queue').count()).subscribe({
+      next: (pendingCount) => {
+        if (pendingCount > 0) {
+          engineRef.current?.scheduleFlushIfIdle();
+        }
+      },
+      error: (err) => {
+        logger.warn('[SyncProvider] sync_queue watch failed', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+      },
+    });
+
+    return () => subscription.unsubscribe();
+  }, [eventStore]);
 
   useEffect(() => {
     const hooks = new DurabilityHooks();

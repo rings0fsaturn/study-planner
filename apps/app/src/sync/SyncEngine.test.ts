@@ -305,6 +305,16 @@ describe('SyncEngine', () => {
       expect(fakeSupabase._events).toHaveLength(0);
     });
 
+    it('coalesces concurrent flushes without pushing an event twice', async () => {
+      const engine = createEngine();
+      await engine.logEvent('SessionLogged', { duration: 45 });
+
+      await Promise.all([engine.flushQueue(), engine.flushQueue()]);
+
+      expect(fakeSupabase._events).toHaveLength(1);
+      expect(await eventStore.table('sync_queue').count()).toBe(0);
+    });
+
     it('transitions state to syncing then idle on success', async () => {
       const engine = createEngine();
       await engine.logEvent('SessionLogged', { duration: 45 });

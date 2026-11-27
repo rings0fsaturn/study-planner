@@ -26,7 +26,10 @@ describe('event constants (#39)', () => {
 
   it('accepts a QuestionAttempted event with an answer-free payload', async () => {
     const db = new Dexie('StudyTrackerEventKindsTest')
-    db.version(1).stores({ events: '++id, kind, createdAt' })
+    db.version(1).stores({
+      events: '++id, kind, createdAt',
+      sync_queue: '++id, kind, createdAt, retries',
+    })
     const store = new EventStore(db)
     await db.open()
 
@@ -49,7 +52,10 @@ describe('event constants (#39)', () => {
 
   it('accepts a QuestionGraded event with the public payload', async () => {
     const db = new Dexie('StudyTrackerGradedKindTest')
-    db.version(1).stores({ events: '++id, kind, createdAt' })
+    db.version(1).stores({
+      events: '++id, kind, createdAt',
+      sync_queue: '++id, kind, createdAt, retries',
+    })
     const store = new EventStore(db)
     await db.open()
 

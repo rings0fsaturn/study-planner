@@ -40,7 +40,22 @@ export class EventStore {
       createdAt,
     };
 
-    return await this.db.table('events').add(event) as number;
+    return await this.db.transaction(
+      'rw',
+      this.db.table('events'),
+      this.db.table('sync_queue'),
+      async () => {
+        const localId = await this.db.table('events').add(event) as number;
+        await this.db.table('sync_queue').add({
+          kind,
+          payload,
+          createdAt,
+          localId,
+          retries: 0,
+        });
+        return localId;
+      }
+    );
   }
 
   async getAll(): Promise<Event[]> {
