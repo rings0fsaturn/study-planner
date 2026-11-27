@@ -17,4 +17,5 @@ _state.md: active/security-architecture-hardening/state.md · Plan: plan/PLAN.md
 - 2026-11-27 FAIL  `db push --dry-run` blocked by `supabase_admin` login-role auth; operator action.
 - 2026-11-27 EDIT  S2 removed the e2e fallback and added the skip gate; skip verified with the credential annotation.
 - 2026-11-27 REVIEW OCR preview plus manual test review and thermo-nuclear pass; no blocking findings.
-- 2026-11-27 COMMIT S1 4281bc8 fix(intelligence): bind assessment generation to the owned material.
+- 2026-11-27 COMMIT S1 f360628 fix(intelligence): bind assessment generation to the owned material.
+- 2026-11-27 COMMIT S2 9b1200f fix(e2e): remove the committed credential fallback.

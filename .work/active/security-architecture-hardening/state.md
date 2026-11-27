@@ -3,7 +3,7 @@ _Plan: active/security-architecture-hardening/plan/PLAN.md · STATUS row: securi
 
 ## Current state & next
 
-- S1 and S2 are code complete and committed separately.
+- S1 and S2 are code complete and committed separately (S1 f360628, S2 9b1200f).
 - S1 unit boxes pass; the direct-RPC unit box, the live box, and the perf box wait for the migration push.
 - S2's skip box and perf box pass; rotation boxes wait for the operator.
 - Next: operator pushes migration 035 and rotates the shared account, then P1 can start.
