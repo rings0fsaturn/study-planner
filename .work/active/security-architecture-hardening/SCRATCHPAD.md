@@ -24,4 +24,4 @@ _state.md: active/security-architecture-hardening/state.md · Plan: plan/PLAN.md
 - 2026-11-27 EDIT  flushQueue coalesces in-flight calls; fixtures for five test files gained the sync_queue table.
 - 2026-11-27 GREEN focused 68 passed; full app suite 1289 passed; typecheck and lint clean.
 - 2026-11-27 REVIEW OCR rule group plus manual review and thermo-nuclear pass; no blocking finding.
-- 2026-11-27 COMMIT P1 pending; plan P1 unit boxes ticked, live and perf boxes stay open.
+- 2026-11-27 COMMIT P1 d03d570 refactor(app): write the event and its queue row in one transaction.

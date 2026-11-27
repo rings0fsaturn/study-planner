@@ -4,7 +4,7 @@ _Plan: active/security-architecture-hardening/plan/PLAN.md · STATUS row: securi
 ## Current state & next
 
 - S1 and S2 are code complete and committed separately (S1 f360628, S2 9b1200f).
-- P1 is code complete and committed: `EventStore.append` owns the atomic event plus queue write, and the provider watches the queue.
+- P1 is code complete and committed (d03d570): `EventStore.append` owns the atomic event plus queue write, and the provider watches the queue.
 - S1 unit boxes pass; the direct-RPC unit box, the live box, and the perf box wait for the migration push.
 - S2's skip box and perf box pass; rotation boxes wait for the operator.
 - P1's four unit boxes pass; its two live boxes and its perf box stay open because they need the real stack.
