@@ -38,6 +38,9 @@ jobs:
           enable-cache: true
       - run: pnpm install --frozen-lockfile
       - run: uv sync --frozen --all-packages
+      - name: Install Playwright browser
+        if: env.TIER == 'nightly'
+        run: pnpm exec playwright install --with-deps chromium
       - name: Write app env for the smoke
         if: env.TIER == 'nightly'
         env:

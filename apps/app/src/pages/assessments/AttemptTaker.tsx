@@ -63,6 +63,13 @@ export function AttemptTaker({
   const [submitError, setSubmitError] = useState<string | null>(null)
   const onWorkChangeRef = useRef(onWorkChange)
   onWorkChangeRef.current = onWorkChange
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const isWritten = question.format === 'written'
   const isCoding = question.format === 'coding'
   // The fourth coding subtype never runs the sandbox (D-01): it renders the
@@ -104,7 +111,9 @@ export function AttemptTaker({
     setFlow(nextFlow)
     void nextFlow
       .listLocalAttempts(assessment.id)
-      .then(setAttempts)
+      .then((rows) => {
+        if (mountedRef.current) setAttempts(rows)
+      })
       .catch((error) => {
         logger.warn('[attempt-taker] local attempts read failed', error)
       })
@@ -126,7 +135,9 @@ export function AttemptTaker({
    * window honours seconds, not milliseconds.
    */
   async function afterSubmit(result: { local: LocalAttemptRow; online: boolean }) {
-    setAttempts(await flow!.listLocalAttempts(assessment.id))
+    const firstAttempts = await flow!.listLocalAttempts(assessment.id)
+    if (!mountedRef.current) return
+    setAttempts(firstAttempts)
     if (!result.online) {
       setPhase('queued-offline')
       setSubmitError(result.local.submitError ?? 'You appear to be offline.')
@@ -140,7 +151,9 @@ export function AttemptTaker({
       assessment.id,
       isWritten ? 'llm_rubric' : isCoding && !isOutputPrediction ? 'judge0' : 'objective',
     )
-    setAttempts(await flow!.listLocalAttempts(assessment.id))
+    const nextAttempts = await flow!.listLocalAttempts(assessment.id)
+    if (!mountedRef.current) return
+    setAttempts(nextAttempts)
     setPhase(
       graded.status === 'graded' ? 'graded' : graded.status === 'failed' ? 'failed' : 'grading',
     )
