@@ -259,22 +259,23 @@
       }
     ],
     "today": "2026-01-10",
+    "startDate": "2026-01-01",
+    "deadline": "2026-01-10",
     "deficit": -300,
     "dayNumber": 9,
     "totalDays": 9
   },
   "projection": {
-    "finishDate": "2026-01-10",
-    "confidenceInterval": [
-      "2026-01-10",
-      "2026-01-11"
-    ]
+    "finishDate": "2026-01-19",
+    "confidenceInterval": null,
+    "basis": "analytic",
+    "provisional": true
   },
   "totalMinutes": 300,
   "totalPlannedMinutes": 600,
   "completionPercentage": 50,
   "verdict": "on-track",
-  "driftPastDeadline": false,
+  "driftPastDeadline": true,
   "upNext": {
     "date": "2026-01-10",
     "dayOfWeek": "Saturday",
@@ -309,8 +310,8 @@
     ]
   },
   "replanContext": {
-    "isPlanDrifted": false,
-    "daysOverDeadline": 0,
+    "isPlanDrifted": true,
+    "daysOverDeadline": 9,
     "pinnedSlotCount": 0,
     "editableSlotCount": 1
   }

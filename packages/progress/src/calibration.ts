@@ -1,50 +1,7 @@
-import type {
-  SessionEvent,
-  ExceptionalTag,
-  RecalibrationResolution,
-  CalibrationState,
-  PromptDetail,
-} from './types'
-import { computeHierarchicalModel, inferTimeOfDay } from './bayesian'
-import { detectRegimeShifts } from './cusum'
-import { analyzeTrend } from './trend'
+import type { SessionEvent, PromptDetail } from './types'
+import { inferTimeOfDay } from './bayesian'
 import { BAYESIAN_PRIOR_MEAN } from './config'
 import { calibrationDenominator, isCalibrationSession } from './calibrationDenominator'
-
-export function computeCalibration(
-  sessions: SessionEvent[],
-  exceptionalTags: ExceptionalTag[],
-  resolutions: RecalibrationResolution[],
-): CalibrationState {
-  const exceptionalIds = new Set<string>()
-  for (const tag of exceptionalTags) {
-    if (tag.exceptional) {
-      exceptionalIds.add(tag.sessionId)
-    } else {
-      exceptionalIds.delete(tag.sessionId)
-    }
-  }
-
-  const bayesianResult = computeHierarchicalModel(sessions, exceptionalIds)
-
-  const cusumResult = detectRegimeShifts(
-    sessions,
-    exceptionalIds,
-    bayesianResult.globalPosterior.mean,
-    resolutions,
-  )
-
-  const trend = analyzeTrend(sessions, exceptionalIds, bayesianResult, cusumResult)
-
-  return {
-    globalMultiplier: bayesianResult.globalMultiplier,
-    globalPosterior: bayesianResult.globalPosterior,
-    roleMultipliers: bayesianResult.roleMultipliers,
-    trend,
-    promptNeeded: cusumResult.promptNeeded,
-    insightsByContext: bayesianResult.insights,
-  }
-}
 
 export function getPromptDetail(
   sessions: SessionEvent[],

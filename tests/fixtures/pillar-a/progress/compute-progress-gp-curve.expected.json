@@ -307,16 +307,17 @@
       }
     ],
     "today": "2026-01-07",
+    "startDate": "2026-01-01",
+    "deadline": "2026-01-14",
     "deficit": -35,
     "dayNumber": 6,
     "totalDays": 13
   },
   "projection": {
-    "finishDate": "2026-01-16",
-    "confidenceInterval": [
-      "2026-01-16",
-      "2026-01-16"
-    ]
+    "finishDate": "2026-01-15",
+    "confidenceInterval": null,
+    "basis": "analytic",
+    "provisional": true
   },
   "totalMinutes": 385,
   "totalPlannedMinutes": 840,
@@ -364,7 +365,7 @@
   },
   "replanContext": {
     "isPlanDrifted": true,
-    "daysOverDeadline": 2,
+    "daysOverDeadline": 1,
     "pinnedSlotCount": 0,
     "editableSlotCount": 8
   }

@@ -52,13 +52,17 @@
     "actual": [],
     "gpCurve": [],
     "today": "2026-01-15",
+    "startDate": "2026-01-01",
+    "deadline": "2026-01-31",
     "deficit": 0,
     "dayNumber": 14,
     "totalDays": 30
   },
   "projection": {
     "finishDate": null,
-    "confidenceInterval": null
+    "confidenceInterval": null,
+    "basis": "analytic",
+    "provisional": true
   },
   "totalMinutes": 0,
   "totalPlannedMinutes": 0,

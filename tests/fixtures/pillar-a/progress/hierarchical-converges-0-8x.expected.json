@@ -15,10 +15,10 @@
   "insights": [
     {
       "role": "anchor",
-      "timeOfDay": "evening",
+      "timeOfDay": "afternoon",
       "multiplier": 0.8000666444518495,
       "sessionCount": 10,
-      "label": "anchor in the evening"
+      "label": "anchor in the afternoon"
     }
   ]
 }

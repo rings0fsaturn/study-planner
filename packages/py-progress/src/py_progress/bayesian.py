@@ -54,11 +54,10 @@ def infer_time_of_day(started_at: str | None) -> TimeOfDay:
 def infer_day_of_week(started_at: str | None) -> DayOfWeek:
     if not started_at:
         return "weekday"
-    if started_at.endswith("Z"):
-        date = datetime.fromisoformat(started_at.replace("Z", "+00:00")).astimezone()
-    else:
-        date = datetime.fromisoformat(started_at)
-    return "weekend" if date.weekday() >= 5 else "weekday"
+    parsed = datetime.fromisoformat(started_at.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=UTC)
+    return "weekend" if parsed.astimezone(UTC).weekday() >= 5 else "weekday"
 
 
 def _compute_empirical_variance(ratios: list[float]) -> float:

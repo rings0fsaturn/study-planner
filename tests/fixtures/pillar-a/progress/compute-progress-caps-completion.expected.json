@@ -153,13 +153,17 @@
       }
     ],
     "today": "2026-01-01",
+    "startDate": "2026-01-01",
+    "deadline": "2026-01-01",
     "deficit": 60,
     "dayNumber": 0,
     "totalDays": 1
   },
   "projection": {
     "finishDate": "2026-01-01",
-    "confidenceInterval": null
+    "confidenceInterval": null,
+    "basis": "analytic",
+    "provisional": true
   },
   "totalMinutes": 120,
   "totalPlannedMinutes": 60,

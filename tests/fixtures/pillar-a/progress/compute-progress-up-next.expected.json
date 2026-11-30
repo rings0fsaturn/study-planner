@@ -221,13 +221,17 @@
       }
     ],
     "today": "2026-01-12",
+    "startDate": "2026-01-10",
+    "deadline": "2026-01-20",
     "deficit": 0,
     "dayNumber": 2,
     "totalDays": 10
   },
   "projection": {
-    "finishDate": null,
-    "confidenceInterval": null
+    "finishDate": "2026-01-16",
+    "confidenceInterval": null,
+    "basis": "analytic",
+    "provisional": true
   },
   "totalMinutes": 60,
   "totalPlannedMinutes": 180,
@@ -263,7 +267,7 @@
   },
   "replanContext": {
     "isPlanDrifted": false,
-    "daysOverDeadline": null,
+    "daysOverDeadline": 0,
     "pinnedSlotCount": 0,
     "editableSlotCount": 2
   }

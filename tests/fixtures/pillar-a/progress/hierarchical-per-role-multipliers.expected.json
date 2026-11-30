@@ -20,17 +20,17 @@
   "insights": [
     {
       "role": "anchor",
-      "timeOfDay": "evening",
+      "timeOfDay": "afternoon",
       "multiplier": 1.1954079140205176,
       "sessionCount": 5,
-      "label": "anchor in the evening"
+      "label": "anchor in the afternoon"
     },
     {
       "role": "practice",
-      "timeOfDay": "evening",
+      "timeOfDay": "afternoon",
       "multiplier": 0.8045920859794823,
       "sessionCount": 5,
-      "label": "practice in the evening"
+      "label": "practice in the afternoon"
     }
   ]
 }

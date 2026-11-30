@@ -155,6 +155,8 @@ class BurnUpData:
     actual: list[CumulativePoint]
     gpCurve: list[GPPoint]
     today: str
+    startDate: str
+    deadline: str
     deficit: float
     dayNumber: int
     totalDays: int

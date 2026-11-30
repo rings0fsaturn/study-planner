@@ -40,7 +40,7 @@ export {
   GP_EXTRAPOLATION_CI_INFLATION,
 } from './config'
 
-export { computeCalibration, getPromptDetail } from './calibration'
+export { getPromptDetail } from './calibration'
 export { computeProgress } from './progress'
 export { calibrationDenominator, isCalibrationSession } from './calibrationDenominator'
 export {

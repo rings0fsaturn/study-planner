@@ -1,22 +1,31 @@
 from __future__ import annotations
 
 import json
-import os
-import time
 from pathlib import Path
 
 import pytest
 
-# Golden fixtures were exported with Vitest using local getHours() (Asia/Kolkata).
-os.environ["TZ"] = "Asia/Kolkata"
-time.tzset()
-
 REPO_ROOT = Path(__file__).resolve().parents[3]
-FIXTURE_DIR = REPO_ROOT / "tests" / "fixtures" / "pillar-a" / "progress"
+FIXTURE_ROOT = REPO_ROOT / "tests" / "fixtures" / "pillar-a"
+FIXTURE_DIRS = (FIXTURE_ROOT / "progress", FIXTURE_ROOT / "progress-python")
+
+
+def _find_case(case_name: str, suffix: str) -> Path:
+    for directory in FIXTURE_DIRS:
+        path = directory / f"{case_name}.{suffix}.json"
+        if path.exists():
+            return path
+    raise FileNotFoundError(f"{case_name}.{suffix}.json")
 
 
 def _fixture_cases() -> list[str]:
-    return sorted(p.stem.replace(".input", "") for p in FIXTURE_DIR.glob("*.input.json"))
+    return sorted(
+        {
+            path.name.replace(".input.json", "")
+            for directory in FIXTURE_DIRS
+            for path in directory.glob("*.input.json")
+        }
+    )
 
 
 def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
@@ -26,11 +35,9 @@ def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
 
 @pytest.fixture
 def fixture_input(case_name: str) -> dict:
-    path = FIXTURE_DIR / f"{case_name}.input.json"
-    return json.loads(path.read_text())
+    return json.loads(_find_case(case_name, "input").read_text())
 
 
 @pytest.fixture
 def fixture_expected(case_name: str):
-    path = FIXTURE_DIR / f"{case_name}.expected.json"
-    return json.loads(path.read_text())
+    return json.loads(_find_case(case_name, "expected").read_text())

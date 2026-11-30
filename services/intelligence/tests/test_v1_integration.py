@@ -31,7 +31,7 @@ ENDPOINT_BY_FN = {
 
 def _fixture_cases() -> list[tuple[str, Path, str]]:
     cases: list[tuple[str, Path, str]] = []
-    for area in ["progress", "roadmap"]:
+    for area in ["progress", "progress-python", "roadmap"]:
         for input_path in sorted((FIXTURE_ROOT / area).glob("*.input.json")):
             payload = json.loads(input_path.read_text())
             endpoint = ENDPOINT_BY_FN.get(payload["fn"])

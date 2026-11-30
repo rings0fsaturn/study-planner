@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import ctypes
+import json
 import math
+import os
+from pathlib import Path
 from typing import Any
 
 from py_progress.bayesian import (
@@ -28,6 +31,11 @@ from py_progress.types import (
 )
 
 TOLERANCE = 1e-6
+PYTHON_FIXTURE_DIR = (
+    Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "pillar-a" / "progress-python"
+)
+# Calibration is Python-owned, so its goldens are written by this runner.
+PYTHON_OWNED = {"computeCalibration"}
 
 
 def _s32(x: int) -> int:
@@ -156,16 +164,12 @@ def _dispatch(inp: dict) -> Any:
             std = inp["std"]
         else:
             computed_mean = sum(signal) / len(signal)
-            signal_variance = sum((r - computed_mean) ** 2 for r in signal) / (
-                len(signal) - 1
-            )
+            signal_variance = sum((r - computed_mean) ** 2 for r in signal) / (len(signal) - 1)
             if signal_variance < 0.01:
                 mean = computed_mean
             else:
                 mean = inp["mean"]
-            std = (
-                sum((r - mean) ** 2 for r in signal) / (len(signal) - 1)
-            ) ** 0.5
+            std = (sum((r - mean) ** 2 for r in signal) / (len(signal) - 1)) ** 0.5
         return run_cusum(signal, mean, std)
 
     if fn == "detectRegimeShifts":
@@ -300,9 +304,7 @@ def _assert_close(actual: Any, expected: Any, path: str = "") -> None:
         assert actual == expected, f"{path}: {actual!r} != {expected!r}"
         return
     if isinstance(expected, (int, float)) and isinstance(actual, (int, float)):
-        if isinstance(expected, int) and isinstance(actual, int) and not isinstance(
-            expected, bool
-        ):
+        if isinstance(expected, int) and isinstance(actual, int) and not isinstance(expected, bool):
             assert actual == expected, f"{path}: {actual!r} != {expected!r}"
             return
         if not math.isclose(float(actual), float(expected), rel_tol=TOLERANCE, abs_tol=TOLERANCE):
@@ -328,4 +330,8 @@ def _assert_close(actual: Any, expected: Any, path: str = "") -> None:
 
 def test_fixture_parity(case_name: str, fixture_input: dict, fixture_expected) -> None:
     actual = to_json_value(_dispatch(fixture_input))
+    if os.getenv("UPDATE_FIXTURES") == "1" and fixture_input["fn"] in PYTHON_OWNED:
+        path = PYTHON_FIXTURE_DIR / f"{case_name}.expected.json"
+        path.write_text(json.dumps(actual, indent=2) + "\n")
+        return
     _assert_close(actual, fixture_expected, case_name)

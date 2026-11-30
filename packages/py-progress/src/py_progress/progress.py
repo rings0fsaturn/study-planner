@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from datetime import UTC, datetime, timedelta
 
 from py_progress.dates import parse_date_only
@@ -60,28 +61,97 @@ def _build_actual_cumulative(sessions: list[SessionEvent]) -> list[CumulativePoi
     return result
 
 
+COLD_START_N = 5
+
+
+def _add_days_iso(date_str: str, days: int) -> str:
+    value = datetime.fromisoformat(f"{date_str}T00:00:00+00:00") + timedelta(days=days)
+    return value.strftime("%Y-%m-%d")
+
+
+def _days_between(start: str, end: str) -> int:
+    start_dt = datetime.fromisoformat(f"{start}T00:00:00+00:00")
+    end_dt = datetime.fromisoformat(f"{end}T00:00:00+00:00")
+    return (end_dt - start_dt).days
+
+
+def _first_crossing(gp_curve: list[dict], selector: str, target: float) -> str | None:
+    for point in gp_curve:
+        if point[selector] >= target:
+            return point["date"]
+    return None
+
+
+def _analytic_projection(
+    *,
+    consumed_actual_min: float,
+    remaining_actual_min: float,
+    start_date: str,
+    today: str,
+) -> dict:
+    elapsed_days = max(1, _days_between(start_date, today))
+    daily_rate = consumed_actual_min / elapsed_days
+    if daily_rate <= 0 or remaining_actual_min <= 0:
+        return {
+            "finishDate": today if remaining_actual_min <= 0 else None,
+            "confidenceInterval": None,
+            "basis": "analytic",
+            "provisional": True,
+        }
+    return {
+        "finishDate": _add_days_iso(today, math.ceil(remaining_actual_min / daily_rate)),
+        "confidenceInterval": None,
+        "basis": "analytic",
+        "provisional": True,
+    }
+
+
 def _find_projected_finish(
     gp_curve: list[dict],
     total_planned: float,
+    *,
+    session_count: int,
+    consumed_actual_min: float,
+    remaining_actual_min: float,
+    start_date: str,
+    today: str,
+    horizon_end: str,
 ) -> dict:
+    if session_count == 0 or consumed_actual_min <= 0:
+        return {
+            "finishDate": None,
+            "confidenceInterval": None,
+            "basis": "analytic",
+            "provisional": True,
+        }
+
+    def analytic() -> dict:
+        return _analytic_projection(
+            consumed_actual_min=consumed_actual_min,
+            remaining_actual_min=remaining_actual_min,
+            start_date=start_date,
+            today=today,
+        )
+
+    if session_count < COLD_START_N:
+        return analytic()
+
     if not gp_curve or total_planned <= 0:
-        return {"finishDate": None, "confidenceInterval": None}
+        return analytic()
 
-    finish_date = None
-    ci_lower = None
-    ci_upper = None
+    gp_finish = _first_crossing(gp_curve, "mean", total_planned)
+    if gp_finish is None or gp_finish >= horizon_end:
+        return analytic()
 
-    for point in gp_curve:
-        if ci_upper is None and point["upper"] >= total_planned:
-            ci_upper = point["date"]
-        if finish_date is None and point["mean"] >= total_planned:
-            finish_date = point["date"]
-        if ci_lower is None and point["lower"] >= total_planned:
-            ci_lower = point["date"]
+    ci_upper = _first_crossing(gp_curve, "upper", total_planned)
+    ci_lower = _first_crossing(gp_curve, "lower", total_planned)
 
-    confidence_interval = [ci_upper, ci_lower] if ci_upper and ci_lower else None
-
-    return {"finishDate": finish_date, "confidenceInterval": confidence_interval}
+    return {
+        "finishDate": gp_finish,
+        "confidenceInterval": [ci_upper, ci_lower] if ci_upper and ci_lower else None,
+        "basis": "gp",
+        "provisional": True,
+    }
 
 
 def _compute_verdict(
@@ -223,12 +293,29 @@ def compute_progress(
         actual=actual_cumulative,
         gpCurve=gp_curve_objs,
         today=today,
+        startDate=roadmap["startDate"],
+        deadline=roadmap["deadline"],
         deficit=last_actual - last_planned,
         dayNumber=day_number,
         totalDays=total_days,
     )
 
-    projection = _find_projected_finish(gp_curve, total_planned_minutes)
+    material_remaining = roadmap.get("materialRemainingMinutes")
+    remaining_actual_min = (
+        float(material_remaining)
+        if material_remaining is not None
+        else max(0.0, total_planned_minutes - total_minutes)
+    )
+    projection = _find_projected_finish(
+        gp_curve,
+        total_planned_minutes,
+        session_count=len(sessions),
+        consumed_actual_min=total_minutes,
+        remaining_actual_min=remaining_actual_min,
+        start_date=roadmap["startDate"],
+        today=today,
+        horizon_end=roadmap["deadline"],
+    )
     verdict = _compute_verdict(gp_curve, planned_cumulative, today)
 
     finish_date = projection["finishDate"]

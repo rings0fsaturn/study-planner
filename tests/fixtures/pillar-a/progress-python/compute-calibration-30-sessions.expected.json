@@ -1,8 +1,8 @@
 {
-  "globalMultiplier": 0.8993624130162519,
+  "globalMultiplier": 0.9030094323020996,
   "globalPosterior": {
-    "mean": 0.8993624130162519,
-    "variance": 0.000117282528685635,
+    "mean": 0.9030094323020996,
+    "variance": 0.00011820017457767025,
     "sessionCount": 30
   },
   "roleMultipliers": {
@@ -42,10 +42,10 @@
   "insightsByContext": [
     {
       "role": "anchor",
-      "timeOfDay": "evening",
+      "timeOfDay": "afternoon",
       "multiplier": 0.9200322390249654,
       "sessionCount": 30,
-      "label": "anchor in the evening"
+      "label": "anchor in the afternoon"
     }
   ],
   "nextSessionForecast": null

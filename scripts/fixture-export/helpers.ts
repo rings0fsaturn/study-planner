@@ -101,26 +101,24 @@ export function exportFixtures(
   cases: FixtureCase[],
   root: string = FIXTURE_ROOT,
 ): number {
+  // Compute every case before touching the committed directory, so one failing
+  // case cannot erase the goldens.
+  const outputs = cases.map((testCase) => ({
+    name: testCase.name,
+    input: JSON.stringify({ fn: testCase.fn, ...testCase.input }, null, 2) + '\n',
+    expected: JSON.stringify(testCase.run(), null, 2) + '\n',
+  }))
+
   const dir = join(root, subdir)
-  if (existsSync(dir)) {
-    rmSync(dir, { recursive: true, force: true })
-  }
+  rmSync(dir, { recursive: true, force: true })
   mkdirSync(dir, { recursive: true })
 
-  for (const testCase of cases) {
-    const expected = testCase.run()
-    const inputDoc = { fn: testCase.fn, ...testCase.input }
-    writeFileSync(
-      join(dir, `${testCase.name}.input.json`),
-      JSON.stringify(inputDoc, null, 2) + '\n',
-    )
-    writeFileSync(
-      join(dir, `${testCase.name}.expected.json`),
-      JSON.stringify(expected, null, 2) + '\n',
-    )
+  for (const output of outputs) {
+    writeFileSync(join(dir, `${output.name}.input.json`), output.input)
+    writeFileSync(join(dir, `${output.name}.expected.json`), output.expected)
   }
 
-  return cases.length
+  return outputs.length
 }
 
 // Writes to a temp directory and diffs, so checking never approves the change.
