@@ -7,11 +7,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import Dexie from 'dexie'
 import { EventStore, QUESTION_ATTEMPTED, QUESTION_GRADED } from '../events/EventStore'
 import type { Event } from '../events/EventStore'
-import {
-  createAttemptFlow,
-  type AssessmentAttemptsDexie,
-  type LocalAttemptRow,
-} from './attemptFlow'
+import { createAttemptFlow, type LocalAttemptRow } from './attemptFlow'
 import { AssessmentClient } from './assessmentClient'
 import type { AssessmentFetchLike } from './assessmentClient'
 import type { AttemptRecord, Assessment, Question } from './types'
@@ -91,8 +87,20 @@ const WRITTEN_GRADE = {
   grader: 'llm_rubric' as const,
   gradedAt: '2026-09-10T10:05:00Z',
   rubricBreakdown: [
-    { criterion: 'Names both moment estimates', weight: 0.4, score: 1, met: true, feedback: 'Both averages identified.' },
-    { criterion: 'Explains the early-step effect', weight: 0.6, score: 0.5833, met: false, feedback: 'Mechanism not explained.' },
+    {
+      criterion: 'Names both moment estimates',
+      weight: 0.4,
+      score: 1,
+      met: true,
+      feedback: 'Both averages identified.',
+    },
+    {
+      criterion: 'Explains the early-step effect',
+      weight: 0.6,
+      score: 0.5833,
+      met: false,
+      feedback: 'Mechanism not explained.',
+    },
   ],
 }
 
@@ -101,7 +109,7 @@ function harness(
   dbName = 'StudyTrackerAttemptFlowTest',
   flowExtra: { onGradesObserved?: () => void } = {},
 ) {
-  const db = new Dexie(dbName) as AssessmentAttemptsDexie
+  const db = new Dexie(dbName)
   db.version(1).stores({
     events: '++id, kind, createdAt',
     sync_queue: '++id, kind, createdAt, retries',
@@ -114,7 +122,6 @@ function harness(
   // client plus an AssessmentFetchLike responder double (no hidden fetches).
   const client = new AssessmentClient(fetchDouble)
   const flow = createAttemptFlow({
-    db,
     eventStore: store,
     transport: client.transport,
     ...flowExtra,
@@ -133,7 +140,7 @@ async function loggedKinds(store: EventStore): Promise<string[]> {
 }
 
 describe('submitObjectiveAttempt', () => {
-  let db: AssessmentAttemptsDexie
+  let db: Dexie
   let store: EventStore
   let flow: ReturnType<typeof createAttemptFlow>
   let fetchDouble: FetchDouble
@@ -203,7 +210,12 @@ describe('drainQueuedAttempts (offline → reconnect, AC4)', () => {
       if (path.endsWith('/attempts') && init?.method === 'POST') {
         const body = JSON.parse(String(init.body))
         submittedClients.push(body.clientAttemptId)
-        return { attemptId: 'att-server-9', questionId: body.questionId, status: 'queued', jobId: 'job-9' }
+        return {
+          attemptId: 'att-server-9',
+          questionId: body.questionId,
+          status: 'queued',
+          jobId: 'job-9',
+        }
       }
       if (path.includes('/attempts') && init?.method === undefined) {
         return [
@@ -383,7 +395,11 @@ describe('submitWrittenAttempt (D-02)', () => {
       throw new Error('unexpected path: ' + path)
     }, 'AttemptFlowWrittenSubmitTest')
 
-    const result = await flow.submitWrittenAttempt(WRITTEN_ASSESSMENT, WRITTEN_QUESTION, WRITTEN_TEXT)
+    const result = await flow.submitWrittenAttempt(
+      WRITTEN_ASSESSMENT,
+      WRITTEN_QUESTION,
+      WRITTEN_TEXT,
+    )
 
     expect(result.online).toBe(true)
     expect(bodies).toHaveLength(1)
@@ -409,9 +425,9 @@ describe('submitWrittenAttempt (D-02)', () => {
       throw new Error('transport must not be called for a blank written answer')
     }, 'AttemptFlowWrittenBlankTest')
 
-    await expect(flow.submitWrittenAttempt(WRITTEN_ASSESSMENT, WRITTEN_QUESTION, '   ')).rejects.toThrow(
-      /write an answer/i,
-    )
+    await expect(
+      flow.submitWrittenAttempt(WRITTEN_ASSESSMENT, WRITTEN_QUESTION, '   '),
+    ).rejects.toThrow(/write an answer/i)
 
     const rows: LocalAttemptRow[] = await db.table('assessmentAttempts').toArray()
     expect(rows).toHaveLength(0)
@@ -438,18 +454,22 @@ describe('submitWrittenAttempt (D-02)', () => {
 describe('refreshAttempts written echo (D-02)', () => {
   it('adopts the server-echoed written answer on a fresh device', async () => {
     await Dexie.delete('AttemptFlowWrittenEchoTest')
-    const { db, flow } = harness(() => [
-      {
-        attemptId: 'att-written-1',
-        clientAttemptId: 'ca-written-remote',
-        questionId: 'q-written-1',
-        assessmentId: 'ass-1',
-        submittedAt: '2026-09-10T10:00:00Z',
-        status: 'graded',
-        answer: { text: WRITTEN_TEXT },
-        grade: WRITTEN_GRADE,
-      },
-    ] satisfies AttemptRecord[], 'AttemptFlowWrittenEchoTest')
+    const { db, flow } = harness(
+      () =>
+        [
+          {
+            attemptId: 'att-written-1',
+            clientAttemptId: 'ca-written-remote',
+            questionId: 'q-written-1',
+            assessmentId: 'ass-1',
+            submittedAt: '2026-09-10T10:00:00Z',
+            status: 'graded',
+            answer: { text: WRITTEN_TEXT },
+            grade: WRITTEN_GRADE,
+          },
+        ] satisfies AttemptRecord[],
+      'AttemptFlowWrittenEchoTest',
+    )
 
     await flow.refreshAttempts(WRITTEN_ASSESSMENT)
 
@@ -718,7 +738,11 @@ describe('onGradesObserved (closed-loop mastery refresh)', () => {
         throw new Error('unexpected call: ' + path)
       },
       'AttemptFlowNotifyPollTest',
-      { onGradesObserved: () => { calls++ } },
+      {
+        onGradesObserved: () => {
+          calls++
+        },
+      },
     )
 
     const submitted = await flow.submitObjectiveAttempt(ASSESSMENT, ASSESSMENT.questions[0], {
@@ -734,7 +758,9 @@ describe('onGradesObserved (closed-loop mastery refresh)', () => {
     await Dexie.delete('AttemptFlowNotifyRefreshTest')
     let calls = 0
     const { db, flow } = harness(() => gradedListing(), 'AttemptFlowNotifyRefreshTest', {
-      onGradesObserved: () => { calls++ },
+      onGradesObserved: () => {
+        calls++
+      },
     })
     await db.table('assessmentAttempts').add({
       clientAttemptId: 'ca-1',
@@ -768,7 +794,11 @@ describe('onGradesObserved (closed-loop mastery refresh)', () => {
         },
       ],
       'AttemptFlowNotifySilentTest',
-      { onGradesObserved: () => { calls++ } },
+      {
+        onGradesObserved: () => {
+          calls++
+        },
+      },
     )
 
     await flow.refreshAttempts(ASSESSMENT)
@@ -790,7 +820,9 @@ describe('onGradesObserved (closed-loop mastery refresh)', () => {
       },
       'AttemptFlowNotifyThrowTest',
       {
-        onGradesObserved: () => { throw new Error('observer blew up') },
+        onGradesObserved: () => {
+          throw new Error('observer blew up')
+        },
       },
     )
 

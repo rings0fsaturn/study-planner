@@ -4,7 +4,9 @@ import type { RoadmapCreatedPayload } from '../sync/types'
 import type { RoadmapLifecycleEntry } from './roadmapLifecycle'
 import { summarizeRoadmapProgress } from './roadmapProgress'
 
-function noSlotsRoadmapPayload(overrides: Partial<RoadmapCreatedPayload> = {}): RoadmapCreatedPayload {
+function noSlotsRoadmapPayload(
+  overrides: Partial<RoadmapCreatedPayload> = {},
+): RoadmapCreatedPayload {
   return {
     startDate: '2026-06-01',
     deadline: '2026-07-01',
@@ -244,6 +246,70 @@ describe('summarizeRoadmapProgress', () => {
       loggedMinutes: 45,
       totalPlannedMinutes: 190,
       toGoMinutes: 145,
+      completedSlots: 1,
+      totalSlots: 1,
+      percentComplete: 100,
+    })
+  })
+
+  it('applies booking edits and clears through the shared booking projection', () => {
+    const createdAt = '2026-06-01T00:00:00.000Z'
+    const payload = noSlotsRoadmapPayload({ materialIds: [] })
+    const events = [
+      event('RoadmapCreated', payload, createdAt),
+      event(
+        'SessionBooked',
+        {
+          roadmapCreatedAt: createdAt,
+          bookingId: 'booking-1',
+          date: '2026-06-03',
+          estimatedDuration: 60,
+          materialId: 'mat-1',
+        },
+        '2026-06-01T00:10:00.000Z',
+      ),
+      event(
+        'SessionBooked',
+        {
+          roadmapCreatedAt: createdAt,
+          bookingId: 'booking-2',
+          date: '2026-06-05',
+          estimatedDuration: 45,
+          materialId: 'mat-2',
+        },
+        '2026-06-01T00:20:00.000Z',
+      ),
+      event(
+        'BookingEdited',
+        { roadmapCreatedAt: createdAt, bookingId: 'booking-1', estimatedDuration: 30 },
+        '2026-06-01T00:30:00.000Z',
+      ),
+      event(
+        'BookingCleared',
+        { roadmapCreatedAt: createdAt, bookingId: 'booking-2' },
+        '2026-06-01T00:40:00.000Z',
+      ),
+      event(
+        'SessionLogged',
+        {
+          sessionId: 's1',
+          date: '2026-06-03',
+          materialId: 'mat-1',
+          source: 'active',
+          bookingId: 'booking-1',
+          resolution: 'completed',
+          duration: 30,
+          activeMinutes: 30,
+        },
+        '2026-06-03T12:00:00.000Z',
+      ),
+    ]
+
+    expect(summarizeRoadmapProgress(activeEntry(createdAt, payload), events)).toEqual({
+      sessionsCount: 1,
+      loggedMinutes: 30,
+      totalPlannedMinutes: 30,
+      toGoMinutes: 0,
       completedSlots: 1,
       totalSlots: 1,
       percentComplete: 100,

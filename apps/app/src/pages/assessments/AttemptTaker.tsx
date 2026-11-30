@@ -1,8 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
-import {
-  QUESTION_ATTEMPTED,
-  QUESTION_GRADED,
-} from '../../events/EventStore'
+import { QUESTION_ATTEMPTED, QUESTION_GRADED } from '../../events/EventStore'
 import { useAssessmentClient } from '../../assessments/AssessmentProvider'
 import {
   createAttemptFlow,
@@ -87,38 +84,31 @@ export function AttemptTaker({
       setFlow(null)
       return
     }
-    const db = (eventStore as unknown as { db: import('dexie').Dexie }).db
     // The transport is the injected assessment client's AttemptTransport view
     // (AssessmentClientLike.transport); no hidden fetches here.
-    setFlow(
-      createAttemptFlow({
-        db,
-        eventStore,
-        transport: serviceClient.transport,
-        // Closed loop: a grade landing in the taker warms the mastery cache
-        // at submit time, not on the next surface visit.
-        onGradesObserved: () => {
-          void (async () => {
-            try {
-              await refreshMasteryProjections(serviceClient, eventStore)
-            } catch (error) {
-              logger.warn('[attempt-taker] mastery refresh failed', error)
-            }
-          })()
-        },
-      }),
-    )
-    void refreshAttempts(db, assessment.id, setAttempts)
+    const nextFlow = createAttemptFlow({
+      eventStore,
+      transport: serviceClient.transport,
+      // Closed loop: a grade landing in the taker warms the mastery cache
+      // at submit time, not on the next surface visit.
+      onGradesObserved: () => {
+        void (async () => {
+          try {
+            await refreshMasteryProjections(serviceClient, eventStore)
+          } catch (error) {
+            logger.warn('[attempt-taker] mastery refresh failed', error)
+          }
+        })()
+      },
+    })
+    setFlow(nextFlow)
+    void nextFlow
+      .listLocalAttempts(assessment.id)
+      .then(setAttempts)
+      .catch((error) => {
+        logger.warn('[attempt-taker] local attempts read failed', error)
+      })
   }, [eventStore, assessment.id, serviceClient])
-
-  async function refreshAttempts(db: import('dexie').Dexie, assessmentId: string, apply: (rows: LocalAttemptRow[]) => void) {
-    const rows = (await db
-      .table('assessmentAttempts')
-      .where('assessmentId')
-      .equals(assessmentId)
-      .toArray()) as LocalAttemptRow[]
-    apply(rows)
-  }
 
   async function submit() {
     if (!flow) return
@@ -151,7 +141,9 @@ export function AttemptTaker({
       isWritten ? 'llm_rubric' : isCoding && !isOutputPrediction ? 'judge0' : 'objective',
     )
     setAttempts(await flow!.listLocalAttempts(assessment.id))
-    setPhase(graded.status === 'graded' ? 'graded' : graded.status === 'failed' ? 'failed' : 'grading')
+    setPhase(
+      graded.status === 'graded' ? 'graded' : graded.status === 'failed' ? 'failed' : 'grading',
+    )
     onAttemptRecorded?.()
   }
 
@@ -192,7 +184,11 @@ export function AttemptTaker({
         ) : (
           <Suspense
             fallback={
-              <p className="t-body-sm" role="status" style={{ marginTop: '0.75rem', color: 'var(--text-tertiary)' }}>
+              <p
+                className="t-body-sm"
+                role="status"
+                style={{ marginTop: '0.75rem', color: 'var(--text-tertiary)' }}
+              >
                 Loading the code editor…
               </p>
             }
@@ -212,10 +208,13 @@ export function AttemptTaker({
           </Suspense>
         )}
         {phase === 'grading' && (
-          <p className="t-body-sm" role="status" aria-busy="true" style={{ marginTop: '0.75rem', color: 'var(--text-tertiary)' }}>
-            {isOutputPrediction
-              ? 'Grading…'
-              : 'Grading in the sandbox - this takes a few seconds…'}
+          <p
+            className="t-body-sm"
+            role="status"
+            aria-busy="true"
+            style={{ marginTop: '0.75rem', color: 'var(--text-tertiary)' }}
+          >
+            {isOutputPrediction ? 'Grading…' : 'Grading in the sandbox - this takes a few seconds…'}
           </p>
         )}
       </div>
@@ -228,7 +227,12 @@ export function AttemptTaker({
       {isWritten ? (
         <div className="field-group" style={{ marginTop: '0.75rem' }}>
           <label className="field-label" htmlFor={`${question.id}-written-answer`}>
-            Your answer{question.subtype === 'long_form' ? ' (long form)' : question.subtype === 'short_answer' ? ' (short answer)' : ''}
+            Your answer
+            {question.subtype === 'long_form'
+              ? ' (long form)'
+              : question.subtype === 'short_answer'
+                ? ' (short answer)'
+                : ''}
           </label>
           <textarea
             id={`${question.id}-written-answer`}
@@ -246,7 +250,11 @@ export function AttemptTaker({
           </p>
         </div>
       ) : question.options.length > 0 ? (
-        <div role="radiogroup" aria-label="Answer options" style={{ display: 'grid', gap: '0.5rem', marginTop: '0.75rem' }}>
+        <div
+          role="radiogroup"
+          aria-label="Answer options"
+          style={{ display: 'grid', gap: '0.5rem', marginTop: '0.75rem' }}
+        >
           {question.options.map((option, index) => (
             <label
               key={`${question.id}-opt-${index}`}
@@ -289,7 +297,9 @@ export function AttemptTaker({
           <button
             type="button"
             className="btn btn-accent"
-            disabled={isWritten ? writtenProblem != null : answer.index === undefined && !answer.value}
+            disabled={
+              isWritten ? writtenProblem != null : answer.index === undefined && !answer.value
+            }
             onClick={() => void submit()}
           >
             Submit answer
@@ -303,7 +313,11 @@ export function AttemptTaker({
       )}
 
       {phase === 'submitting' && (
-        <p className="t-body-sm" role="status" style={{ marginTop: '0.75rem', color: 'var(--text-tertiary)' }}>
+        <p
+          className="t-body-sm"
+          role="status"
+          style={{ marginTop: '0.75rem', color: 'var(--text-tertiary)' }}
+        >
           Submitting your answer…
         </p>
       )}
@@ -322,7 +336,12 @@ export function AttemptTaker({
       )}
 
       {phase === 'grading' && (
-        <p className="t-body-sm" role="status" aria-busy="true" style={{ marginTop: '0.75rem', color: 'var(--text-tertiary)' }}>
+        <p
+          className="t-body-sm"
+          role="status"
+          aria-busy="true"
+          style={{ marginTop: '0.75rem', color: 'var(--text-tertiary)' }}
+        >
           Grading…
         </p>
       )}
@@ -330,7 +349,8 @@ export function AttemptTaker({
       {phase === 'graded' && latest?.grade && (
         <div role="status" style={{ marginTop: '1rem' }}>
           <p className="t-body" style={{ fontWeight: 600 }}>
-            Score {latest.grade.score.toFixed(2)} · {latest.grade.correct ? 'correct' : 'not correct'}
+            Score {latest.grade.score.toFixed(2)} ·{' '}
+            {latest.grade.correct ? 'correct' : 'not correct'}
           </p>
           {latest.grade.perSkill && latest.grade.perSkill.length > 0 && (
             <ul style={{ margin: '0.5rem 0 0', paddingLeft: '1.25rem' }}>
@@ -342,7 +362,10 @@ export function AttemptTaker({
             </ul>
           )}
           {(latest.grade.publicFeedback ?? latest.grade.explanation) && (
-            <p className="t-body-sm" style={{ marginTop: '0.5rem', color: 'var(--text-secondary)' }}>
+            <p
+              className="t-body-sm"
+              style={{ marginTop: '0.5rem', color: 'var(--text-secondary)' }}
+            >
               {latest.grade.publicFeedback ?? latest.grade.explanation}
             </p>
           )}
@@ -355,7 +378,11 @@ export function AttemptTaker({
       )}
 
       {phase === 'failed' && (
-        <p className="t-body-sm" role="status" style={{ marginTop: '0.75rem', color: 'var(--rust, var(--terracotta-d))' }}>
+        <p
+          className="t-body-sm"
+          role="status"
+          style={{ marginTop: '0.75rem', color: 'var(--rust, var(--terracotta-d))' }}
+        >
           This attempt could not be graded.
         </p>
       )}
@@ -378,7 +405,11 @@ export function AttemptTaker({
           </h3>
           <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.25rem' }}>
             {attempts.map((attempt, index) => (
-              <li key={attempt.clientAttemptId} className="t-body-sm" style={{ color: 'var(--text-secondary)' }}>
+              <li
+                key={attempt.clientAttemptId}
+                className="t-body-sm"
+                style={{ color: 'var(--text-secondary)' }}
+              >
                 Attempt #{index + 1} · {attempt.status}
                 {attempt.grade ? ` · score ${attempt.grade.score.toFixed(2)}` : ''}
                 {attempt.submitError ? ' · queued for reconnect' : ''}

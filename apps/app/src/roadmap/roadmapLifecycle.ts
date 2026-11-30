@@ -5,6 +5,12 @@ import type {
   RoadmapMarkedCompletePayload,
   RoadmapReplannedPayload,
 } from '../sync/types'
+import {
+  countCompletedBookings,
+  deriveBookingsForRoadmap,
+  mapSessions,
+  matchSessionsToSlots,
+} from '../progress/eventProjections'
 
 type RoadmapPayload = RoadmapCreatedPayload | RoadmapReplannedPayload
 
@@ -67,12 +73,14 @@ function latestTerminalFor(
 ): TerminalEvent | null {
   const roadmapTime = new Date(roadmapCreatedAt).getTime()
 
-  return terminals
-    .filter((event) =>
-      event.payload.roadmapCreatedAt === roadmapCreatedAt &&
-      eventTime(event) >= roadmapTime,
-    )
-    .sort((a, b) => terminalTime(b) - terminalTime(a))[0] ?? null
+  return (
+    terminals
+      .filter(
+        (event) =>
+          event.payload.roadmapCreatedAt === roadmapCreatedAt && eventTime(event) >= roadmapTime,
+      )
+      .sort((a, b) => terminalTime(b) - terminalTime(a))[0] ?? null
+  )
 }
 
 function roadmapIdentity(event: Event): string {
@@ -82,75 +90,13 @@ function roadmapIdentity(event: Event): string {
   return typeof originalCreatedAt === 'string' ? originalCreatedAt : event.createdAt
 }
 
-function bookingIdsForRoadmap(events: Event[], roadmapCreatedAt: string): Set<string> {
-  const ids = new Set<string>()
-  for (const event of events) {
-    if (event.kind === 'SessionBooked' && event.payload.roadmapCreatedAt === roadmapCreatedAt) {
-      ids.add(event.payload.bookingId as string)
-    }
-    if (event.kind === 'BookingCleared' && event.payload.roadmapCreatedAt === roadmapCreatedAt) {
-      ids.delete(event.payload.bookingId as string)
-    }
-  }
-  return ids
-}
-
-function completedBookingCount(events: Event[], bookingIds: Set<string>): number {
-  const completed = new Set<string>()
-  for (const event of events) {
-    if (event.kind !== 'SessionLogged') continue
-    const bookingId = event.payload.bookingId
-    if (typeof bookingId !== 'string' || !bookingIds.has(bookingId)) continue
-    if (event.payload.resolution === 'interrupted') continue
-    completed.add(bookingId)
-  }
-  return completed.size
-}
-
-function completedSlotCount(events: Event[], roadmap: RoadmapPayload): number {
-  const slots = roadmap.slots ?? []
-  const usedSessionIndexes = new Set<number>()
-  const inWindow = (date: string | undefined): boolean =>
-    date !== undefined && date >= roadmap.startDate && date <= roadmap.deadline
-  const sessions = events
-    .filter((event) => event.kind === 'SessionLogged')
-    .map((event, index) => ({
-      index,
-      date: event.payload.date as string | undefined,
-      materialId: event.payload.materialId as string | undefined,
-    }))
-    // D-06: roadmap progress ignores gap sessions; global stats still consume them.
-    .filter((session) => inWindow(session.date))
-
-  let completed = 0
-  for (const slot of slots) {
-    const match = sessions.find((session) =>
-      !usedSessionIndexes.has(session.index) &&
-      session.date === slot.date &&
-      session.materialId !== undefined &&
-      slot.candidateMaterialIds.includes(session.materialId)
-    )
-
-    if (match) {
-      usedSessionIndexes.add(match.index)
-      completed += 1
-    }
-  }
-
-  return completed
-}
-
 function entryTitle(payload: RoadmapCreatedPayload): string {
   return payload.purpose?.trim() || 'Roadmap'
 }
 
 export function deriveRoadmapLifecycle(events: Event[]): RoadmapLifecycleGroups {
-  const roadmapEvents = events
-    .filter(isRoadmapEvent)
-    .sort((a, b) => eventTime(a) - eventTime(b))
-  const terminals = events
-    .filter(isTerminalEvent)
-    .sort((a, b) => eventTime(a) - eventTime(b))
+  const roadmapEvents = events.filter(isRoadmapEvent).sort((a, b) => eventTime(a) - eventTime(b))
+  const terminals = events.filter(isTerminalEvent).sort((a, b) => eventTime(a) - eventTime(b))
   const snapshotsByIdentity = new Map<string, RoadmapSnapshot>()
   for (const event of roadmapEvents) {
     const identity = roadmapIdentity(event)
@@ -167,26 +113,33 @@ export function deriveRoadmapLifecycle(events: Event[]): RoadmapLifecycleGroups 
   }
 
   const snapshots = [...snapshotsByIdentity.values()]
-  const activeIdentity = snapshots
-    .filter((snapshot) => latestTerminalFor(snapshot.roadmapCreatedAt, terminals) === null)
-    .sort((a, b) =>
-      new Date(b.roadmapCreatedAt).getTime() - new Date(a.roadmapCreatedAt).getTime()
-    )[0]?.roadmapCreatedAt ?? null
+  const activeIdentity =
+    snapshots
+      .filter((snapshot) => latestTerminalFor(snapshot.roadmapCreatedAt, terminals) === null)
+      .sort(
+        (a, b) => new Date(b.roadmapCreatedAt).getTime() - new Date(a.roadmapCreatedAt).getTime(),
+      )[0]?.roadmapCreatedAt ?? null
 
+  const sessions = mapSessions(events)
   const all = snapshots
     .map((snapshot) => {
       const payload = snapshot.payload
       const terminal = latestTerminalFor(snapshot.roadmapCreatedAt, terminals)
-      const bookingIds = payload.slots
+      const bookings = payload.slots
         ? null
-        : bookingIdsForRoadmap(events, snapshot.roadmapCreatedAt)
-      const totalSlots = payload.slots?.length ?? bookingIds?.size ?? 0
+        : deriveBookingsForRoadmap(events, {
+            payload,
+            roadmapCreatedAt: snapshot.roadmapCreatedAt,
+          })
+      const totalSlots = payload.slots?.length ?? bookings?.length ?? 0
+      // D-06: a session outside the roadmap window never counts toward a slot.
       const completedSlots = payload.slots
-        ? completedSlotCount(events, payload)
-        : completedBookingCount(events, bookingIds ?? new Set())
-      const percentComplete = totalSlots === 0
-        ? 0
-        : Math.round((completedSlots / totalSlots) * 100)
+        ? matchSessionsToSlots(sessions, payload.slots, {
+            startDate: payload.startDate,
+            deadline: payload.deadline,
+          }).length
+        : countCompletedBookings(sessions, bookings ?? [])
+      const percentComplete = totalSlots === 0 ? 0 : Math.round((completedSlots / totalSlots) * 100)
 
       let status: RoadmapLifecycleStatus | null = null
       if (terminal?.kind === 'RoadmapMarkedComplete') {
@@ -223,9 +176,7 @@ export function deriveRoadmapLifecycle(events: Event[]): RoadmapLifecycleGroups 
       return entry
     })
     .filter((entry): entry is RoadmapLifecycleEntry => entry !== null)
-    .sort((a, b) =>
-      new Date(b.roadmapCreatedAt).getTime() - new Date(a.roadmapCreatedAt).getTime()
-    )
+    .sort((a, b) => new Date(b.roadmapCreatedAt).getTime() - new Date(a.roadmapCreatedAt).getTime())
 
   return {
     active: all.filter((entry) => entry.status === 'active'),

@@ -8,7 +8,6 @@
  * local unsynced assessmentAttempts row — never in the event log (AC2).
  */
 
-import type Dexie from 'dexie'
 import { logger } from '../lib/logger'
 import { QUESTION_ATTEMPTED, QUESTION_GRADED } from '../events/EventStore'
 import type { EventStore } from '../events/EventStore'
@@ -54,11 +53,7 @@ export interface LocalAttemptRow {
   submitError?: string
 }
 
-/** Dexie shape used here; structural subset of the real database. */
-export type AssessmentAttemptsDexie = Dexie
-
 export interface AttemptFlowDeps {
-  db: Dexie
   eventStore: EventStore
   /** Submit/read transport; AssessmentClient satisfies this structurally. */
   transport: AttemptTransport
@@ -195,7 +190,6 @@ export function codingConfigProblem(config: CodingAnswer['config']): string | nu
 
 export function createAttemptFlow(deps: AttemptFlowDeps) {
   const {
-    db,
     eventStore,
     transport,
     onGradesObserved,
@@ -203,8 +197,8 @@ export function createAttemptFlow(deps: AttemptFlowDeps) {
     uuid = defaultUuid,
   } = deps
 
-  const attempts = () => db.table('assessmentAttempts')
-  const cache = () => db.table('assessmentContentCache')
+  const attempts = () => eventStore.table('assessmentAttempts')
+  const cache = () => eventStore.table('assessmentContentCache')
 
   /** A throwing observer is logged, never allowed to break grading. */
   function notifyGradesObserved() {
@@ -261,7 +255,10 @@ export function createAttemptFlow(deps: AttemptFlowDeps) {
       answerKind: question.format,
       ...(elapsedSeconds != null ? { elapsedSeconds } : {}),
     }
-    await eventStore.append(QUESTION_ATTEMPTED, attemptedPayload as unknown as Record<string, unknown>)
+    await eventStore.append(
+      QUESTION_ATTEMPTED,
+      attemptedPayload as unknown as Record<string, unknown>,
+    )
 
     const input: Omit<AttemptSubmitInput, 'questionId'> = {
       clientAttemptId,
@@ -299,47 +296,34 @@ export function createAttemptFlow(deps: AttemptFlowDeps) {
     )
     const event = events[events.length - 1]
     if (!event?.id) return
-    await eventStore
-      .table('events')
-      .update(event.id, {
-        payload: { ...(event.payload as unknown as QuestionAttemptedPayload), attemptId },
-      })
+    await eventStore.table('events').update(event.id, {
+      payload: { ...(event.payload as unknown as QuestionAttemptedPayload), attemptId },
+    })
   }
 
   /**
    * Poll the attempts read route until this attempt's grade lands, then
    * record it locally (row + QuestionGraded event). Best-effort: a timeout
    * leaves the row 'submitted' and refreshAttempts picks the grade up later.
-   * `grader` names the arm the failed-closed fallback grade belongs to.
+   * `grader` names the arm the caller graded with; a failed attempt keeps the
+   * server's `failed` status and stores no synthetic grade.
    */
   async function pollGrade(
     clientAttemptId: string,
     assessmentId: string,
     grader: QuestionGradedResult['grader'] = 'objective',
   ): Promise<LocalAttemptRow> {
+    void grader
     for (let attempt = 0; attempt < GRADE_POLL_ATTEMPTS; attempt++) {
       try {
         const records = await listAssessmentAttempts(assessmentId)
         const match = records.find((record) => record.clientAttemptId === clientAttemptId)
         if (match?.grade) {
-          const graded = await recordGrade(match, null)
+          const graded = await recordGrade(match)
           return graded
         }
         if (match && match.status === 'failed' && !match.grade) {
-          const failed = await recordGrade(
-            match,
-            {
-              attemptId: match.attemptId,
-              questionId: match.questionId,
-              materialId: '',
-              score: 0,
-              correct: false,
-              perSkill: [],
-              grader,
-              gradedAt: now(),
-              publicFeedback: 'Attempt ungradable.',
-            } satisfies QuestionGradedResult,
-          )
+          const failed = await recordGrade(match)
           return failed
         }
       } catch {
@@ -362,14 +346,9 @@ export function createAttemptFlow(deps: AttemptFlowDeps) {
   }
 
   /** Record a grade: update the local row + append QuestionGraded once. */
-  async function recordGrade(
-    record: AttemptRecord,
-    _unused: QuestionGradedResult | null,
-  ): Promise<LocalAttemptRow> {
+  async function recordGrade(record: AttemptRecord): Promise<LocalAttemptRow> {
     const grade = record.grade
-    const previous = (await attempts().get(record.clientAttemptId)) as
-      | LocalAttemptRow
-      | undefined
+    const previous = (await attempts().get(record.clientAttemptId)) as LocalAttemptRow | undefined
     await attempts().update(record.clientAttemptId, {
       attemptId: record.attemptId,
       status: record.status,
@@ -394,9 +373,7 @@ export function createAttemptFlow(deps: AttemptFlowDeps) {
         await eventStore.append(QUESTION_GRADED, payload as unknown as Record<string, unknown>)
       }
     }
-    const row = (await attempts().get(record.clientAttemptId)) as
-      | LocalAttemptRow
-      | undefined
+    const row = (await attempts().get(record.clientAttemptId)) as LocalAttemptRow | undefined
     // The row can be gone if the database closed mid-poll (user switch,
     // teardown): keep the contract by falling back to the known identity.
     if (grade && !previous?.grade) notifyGradesObserved()
@@ -436,11 +413,9 @@ export function createAttemptFlow(deps: AttemptFlowDeps) {
         report.submitted++
         const finalRow = (await attempts().get(row.clientAttemptId)) as LocalAttemptRow
         const records = await listAssessmentAttempts(assessment.id)
-        const match = records.find(
-          (record) => record.clientAttemptId === row.clientAttemptId,
-        )
+        const match = records.find((record) => record.clientAttemptId === row.clientAttemptId)
         if (match?.grade) {
-          await recordGrade(match, null)
+          await recordGrade(match)
           report.graded++
         } else if (finalRow.jobId) {
           // Grade not ready yet; the poller/refresh will pick it up later.
@@ -468,9 +443,7 @@ export function createAttemptFlow(deps: AttemptFlowDeps) {
     let merged = 0
     let observed = false
     for (const record of records) {
-      const existing = (await attempts().get(record.clientAttemptId)) as
-        | LocalAttemptRow
-        | undefined
+      const existing = (await attempts().get(record.clientAttemptId)) as LocalAttemptRow | undefined
       if (existing) {
         if (!existing.grade && record.grade) observed = true
         if (
@@ -513,8 +486,7 @@ export function createAttemptFlow(deps: AttemptFlowDeps) {
 
   async function cachedAssessment(assessmentId: string): Promise<Assessment | null> {
     const row = (await cache().get(assessmentId)) as
-      | { assessmentId: string; envelope: Assessment }
-      | undefined
+      { assessmentId: string; envelope: Assessment } | undefined
     return row?.envelope ?? null
   }
 

@@ -7,13 +7,21 @@ import {
   type GenerationRequest,
   type Question,
 } from '../../assessments/types'
-import { createAttemptFlow, type AttemptFlow, type LocalAttemptRow } from '../../assessments/attemptFlow'
+import {
+  createAttemptFlow,
+  type AttemptFlow,
+  type LocalAttemptRow,
+} from '../../assessments/attemptFlow'
 import { refreshMasteryProjections } from '../../assessments/masteryCache'
 import { logger } from '../../lib/logger'
 import { useEventStoreContext } from '../../events/EventStoreProvider'
 import { AttemptTaker } from './AttemptTaker'
 import { ReviewSurface } from './review/ReviewSurface'
-import { buildReviewModel, deriveTimelineSeed, type ReviewTimelineEntry } from './review/reviewModel'
+import {
+  buildReviewModel,
+  deriveTimelineSeed,
+  type ReviewTimelineEntry,
+} from './review/reviewModel'
 import '../../materials/materials.css'
 
 const POLL_INTERVAL_MS = 3000
@@ -35,13 +43,16 @@ function roundEntry(
   const latestByQuestion = new Map<string, LocalAttemptRow>()
   for (const row of rows) {
     const previous = latestByQuestion.get(row.questionId)
-    if (!previous || row.submittedAt >= previous.submittedAt) latestByQuestion.set(row.questionId, row)
+    if (!previous || row.submittedAt >= previous.submittedAt)
+      latestByQuestion.set(row.questionId, row)
   }
   const latestRows = [...latestByQuestion.values()]
   const grades = rows.flatMap((row) => (row.grade ? [row.grade] : []))
   const gradedLatest = latestRows.filter((row) => row.grade != null).length
   const score =
-    grades.length > 0 ? grades.reduce((sum, grade) => sum + grade.score, 0) / grades.length : undefined
+    grades.length > 0
+      ? grades.reduce((sum, grade) => sum + grade.score, 0) / grades.length
+      : undefined
   const completedAt =
     grades.length > 0
       ? grades
@@ -206,10 +217,8 @@ export function AssessmentDetail() {
       setFlow(null)
       return
     }
-    const db = (eventStore as unknown as { db: import('dexie').Dexie }).db
     setFlow(
       createAttemptFlow({
-        db,
         eventStore,
         transport: assessments.transport,
         // Closed loop: grades landing on the review surface (hydrate,
@@ -273,18 +282,16 @@ export function AssessmentDetail() {
         await flow.refreshAttempts(assessment)
         const local = await flow.listLocalAttempts(assessment.id)
         setRows(local)
-        if (retryingIds.size > 0) {
-          setRetryingIds((previous) => {
-            const next = new Set(previous)
-            for (const questionId of previous) {
-              const questionRows = local
-                .filter((row) => row.questionId === questionId)
-                .sort((a, b) => a.submittedAt.localeCompare(b.submittedAt))
-              if (questionRows[questionRows.length - 1]?.grade) next.delete(questionId)
-            }
-            return next.size === previous.size ? previous : next
-          })
-        }
+        setRetryingIds((previous) => {
+          const next = new Set(previous)
+          for (const questionId of previous) {
+            const questionRows = local
+              .filter((row) => row.questionId === questionId)
+              .sort((a, b) => a.submittedAt.localeCompare(b.submittedAt))
+            if (questionRows[questionRows.length - 1]?.grade) next.delete(questionId)
+          }
+          return next.size === previous.size ? previous : next
+        })
       })()
     }, ATTEMPT_REFRESH_MS)
     return () => clearInterval(timer)
@@ -301,7 +308,12 @@ export function AssessmentDetail() {
       }
       const last = previous[previous.length - 1]
       const roundRows = rows.filter((row) => row.submittedAt >= last.startedAt)
-      const next = roundEntry(last.attemptNumber, assessment.questions.length, roundRows, last.startedAt)
+      const next = roundEntry(
+        last.attemptNumber,
+        assessment.questions.length,
+        roundRows,
+        last.startedAt,
+      )
       if (JSON.stringify(next) === JSON.stringify(last)) return previous
       return [...previous.slice(0, -1), next]
     })
@@ -351,7 +363,10 @@ export function AssessmentDetail() {
       const startedAt = new Date().toISOString()
       const last = next[next.length - 1]
       const roundRows = rows.filter((row) => row.submittedAt >= last.startedAt)
-      next = [...next.slice(0, -1), roundEntry(last.attemptNumber, assessment.questions.length, roundRows, last.startedAt)]
+      next = [
+        ...next.slice(0, -1),
+        roundEntry(last.attemptNumber, assessment.questions.length, roundRows, last.startedAt),
+      ]
       return [...next, { attemptNumber: next.length + 1, startedAt, status: 'processing' }]
     })
     setRetryingIds(new Set(assessment.questions.map((question) => question.id)))
@@ -393,7 +408,11 @@ export function AssessmentDetail() {
   if (error && !assessment) {
     return (
       <div className="materials-page">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('/materials')}>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          onClick={() => navigate('/materials')}
+        >
           ← Back to library
         </button>
         <div className="banner attention" style={{ marginTop: '1rem' }}>
@@ -448,7 +467,7 @@ export function AssessmentDetail() {
     }
     try {
       const job = await assessments.generateAssessment(request)
-      navigate(`/assessments/${job.resultId ?? request.correlationId}`)
+      void navigate(`/assessments/${job.resultId ?? request.correlationId}`)
     } catch {
       setRetrying(false)
       refresh()
@@ -480,7 +499,12 @@ export function AssessmentDetail() {
                   attempt to continue.
                 </div>
               </div>
-              <button type="button" className="banner-action-btn" onClick={() => void retry()} disabled={retrying}>
+              <button
+                type="button"
+                className="banner-action-btn"
+                onClick={() => void retry()}
+                disabled={retrying}
+              >
                 {retrying ? 'Requesting…' : 'Retry generation'}
               </button>
             </div>
@@ -501,7 +525,12 @@ export function AssessmentDetail() {
             </ul>
           )}
           <div className="material-practice-actions">
-            <button type="button" className="btn btn-accent" onClick={() => void retry()} disabled={retrying}>
+            <button
+              type="button"
+              className="btn btn-accent"
+              onClick={() => void retry()}
+              disabled={retrying}
+            >
               {retrying ? 'Requesting…' : 'Retry generation'}
             </button>
           </div>

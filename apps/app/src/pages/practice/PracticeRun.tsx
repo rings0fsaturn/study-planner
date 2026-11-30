@@ -118,10 +118,8 @@ export function PracticeRun() {
 
   useEffect(() => {
     if (!eventStore) return
-    const db = (eventStore as unknown as { db: import('dexie').Dexie }).db
     setFlow(
       createAttemptFlow({
-        db,
         eventStore,
         transport: assessments.transport,
         onGradesObserved: refreshMastery,
@@ -129,15 +127,13 @@ export function PracticeRun() {
     )
   }, [eventStore, assessments, refreshMastery])
 
-  const assessmentIds = useMemo(
-    () => pointer?.started.assessmentIds ?? [],
-    [pointer],
-  )
+  const assessmentIds = useMemo(() => pointer?.started.assessmentIds ?? [], [pointer])
 
   // ---- Read each problem's assessment, polling while it generates ----------
   const [reloadTick, setReloadTick] = useState(0)
   const generatingIds = useMemo(
-    () => assessmentIds.filter((id) => envelopes[id] == null || envelopes[id].status === 'generating'),
+    () =>
+      assessmentIds.filter((id) => envelopes[id] == null || envelopes[id].status === 'generating'),
     [assessmentIds, envelopes],
   )
 
@@ -209,7 +205,7 @@ export function PracticeRun() {
     })
   }, [pointer, assessmentIds, envelopes, rowsByAssessment])
 
-  const problems = model?.problems ?? []
+  const problems = useMemo(() => model?.problems ?? [], [model])
   const totalProblems = problems.length
   const active =
     totalProblems > 0 ? Math.min(activeIndex ?? model?.resumeIndex ?? 0, totalProblems - 1) : 0
@@ -244,7 +240,12 @@ export function PracticeRun() {
   /** Re-enqueue the SAME assessment (the run pointer is immutable) and resume polling. */
   async function handleRegenerateGeneration() {
     const envelope = currentEnvelope
-    if (!envelope || regenerating || retryRequestedIds.has(envelope.id) || regenerateInFlight.current) {
+    if (
+      !envelope ||
+      regenerating ||
+      retryRequestedIds.has(envelope.id) ||
+      regenerateInFlight.current
+    ) {
       return
     }
     regenerateInFlight.current = true
@@ -507,7 +508,11 @@ export function PracticeRun() {
         />
       ) : (
         <div className="ar-variant-shell ar-variant-b">
-          <QuestionNavigator groups={navigatorGroups} activeIndex={active} onSelect={setActiveIndex} />
+          <QuestionNavigator
+            groups={navigatorGroups}
+            activeIndex={active}
+            onSelect={setActiveIndex}
+          />
           <div className="ar-content-col">
             {current == null && (
               <section className="card card-large" role="status">
@@ -613,9 +618,7 @@ export function PracticeRun() {
                   </>
                 )}
 
-                {currentQuestion && (
-                  <p className="ar-panel-prompt">{currentQuestion.prompt}</p>
-                )}
+                {currentQuestion && <p className="ar-panel-prompt">{currentQuestion.prompt}</p>}
 
                 {showSlot && envelopes[current.assessmentId] && currentQuestion && (
                   <div className="ar-answer-slot">
@@ -650,7 +653,9 @@ export function PracticeRun() {
                         />
                       )
                     )}
-                    <RetryQuestionButton onRetry={() => handleRetryQuestion(current.group!.question.id)} />
+                    <RetryQuestionButton
+                      onRetry={() => handleRetryQuestion(current.group!.question.id)}
+                    />
                   </>
                 )}
               </section>

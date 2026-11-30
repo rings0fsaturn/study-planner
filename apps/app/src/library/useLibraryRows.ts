@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import type Dexie from 'dexie'
 import type { Assessment } from '../assessments/types'
 import { AssessmentServiceError } from '../assessments/types'
-import type { LocalAttemptRow } from '../assessments/attemptFlow'
-import { createAttemptFlow, type AttemptFlow } from '../assessments/attemptFlow'
+import type { LocalAttemptRow, AttemptFlow } from '../assessments/attemptFlow'
+import { createAttemptFlow } from '../assessments/attemptFlow'
 import { refreshMasteryProjections } from '../assessments/masteryCache'
 import { useAssessmentClient } from '../assessments/AssessmentProvider'
 import { useMaterialsClient } from '../materials/MaterialsProvider'
@@ -33,7 +32,11 @@ const HYDRATION_CONCURRENCY = 4
 /** Shared poll cadence for in-flight assessments and the delete job. */
 export const POLL_INTERVAL_MS = 3000
 
-async function pool<T>(ids: string[], fn: (id: string) => Promise<T>, concurrency: number): Promise<T[]> {
+async function pool<T>(
+  ids: string[],
+  fn: (id: string) => Promise<T>,
+  concurrency: number,
+): Promise<T[]> {
   const results: T[] = []
   for (let i = 0; i < ids.length; i += concurrency) {
     const batch = ids.slice(i, i + concurrency)
@@ -41,11 +44,6 @@ async function pool<T>(ids: string[], fn: (id: string) => Promise<T>, concurrenc
     results.push(...settled)
   }
   return results
-}
-
-function dbOf(eventStore: unknown): Dexie | null {
-  const db = (eventStore as unknown as { db?: Dexie }).db
-  return db ?? null
 }
 
 /**
@@ -84,7 +82,7 @@ async function seedFromCache(
 export function useLibraryCounts(options?: { materialId?: string }) {
   const { eventStore } = useEventStoreContext()
   const liveEvents = useLiveQuery(() => (eventStore ? eventStore.getAll() : []), [eventStore])
-  const events = liveEvents ?? []
+  const events = useMemo(() => liveEvents ?? [], [liveEvents])
   const materialId = options?.materialId
   return useMemo(() => {
     const assessments = listAssessmentPointers(events, materialId ? { materialId } : undefined)
@@ -126,15 +124,8 @@ export function useLibraryRows(options?: { materialId?: string }) {
       setFlowOwner(null)
       return
     }
-    const db = dbOf(eventStore)
-    if (!db) {
-      setFlow(null)
-      setFlowOwner(null)
-      return
-    }
     setFlow(
       createAttemptFlow({
-        db,
         eventStore,
         transport: assessments.transport,
         // Closed loop: grades merged during hub hydration rebuild the cache.
@@ -334,20 +325,24 @@ export function useLibraryRows(options?: { materialId?: string }) {
   const entriesKey = JSON.stringify(
     entries.map((entry) => [entry.started.runId, entry.finished?.outcome ?? '', entry.startedAt]),
   )
-  const getAssessment = useCallback(
-    (id: string) => assessments.getAssessment(id),
-    [assessments],
-  )
+  const getAssessment = useCallback((id: string) => assessments.getAssessment(id), [assessments])
   const fetchTitles = useCallback(
     () => materials.listMaterials({ includeArchived: true }),
     [materials],
   )
+  const eventsMissing = events == null
+  // The effect snapshots the raw arrays but must not re-run on their new
+  // identities; the content keys below are the trigger.
+  const pointersRef = useRef(pointers)
+  pointersRef.current = pointers
+  const entriesRef = useRef(entries)
+  entriesRef.current = entries
   useEffect(() => {
-    if (!eventStore || !flow || flowOwner !== eventStore || events == null) return
+    if (!eventStore || !flow || flowOwner !== eventStore || eventsMissing) return
     const cancelled = { current: false }
     const ids = uniqueKey ? uniqueKey.split(',') : []
-    const snapshotPointers = pointers
-    const snapshotEntries = entries
+    const snapshotPointers = pointersRef.current
+    const snapshotEntries = entriesRef.current
     void (async () => {
       setRefreshing(true)
       try {
@@ -379,7 +374,19 @@ export function useLibraryRows(options?: { materialId?: string }) {
     }
     // pointers/entries intentionally omitted: pointersKey/entriesKey are their
     // content-derived stabilization (see comment above).
-  }, [eventStore, flow, flowOwner, events == null, uniqueKey, pointersKey, entriesKey, getAssessment, fetchTitles, hydrateEnvelopes, hydrateTitles])
+  }, [
+    eventStore,
+    flow,
+    flowOwner,
+    eventsMissing,
+    uniqueKey,
+    pointersKey,
+    entriesKey,
+    getAssessment,
+    fetchTitles,
+    hydrateEnvelopes,
+    hydrateTitles,
+  ])
 
   // Reload retries only failed ids.
   const reload = useCallback(() => {
@@ -391,10 +398,7 @@ export function useLibraryRows(options?: { materialId?: string }) {
     void (async () => {
       const { failed } = await hydrateEnvelopes(retried, flow, getAssessment, store, cancelled)
       if (cancelled.current) return
-      setFailedIds((previous) => [
-        ...previous.filter((id) => !retried.includes(id)),
-        ...failed,
-      ])
+      setFailedIds((previous) => [...previous.filter((id) => !retried.includes(id)), ...failed])
     })()
   }, [flow, flowOwner, eventStore, visibleFailedIds, getAssessment, hydrateEnvelopes])
 
@@ -408,7 +412,11 @@ export function useLibraryRows(options?: { materialId?: string }) {
         if (!envelope) return !visibleFailedIds.includes(id)
         if (envelope.status === 'generating') return true
         const rows = rowsByAssessment[id]
-        return rows?.some((row) => !row.grade && (row.status === 'queued' || row.status === 'submitted')) ?? false
+        return (
+          rows?.some(
+            (row) => !row.grade && (row.status === 'queued' || row.status === 'submitted'),
+          ) ?? false
+        )
       }),
     [uniqueIds, envelopes, rowsByAssessment, visibleFailedIds],
   )
@@ -461,14 +469,20 @@ export function useLibraryRows(options?: { materialId?: string }) {
         .map((entry) =>
           buildPracticeRunRow({
             entry,
-            assessments: entry.started.assessmentIds.map(
-              (id) => (deletedIds.has(id) ? null : envelopes[id] ?? null),
+            assessments: entry.started.assessmentIds.map((id) =>
+              deletedIds.has(id) ? null : (envelopes[id] ?? null),
             ),
             attemptsByAssessment: rowsByAssessment,
             deletedAssessmentIds: deletedIds,
           }),
         )
-        .sort((a, b) => (a.startedAt < b.startedAt ? 1 : a.startedAt > b.startedAt ? -1 : a.runId.localeCompare(b.runId))),
+        .sort((a, b) =>
+          a.startedAt < b.startedAt
+            ? 1
+            : a.startedAt > b.startedAt
+              ? -1
+              : a.runId.localeCompare(b.runId),
+        ),
     [entries, envelopes, rowsByAssessment, deletedIds],
   )
   const { resume, history } = useMemo(() => splitRunRows(runRows), [runRows])
