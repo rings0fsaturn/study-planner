@@ -190,6 +190,8 @@ Use the applicable runtime, Playwright, registry, Docker, and document rules bef
 Run the smallest relevant check first, then broaden verification in proportion to the change.
 A pre-commit hook runs `pnpm verify --tier=commit` on every commit: formatting, lint, types, architecture conformance, the no-suppression check, and the unit suites.
 Run `pnpm verify --tier=push` before pushing, and `pnpm verify --tier=nightly` for coverage, mutation, golden parity, audits, and the e2e smoke.
+The nightly CI job also runs the SonarQube Cloud scan and fails on the quality gate.
+Astro 7 requires Node 22.23.4 or newer; CI pins Node 22.23.5.
 The tiers and their exact steps live in [`scripts/verify.mjs`](scripts/verify.mjs).
 Never pass a check by adding a suppression, skip, ignore, or focused test; `scripts/no-suppressions.mjs` fails on those. Fix the cause.
 For UI changes, verify the real browser flow at relevant desktop and mobile viewports and inspect the rendered result, console, and layout behavior.

@@ -129,6 +129,31 @@ const STEPS = [
     args: ['--filter', 'app', 'test', '--pool=forks', '--coverage'],
   },
   {
+    id: 'coverage:progress',
+    tiers: ['nightly'],
+    cmd: 'pnpm',
+    args: ['--filter', '@study-tracker/progress', 'test', '--coverage'],
+  },
+  {
+    id: 'coverage:roadmap',
+    tiers: ['nightly'],
+    cmd: 'pnpm',
+    args: ['--filter', '@study-tracker/roadmap-engine', 'test', '--coverage'],
+  },
+  {
+    id: 'coverage:py',
+    tiers: ['nightly'],
+    cmd: 'uv',
+    args: [
+      'run',
+      'pytest',
+      'services/intelligence/tests',
+      '-q',
+      '--cov=app',
+      '--cov-report=xml:coverage.xml',
+    ],
+  },
+  {
     id: 'mutation:engines',
     tiers: ['nightly'],
     cmd: path.join(BIN, 'stryker'),
@@ -153,6 +178,7 @@ const STEPS = [
       'e2e/smoke.spec.ts',
       '--reporter=list',
     ],
+    env: { E2E_APP_SERVER: 'vite' },
   },
 ]
 

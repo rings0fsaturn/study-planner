@@ -2,6 +2,10 @@ import { config } from 'dotenv'
 config({ path: 'apps/app/.env.local' })
 import { defineConfig, devices } from '@playwright/test'
 
+// The service specs need the full stack. The smoke only renders static pages,
+// so it starts Vite alone and stays runnable on hosts without Docker.
+const appServerCommand = process.env.E2E_APP_SERVER === 'vite' ? 'pnpm dev:app' : 'pnpm dev:full'
+
 export default defineConfig({
   testDir: '.',
   fullyParallel: true,
@@ -21,7 +25,7 @@ export default defineConfig({
       timeout: 120000,
     },
     {
-      command: 'pnpm dev:full',
+      command: appServerCommand,
       url: 'http://localhost:5173/study/sign-in',
       reuseExistingServer: !process.env.CI,
       timeout: 120000,

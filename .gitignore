@@ -123,3 +123,9 @@ packages/*/reports/
 
 # Astro generated state
 apps/marketing/.astro/
+
+# Python coverage report
+coverage.xml
+
+# pytest-cov data
+.coverage
