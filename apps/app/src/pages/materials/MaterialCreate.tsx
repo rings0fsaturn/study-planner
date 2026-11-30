@@ -2,11 +2,7 @@ import { useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useMaterialsClient } from '../../materials/MaterialsProvider'
 import '../../materials/materials.css'
-import {
-  SOURCE_FIELDS,
-  SOURCE_LABELS,
-  type MaterialSourceKind,
-} from '../../materials/types'
+import { SOURCE_FIELDS, SOURCE_LABELS, type MaterialSourceKind } from '../../materials/types'
 
 const CREATE_SOURCES: Array<{ kind: MaterialSourceKind; description: string }> = [
   { kind: 'file', description: 'Upload a PDF to your private library and process it server-side.' },
@@ -71,13 +67,13 @@ export function MaterialCreate() {
             created.id,
             'Upload failed. Check the connection and retry from the material page.',
           )
-          navigate(`/materials/${created.id}`, {
+          void navigate(`/materials/${created.id}`, {
             replace: Boolean(params.get('from')),
           })
           return
         }
       }
-      navigate(`/materials/${created.id}`, {
+      void navigate(`/materials/${created.id}`, {
         replace: Boolean(params.get('from')),
       })
     } catch (err) {
@@ -150,7 +146,9 @@ export function MaterialCreate() {
                 onChange={pickFile}
               />
               {sourceError && <div className="field-helper error">{sourceError}</div>}
-              {file && <div className="field-helper">Uploading {file.name} to your private library.</div>}
+              {file && (
+                <div className="field-helper">Uploading {file.name} to your private library.</div>
+              )}
             </div>
           )}
           {kind !== 'file' && kind !== 'manual' && (

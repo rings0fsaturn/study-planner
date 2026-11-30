@@ -249,5 +249,5 @@ uv run --package intelligence pytest services/intelligence/tests -q
 - `.agents/rules/17-logging-and-tracing.agents.md` - the trace-id contract.
 - `.agents/rules/42-assessment-and-practice-generation.agents.md` - generation and queue contracts.
 - `.agents/rules/10-runtime-and-e2e.agents.md` - the managed runtime and log join.
-- `.agents/rules/80-script-dry-run-before-full-runs.agents.md` - dry-run before paid or long runs.
+- `.agents/rules/reference/80-script-dry-run-before-full-runs.agents.md` - dry-run before paid or long runs.
 - Evidence for this plan: assessment `5f4f6676-a1c0-460e-8973-23b9560e88dc`, `trace_id 1445b1ef-c8b5-4df5-8d44-13b36b8eb4b9`, `.dev/full-app/logs/worker.log` around line 664531.

@@ -1,8 +1,8 @@
-import { HTMLAttributes, ReactNode } from 'react';
+import { HTMLAttributes, ReactNode } from 'react'
 
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
-  variant?: 'default' | 'elevated' | 'large' | 'inverted';
-  children: ReactNode;
+  variant?: 'default' | 'elevated' | 'large' | 'inverted'
+  children: ReactNode
 }
 
 export default function Card({
@@ -11,15 +11,13 @@ export default function Card({
   className = '',
   ...props
 }: CardProps) {
-  const classes = [
-    'card',
-    variant !== 'default' && `card-${variant}`,
-    className
-  ].filter(Boolean).join(' ');
+  const classes = ['card', variant !== 'default' && `card-${variant}`, className]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <div className={classes} {...props}>
       {children}
     </div>
-  );
+  )
 }

@@ -13,7 +13,7 @@ export function OnboardingGate({ children }: OnboardingGateProps) {
   const navigate = useNavigate()
 
   const events = useLiveQuery(() => eventStore.getAll(), [eventStore])
-  const hasCompletedOnboarding = events?.some(e => e.kind === 'OnboardingCompleted') ?? false
+  const hasCompletedOnboarding = events?.some((e) => e.kind === 'OnboardingCompleted') ?? false
   const urlNewRoadmapMode =
     new URLSearchParams(location.search).get('new') === '1' ||
     (location.state as { newRoadmap?: boolean } | null)?.newRoadmap === true
@@ -23,7 +23,7 @@ export function OnboardingGate({ children }: OnboardingGateProps) {
 
   useEffect(() => {
     if (hasCompletedOnboarding && !newRoadmapMode) {
-      navigate('/home', { replace: true })
+      void navigate('/home', { replace: true })
     }
   }, [hasCompletedOnboarding, newRoadmapMode, navigate])
 

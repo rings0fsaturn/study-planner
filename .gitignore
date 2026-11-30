@@ -110,3 +110,16 @@ graphify-out/
 # The tracked sample-textbook-*.pdf fixtures above stay.
 e2e/pdf/CSAPP_2016.pdf
 e2e/pdf/grokking-algorithms-2nd-edition-2nd_compress.pdf
+
+# import-linter cache
+.import_linter_cache/
+
+# vitest coverage output
+coverage/
+
+# Stryker sandboxes and reports
+.stryker-tmp/
+packages/*/reports/
+
+# Astro generated state
+apps/marketing/.astro/

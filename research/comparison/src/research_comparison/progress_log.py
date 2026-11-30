@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import sys
 import time
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, TimeoutError
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from typing import Callable, TypeVar
+from datetime import UTC, datetime
+from typing import TypeVar
 
 T = TypeVar("T")
 
@@ -19,8 +20,8 @@ class ProgressLogger:
     def log(self, percent: float, state: str, detail: str = "") -> None:
         if not self.enabled:
             return
-        pct = max(0, min(100, int(round(percent))))
-        timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        pct = max(0, min(100, round(percent)))
+        timestamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
         elapsed = int(time.monotonic() - self.started_at)
         suffix = f" detail={detail}" if detail else ""
         print(
@@ -30,7 +31,7 @@ class ProgressLogger:
         )
 
 
-def run_with_heartbeat(
+def run_with_heartbeat[T](
     work: Callable[[], T],
     *,
     logger: ProgressLogger,

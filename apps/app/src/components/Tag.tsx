@@ -1,9 +1,9 @@
-import { HTMLAttributes, ReactNode } from 'react';
+import { HTMLAttributes, ReactNode } from 'react'
 
 interface TagProps extends HTMLAttributes<HTMLSpanElement> {
-  variant?: 'default' | 'moss' | 'rust' | 'terracotta';
-  size?: 'sm';
-  children: ReactNode;
+  variant?: 'default' | 'moss' | 'rust' | 'terracotta'
+  size?: 'sm'
+  children: ReactNode
 }
 
 export default function Tag({
@@ -17,12 +17,14 @@ export default function Tag({
     'tag',
     variant !== 'default' && `tag-${variant}`,
     size && `tag-${size}`,
-    className
-  ].filter(Boolean).join(' ');
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <span className={classes} {...props}>
       {children}
     </span>
-  );
+  )
 }

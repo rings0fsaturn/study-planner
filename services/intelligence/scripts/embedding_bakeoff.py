@@ -35,8 +35,7 @@ import httpx
 EMBEDDING_DIMENSIONS = 768
 GEMINI_MODEL = "gemini-embedding-001"
 GEMINI_URL = (
-    f"https://generativelanguage.googleapis.com/v1beta/models/"
-    f"{GEMINI_MODEL}:batchEmbedContents"
+    f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:batchEmbedContents"
 )
 MAX_BATCH_TOKENS = 4000
 MAX_TOKENS_PER_MINUTE = 25000
@@ -156,16 +155,15 @@ def _parse_embedding(payload: dict) -> list[float]:
     try:
         values = payload["values"]
     except (KeyError, TypeError) as exc:
-        raise SystemExit(f"embedding response missing values: {exc}")
+        raise SystemExit(f"embedding response missing values: {exc}") from exc
     if not isinstance(values, list) or len(values) != EMBEDDING_DIMENSIONS:
         raise SystemExit(f"embedding has wrong dimensions: {len(values)}")
     try:
         parsed = [float(value) for value in values]
     except (TypeError, ValueError) as exc:
-        raise SystemExit(f"embedding contains non-numeric values: {exc}")
+        raise SystemExit(f"embedding contains non-numeric values: {exc}") from exc
     if not all(
-        value == value and value != float("inf") and value != float("-inf")
-        for value in parsed
+        value == value and value != float("inf") and value != float("-inf") for value in parsed
     ):
         raise SystemExit("embedding contains non-finite values")
     return parsed
@@ -222,13 +220,11 @@ def _gemini_call(
         )
         if response.status_code == 429:
             retry_after = response.headers.get("retry-after")
-            delay = min(float(retry_after), 60.0) if retry_after else 2.0 ** attempt
+            delay = min(float(retry_after), 60.0) if retry_after else 2.0**attempt
             time.sleep(delay)
             continue
         if response.status_code >= 400:
-            raise SystemExit(
-                f"gemini failed: {response.status_code} {response.text[:300]}"
-            )
+            raise SystemExit(f"gemini failed: {response.status_code} {response.text[:300]}")
         payload = response.json()
         embeddings = payload["embeddings"]
         if len(embeddings) != len(texts):
@@ -255,6 +251,7 @@ class LocalEmbedder:
         self.prefixes = prefixes
         self.truncate_dim = truncate_dim
         self.onnx_path = onnx_path
+
     def load(self) -> float:
         from sentence_transformers import SentenceTransformer
 
@@ -328,9 +325,7 @@ def _onnx_embed(model_tokenizer: tuple, texts: list[str]) -> list[list[float]]:
     for text in texts:
         enc = tokenizer(text, return_tensors="np", max_length=8192, truncation=True)
         inputs = dict(enc)
-        inputs["position_ids"] = np.arange(
-            enc["input_ids"].shape[1], dtype=np.int64
-        )[None, :]
+        inputs["position_ids"] = np.arange(enc["input_ids"].shape[1], dtype=np.int64)[None, :]
         hidden = np.asarray(model(**inputs).last_hidden_state)
         vector = hidden[0, 0].astype(np.float32)[:768]
         norm = np.linalg.norm(vector)
@@ -349,9 +344,7 @@ class SidecarEmbedder:
     """
 
     def __init__(self, base_url: str = "", http_batch: int | None = None) -> None:
-        self.base_url = (
-            base_url or os.getenv("EMBEDDER_URL", "http://localhost:8200")
-        ).rstrip("/")
+        self.base_url = (base_url or os.getenv("EMBEDDER_URL", "http://localhost:8200")).rstrip("/")
         self.http_batch = http_batch or SIDECAR_HTTP_BATCH_DEFAULT
 
     def load(self) -> float:
@@ -612,10 +605,7 @@ def run_model(
         gold_positions = [
             index
             for index, chunk in enumerate(chunks)
-            if any(
-                _collapse(snippet) in _collapse(chunk["text"] or "")
-                for snippet in snippets
-            )
+            if any(_collapse(snippet) in _collapse(chunk["text"] or "") for snippet in snippets)
         ]
         if not gold_positions:
             result.setdefault("skipped", []).append(q_index + 1)
@@ -633,11 +623,7 @@ def run_model(
         if reranker is not None:
             order = reranker.rerank(item["question"], raw_texts, order[:RERANK_CANDIDATES])
         rank = next(
-            (
-                position + 1
-                for position, idx in enumerate(order)
-                if idx in gold_positions
-            ),
+            (position + 1 for position, idx in enumerate(order) if idx in gold_positions),
             None,
         )
         sims = np.asarray(corpus, dtype=np.float32) @ np.asarray(queries[q_index], dtype=np.float32)
@@ -655,6 +641,7 @@ def run_model(
     result["skipped"] = result.get("skipped", [])
     ranks = [h["rank"] for h in hits if h["rank"] is not None]
     if hits:
+
         def _in_top(k: int) -> int:
             return sum(1 for h in hits if h["rank"] is not None and h["rank"] <= k)
 
@@ -696,9 +683,7 @@ def render_report(
         f"`{os.getenv('BAKEOFF_MATERIAL_ID', '?')}` (572-page ACCA APM study text)"
     )
     lines.append(f"- Questions: `{len(questions)}` (verified answer snippets)")
-    retrieval_mode = (
-        'hybrid (BM25 + dense RRF)' if os.getenv('BAKEOFF_HYBRID') else 'dense-only'
-    )
+    retrieval_mode = "hybrid (BM25 + dense RRF)" if os.getenv("BAKEOFF_HYBRID") else "dense-only"
     lines.append(f"- Retrieval: `{retrieval_mode}`")
     lines.append(f"- Gemini pacing: `{MAX_TOKENS_PER_MINUTE}` tokens/min sliding window")
     lines.append("")
@@ -750,9 +735,7 @@ def main() -> None:
     parser.add_argument(
         "--rerank", action="store_true", help="cross-encoder rerank of top candidates"
     )
-    parser.add_argument(
-        "--cache", default="", help="path prefix for embedding vector cache (.npy)"
-    )
+    parser.add_argument("--cache", default="", help="path prefix for embedding vector cache (.npy)")
     parser.add_argument(
         "--title-prefix",
         default="",

@@ -195,9 +195,7 @@ def _score_cusum_params(
         if not math.isfinite(latency):
             latency = 100.0
         scores.append(
-            latency
-            + float(type_score["missed"]) * 100.0
-            + float(score["false_alarm_rate"]) * 25.0
+            latency + float(type_score["missed"]) * 100.0 + float(score["false_alarm_rate"]) * 25.0
         )
     return float(statistics.fmean(scores)) if scores else math.inf
 
@@ -310,9 +308,7 @@ def latency_false_alarm_frontier(rows: list[dict[str, Any]]) -> dict[str, list[d
                 float(statistics.fmean(finite_latencies)) if finite_latencies else math.inf
             )
             missed = float(statistics.fmean(float(row["missed"]) for row in group))
-            false_alarm = float(
-                statistics.fmean(float(row["false_alarm_rate"]) for row in group)
-            )
+            false_alarm = float(statistics.fmean(float(row["false_alarm_rate"]) for row in group))
             detection_rate = float(
                 statistics.fmean(float(row["true_detection_rate"]) for row in group)
             )

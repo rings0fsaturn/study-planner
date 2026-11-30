@@ -34,11 +34,13 @@ describe('buildMaterialLedger', () => {
     const result = buildMaterialLedger(
       [{ id: 'mat-1', title: 'DDIA', estimatedMinutes: 100 }],
       [],
-      [{
-        materialId: 'mat-1',
-        markedAt: '2026-06-11T10:00:00.000Z',
-        materialPosition: { kind: 'percent', value: 75 },
-      }],
+      [
+        {
+          materialId: 'mat-1',
+          markedAt: '2026-06-11T10:00:00.000Z',
+          materialPosition: { kind: 'percent', value: 75 },
+        },
+      ],
     )
 
     expect(result[0]).toMatchObject({

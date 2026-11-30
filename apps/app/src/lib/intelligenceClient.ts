@@ -1,7 +1,9 @@
 import { logger } from './logger'
 import { supabase } from './supabase'
 
-const BASE = import.meta.env.VITE_INTELLIGENCE_URL ?? 'http://localhost:8000'
+// vite-env.d.ts does not declare VITE_INTELLIGENCE_URL, so it types as any through the index signature.
+const envBase: unknown = import.meta.env.VITE_INTELLIGENCE_URL
+const BASE = typeof envBase === 'string' ? envBase : 'http://localhost:8000'
 const TIMEOUT_MS = 8000
 const MAX_RETRIES = 2
 
@@ -52,7 +54,11 @@ export async function postCalibration(body: unknown): Promise<unknown> {
     try {
       const resp = await fetch(`${BASE}/v1/calibration`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Request-ID': requestId, ...(await authHeaders()) },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Request-ID': requestId,
+          ...(await authHeaders()),
+        },
         body: JSON.stringify(body),
         signal: controller.signal,
       })
@@ -61,7 +67,8 @@ export async function postCalibration(body: unknown): Promise<unknown> {
       if (resp.status >= 500) {
         throw new CalibrationServiceError(`calibration ${resp.status} (request ${requestId})`, true)
       }
-      if (!resp.ok) throw new CalibrationServiceError(`calibration ${resp.status} (request ${requestId})`)
+      if (!resp.ok)
+        throw new CalibrationServiceError(`calibration ${resp.status} (request ${requestId})`)
       return await resp.json()
     } catch (err) {
       lastError = err

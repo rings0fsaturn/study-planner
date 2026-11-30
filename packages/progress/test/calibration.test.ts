@@ -1,11 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { computeCalibration, getPromptDetail } from '../src/calibration'
 import { calibrationDenominator } from '../src/calibrationDenominator'
-import type {
-  SessionEvent,
-  ExceptionalTag,
-  RecalibrationResolution,
-} from '../src/types'
+import type { SessionEvent, ExceptionalTag, RecalibrationResolution } from '../src/types'
 import { BAYESIAN_PRIOR_MEAN } from '../src/config'
 
 function makeSession(overrides: Partial<SessionEvent> = {}): SessionEvent {

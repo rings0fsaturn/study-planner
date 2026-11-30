@@ -1,11 +1,4 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type MouseEvent,
-  type RefObject,
-} from 'react'
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { differenceInCalendarDays, format, isValid, parseISO } from 'date-fns'
 import { Link } from 'react-router-dom'
@@ -56,9 +49,11 @@ const LAYER_OPTIONS: { key: keyof OptionalChartLayers; label: string }[] = [
 ]
 
 function focusableElements(container: HTMLElement): HTMLElement[] {
-  return [...container.querySelectorAll<HTMLElement>(
-    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-  )].filter((element) => element.getAttribute('aria-hidden') !== 'true')
+  return [
+    ...container.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    ),
+  ].filter((element) => element.getAttribute('aria-hidden') !== 'true')
 }
 
 function signedMinutes(minutes: number): string {
@@ -132,24 +127,22 @@ export function ProgressLabModal({
   const [paceDeltaMinutes, setPaceDeltaMinutes] = useState<PaceDeltaMinutes>(0)
 
   const paceScenario = useMemo(
-    () => capacityScenarioInput
-      ? computeCapacityScenario({ ...capacityScenarioInput, paceDeltaMinutes })
-      : null,
+    () =>
+      capacityScenarioInput
+        ? computeCapacityScenario({ ...capacityScenarioInput, paceDeltaMinutes })
+        : null,
     [capacityScenarioInput, paceDeltaMinutes],
   )
   const visibleForecastFinishISO = historical ? undefined : forecastFinishISO
-  const scenarioFinishISO = !historical && paceDeltaMinutes > 0
-    ? paceScenario?.finishDate ?? undefined
-    : undefined
+  const scenarioFinishISO =
+    !historical && paceDeltaMinutes > 0 ? (paceScenario?.finishDate ?? undefined) : undefined
   const dateDomain = useMemo(
-    () => buildProgressLabDateDomain(
-      data,
-      range,
-      referenceDateISO,
-      weekStartISO,
-      weekEndISO,
-      { deadlineISO, forecastFinishISO: visibleForecastFinishISO, scenarioFinishISO },
-    ),
+    () =>
+      buildProgressLabDateDomain(data, range, referenceDateISO, weekStartISO, weekEndISO, {
+        deadlineISO,
+        forecastFinishISO: visibleForecastFinishISO,
+        scenarioFinishISO,
+      }),
     [
       data,
       deadlineISO,
@@ -162,9 +155,10 @@ export function ProgressLabModal({
     ],
   )
   const selectedSummary = useMemo(
-    () => selectedCheckpoint
-      ? buildCheckpointSummary(data.actual, data.planned, selectedCheckpoint)
-      : null,
+    () =>
+      selectedCheckpoint
+        ? buildCheckpointSummary(data.actual, data.planned, selectedCheckpoint)
+        : null,
     [data.actual, data.planned, selectedCheckpoint],
   )
 
@@ -192,6 +186,7 @@ export function ProgressLabModal({
     const previousOverscroll = document.body.style.overscrollBehavior
     document.body.style.overflow = 'hidden'
     document.body.style.overscrollBehavior = 'none'
+    const opener = openerRef?.current
 
     const focusFrame = window.requestAnimationFrame(() => closeRef.current?.focus())
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -206,7 +201,10 @@ export function ProgressLabModal({
       if (focusable.length === 0) return
       const first = focusable[0]
       const last = focusable[focusable.length - 1]
-      if (event.shiftKey && (document.activeElement === first || !dialogRef.current.contains(document.activeElement))) {
+      if (
+        event.shiftKey &&
+        (document.activeElement === first || !dialogRef.current.contains(document.activeElement))
+      ) {
         event.preventDefault()
         last.focus()
       } else if (!event.shiftKey && document.activeElement === last) {
@@ -221,7 +219,7 @@ export function ProgressLabModal({
       document.removeEventListener('keydown', handleKeyDown)
       document.body.style.overflow = previousOverflow
       document.body.style.overscrollBehavior = previousOverscroll
-      openerRef?.current?.focus()
+      opener?.focus()
     }
   }, [onClose, open, openerRef])
 
@@ -241,13 +239,16 @@ export function ProgressLabModal({
       ref={dialogRef}
       className="progress-lab-overlay"
       data-testid="progress-lab-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="progress-lab-title"
-      aria-describedby="progress-lab-description"
+      role="presentation"
       onClick={handleBackdrop}
     >
-      <article className="progress-lab-shell">
+      <article
+        className="progress-lab-shell"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="progress-lab-title"
+        aria-describedby="progress-lab-description"
+      >
         <header className="progress-lab-header">
           <div className="progress-lab-heading-copy">
             <div className="progress-lab-eyebrow">
@@ -291,7 +292,9 @@ export function ProgressLabModal({
             <div className="progress-lab-burn-card">
               <div className="progress-lab-burn-header">
                 <span>Hours studied vs plan</span>
-                <span>Day {data.dayNumber} of {data.totalDays}</span>
+                <span>
+                  Day {data.dayNumber} of {data.totalDays}
+                </span>
               </div>
               <div className="progress-lab-chart-stage">
                 <BurnUpPlot
@@ -329,8 +332,14 @@ export function ProgressLabModal({
                       </button>
                     </div>
                     <div className="progress-lab-checkpoint-metrics">
-                      <div><span>Actual</span><strong>{minutesToLabel(selectedSummary.actualMinutes)}</strong></div>
-                      <div><span>Plan</span><strong>{minutesToLabel(selectedSummary.plannedMinutes)}</strong></div>
+                      <div>
+                        <span>Actual</span>
+                        <strong>{minutesToLabel(selectedSummary.actualMinutes)}</strong>
+                      </div>
+                      <div>
+                        <span>Plan</span>
+                        <strong>{minutesToLabel(selectedSummary.plannedMinutes)}</strong>
+                      </div>
                       <div className={selectedSummary.gapMinutes < 0 ? 'is-behind' : 'is-ahead'}>
                         <span>Gap</span>
                         <strong>{signedMinutes(selectedSummary.gapMinutes)}</strong>
@@ -341,13 +350,34 @@ export function ProgressLabModal({
                 )}
               </div>
               <div className="progress-lab-burn-footer">
-                <div className={isBehind ? 'is-behind' : 'is-ahead'}>{deficitText(data, historical)}</div>
+                <div className={isBehind ? 'is-behind' : 'is-ahead'}>
+                  {deficitText(data, historical)}
+                </div>
                 <div className="progress-lab-legend" aria-label="Chart legend">
-                  <span><i className={isBehind ? 'actual is-behind' : 'actual is-ahead'} />Actual</span>
-                  <span><i className="planned" />Planned</span>
-                  <span><i className="forecast" />GP forecast</span>
-                  {scenarioFinishISO && <span><i className="scenario" />Your pace</span>}
-                  {isBehind && <span><i className="behind" />Behind</span>}
+                  <span>
+                    <i className={isBehind ? 'actual is-behind' : 'actual is-ahead'} />
+                    Actual
+                  </span>
+                  <span>
+                    <i className="planned" />
+                    Planned
+                  </span>
+                  <span>
+                    <i className="forecast" />
+                    GP forecast
+                  </span>
+                  {scenarioFinishISO && (
+                    <span>
+                      <i className="scenario" />
+                      Your pace
+                    </span>
+                  )}
+                  {isBehind && (
+                    <span>
+                      <i className="behind" />
+                      Behind
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -364,10 +394,12 @@ export function ProgressLabModal({
                     type="button"
                     aria-label={option.label}
                     aria-pressed={layers[option.key]}
-                    onClick={() => setLayers((current) => ({
-                      ...current,
-                      [option.key]: !current[option.key],
-                    }))}
+                    onClick={() =>
+                      setLayers((current) => ({
+                        ...current,
+                        [option.key]: !current[option.key],
+                      }))
+                    }
                   >
                     <span aria-hidden="true" />
                   </button>
@@ -380,11 +412,16 @@ export function ProgressLabModal({
               <div className="progress-lab-finish-narrative" aria-live="polite">
                 <p data-testid="finish-narrative-plan">
                   <span className="progress-lab-finish-label">Plan</span>
-                  {!planFinish
-                    ? 'Plan finish is unavailable because the roadmap deadline is missing.'
-                    : !hasPlannedTotal
-                      ? 'Plan finish is unavailable because the planned total is missing.'
-                      : <>Stick to your planned slots and you finish <strong>{planFinish}</strong> - your deadline.</>}
+                  {!planFinish ? (
+                    'Plan finish is unavailable because the roadmap deadline is missing.'
+                  ) : !hasPlannedTotal ? (
+                    'Plan finish is unavailable because the planned total is missing.'
+                  ) : (
+                    <>
+                      Stick to your planned slots and you finish <strong>{planFinish}</strong> -
+                      your deadline.
+                    </>
+                  )}
                 </p>
 
                 {!historical && (
@@ -395,29 +432,34 @@ export function ProgressLabModal({
                         <span className="progress-lab-estimate">estimate</span>
                       )}
                     </span>
-                    {!forecastFinish
-                      ? 'Forecast is unavailable until a projection finish is ready.'
-                      : <>
-                          At your recent pace, your current trajectory finishes <strong>{forecastFinish}</strong>,{' '}
-                          {deadlineDifferenceLabel(deadlineISO, visibleForecastFinishISO)}.
-                        </>}
+                    {!forecastFinish ? (
+                      'Forecast is unavailable until a projection finish is ready.'
+                    ) : (
+                      <>
+                        At your recent pace, your current trajectory finishes{' '}
+                        <strong>{forecastFinish}</strong>,{' '}
+                        {deadlineDifferenceLabel(deadlineISO, visibleForecastFinishISO)}.
+                      </>
+                    )}
                   </p>
                 )}
 
                 {!historical && (
                   <p data-testid="finish-narrative-scenario">
                     <span className="progress-lab-finish-label">Your pace</span>
-                    {!capacityScenarioInput || !paceScenario
-                      ? 'Pace scenario is unavailable until roadmap capacity is ready.'
-                      : paceDeltaMinutes === 0
-                        ? 'Choose extra minutes to compare a faster commitment.'
-                        : !scenarioFinish
-                          ? 'The selected pace does not have a finish date yet.'
-                          : <>
-                              Commit to +{paceDeltaMinutes} min per study day and you finish{' '}
-                              <strong>{scenarioFinish}</strong> -{' '}
-                              {deadlineDifferenceLabel(deadlineISO, scenarioFinishISO)}.
-                            </>}
+                    {!capacityScenarioInput || !paceScenario ? (
+                      'Pace scenario is unavailable until roadmap capacity is ready.'
+                    ) : paceDeltaMinutes === 0 ? (
+                      'Choose extra minutes to compare a faster commitment.'
+                    ) : !scenarioFinish ? (
+                      'The selected pace does not have a finish date yet.'
+                    ) : (
+                      <>
+                        Commit to +{paceDeltaMinutes} min per study day and you finish{' '}
+                        <strong>{scenarioFinish}</strong> -{' '}
+                        {deadlineDifferenceLabel(deadlineISO, scenarioFinishISO)}.
+                      </>
+                    )}
                   </p>
                 )}
               </div>
@@ -427,11 +469,11 @@ export function ProgressLabModal({
               <section className="progress-lab-section progress-lab-pace-section">
                 <div className="progress-lab-eyebrow">Try a pace</div>
                 <h3>
-                  {paceDeltaMinutes === 0 ? 'Current study pace' : `+${paceDeltaMinutes} min per study day`}
+                  {paceDeltaMinutes === 0
+                    ? 'Current study pace'
+                    : `+${paceDeltaMinutes} min per study day`}
                 </h3>
-                <p>
-                  Preview a capacity finish without changing your roadmap.
-                </p>
+                <p>Preview a capacity finish without changing your roadmap.</p>
                 <input
                   className="progress-lab-slider"
                   type="range"
@@ -441,7 +483,9 @@ export function ProgressLabModal({
                   value={paceDeltaMinutes}
                   aria-label="Extra minutes per study day"
                   disabled={!capacityScenarioInput}
-                  onChange={(event) => setPaceDeltaMinutes(parsePaceDeltaMinutes(event.target.value))}
+                  onChange={(event) =>
+                    setPaceDeltaMinutes(parsePaceDeltaMinutes(event.target.value))
+                  }
                 />
                 <div className="progress-lab-slider-labels" aria-hidden="true">
                   <span>Current</span>

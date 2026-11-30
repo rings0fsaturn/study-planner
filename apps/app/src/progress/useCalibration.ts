@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEventStore } from '../events/useEventStore'
 import type { CalibrationState } from '@study-tracker/progress'
@@ -49,12 +49,22 @@ export function useCalibrationState(): CalibrationResult {
     }
   }, [eventStore])
   const requestKey = useMemo(() => JSON.stringify(request ?? null), [request])
+  // The effect must react to the payload content, not to a new object identity:
+  // writing the cache re-emits the live query, which recomputes `request`.
+  const requestRef = useRef(request)
+  requestRef.current = request
+  // The provider value can be a new object per render; reading it through a ref
+  // keeps the effect keyed to the payload content only.
+  const eventStoreRef = useRef(eventStore)
+  eventStoreRef.current = eventStore
   const [result, setResult] = useState<CalibrationResult>({
     calibration: null,
     status: 'loading',
   })
 
   useEffect(() => {
+    const request = requestRef.current
+    const eventStore = eventStoreRef.current
     if (!request) return
     let cancelled = false
     setResult((previous) => ({
@@ -80,8 +90,7 @@ export function useCalibrationState(): CalibrationResult {
       .catch(async (error) => {
         if (cancelled) return
         const cached = (await eventStore.table('calibrationCache').get('last')) as
-          | CalibrationCacheRow
-          | undefined
+          CalibrationCacheRow | undefined
         if (cancelled) return
         if (cached?.state) {
           setResult({

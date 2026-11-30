@@ -9,7 +9,7 @@ interface CapacityPromptProps {
   onDismiss?: () => void
 }
 
-export function OverCapacityModal({ capacityCheck, warnings: _warnings, onCompress: _onCompress, onKeepBuffer: _onKeepBuffer, onDismiss }: CapacityPromptProps) {
+export function OverCapacityModal({ capacityCheck, onDismiss }: CapacityPromptProps) {
   const navigate = useOnboardingNavigate()
 
   if (capacityCheck.status !== 'over-capacity') return null
@@ -22,8 +22,16 @@ export function OverCapacityModal({ capacityCheck, warnings: _warnings, onCompre
         <div className="modal-eyebrow">Plan doesn't fit</div>
         <div className="modal-title">Your materials need more time</div>
         <div className="modal-body">
-          Your materials total <strong>{Math.round(capacityCheck.totalMaterialMinutes / 60)}h {capacityCheck.totalMaterialMinutes % 60}m</strong>,
-          but your plan only has capacity for <strong>{Math.round(capacityCheck.totalCapacityMinutes / 60)}h {capacityCheck.totalCapacityMinutes % 60}m</strong>
+          Your materials total{' '}
+          <strong>
+            {Math.round(capacityCheck.totalMaterialMinutes / 60)}h{' '}
+            {capacityCheck.totalMaterialMinutes % 60}m
+          </strong>
+          , but your plan only has capacity for{' '}
+          <strong>
+            {Math.round(capacityCheck.totalCapacityMinutes / 60)}h{' '}
+            {capacityCheck.totalCapacityMinutes % 60}m
+          </strong>
           across {Math.round(overflowMins / 60)}h {overflowMins % 60}m over.
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -38,7 +46,11 @@ export function OverCapacityModal({ capacityCheck, warnings: _warnings, onCompre
           </button>
         </div>
         {onDismiss && (
-          <button className="btn btn-ghost btn-sm btn-block" style={{ marginTop: '8px' }} onClick={onDismiss}>
+          <button
+            className="btn btn-ghost btn-sm btn-block"
+            style={{ marginTop: '8px' }}
+            onClick={onDismiss}
+          >
             Close
           </button>
         )}
@@ -47,7 +59,11 @@ export function OverCapacityModal({ capacityCheck, warnings: _warnings, onCompre
   )
 }
 
-export function UnderCapacityBanner({ capacityCheck, onCompress, onKeepBuffer }: CapacityPromptProps) {
+export function UnderCapacityBanner({
+  capacityCheck,
+  onCompress,
+  onKeepBuffer,
+}: CapacityPromptProps) {
   if (capacityCheck.status !== 'under-capacity-buffer') return null
   const bufferMins = capacityCheck.totalCapacityMinutes - capacityCheck.totalMaterialMinutes
   const suggestedWeeks = capacityCheck.suggestedWeeks
@@ -63,8 +79,12 @@ export function UnderCapacityBanner({ capacityCheck, onCompress, onKeepBuffer }:
           {suggestedWeeks ? ` You could finish in ${suggestedWeeks} weeks.` : ''}
         </div>
         <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
-          <button className="chip" onClick={onCompress}>Compress to {suggestedWeeks} weeks</button>
-          <button className="chip" onClick={onKeepBuffer}>Keep buffer</button>
+          <button className="chip" onClick={onCompress}>
+            Compress to {suggestedWeeks} weeks
+          </button>
+          <button className="chip" onClick={onKeepBuffer}>
+            Keep buffer
+          </button>
         </div>
       </div>
     </div>

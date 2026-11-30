@@ -35,9 +35,7 @@ def _get_iso_week_start(date_str: str) -> str:
 def _build_planned_cumulative(slots: list[RoadmapSlot]) -> list[CumulativePoint]:
     daily_planned: dict[str, float] = {}
     for slot in slots:
-        daily_planned[slot["date"]] = (
-            daily_planned.get(slot["date"], 0) + slot["plannedMinutes"]
-        )
+        daily_planned[slot["date"]] = daily_planned.get(slot["date"], 0) + slot["plannedMinutes"]
 
     cumulative = 0.0
     result: list[CumulativePoint] = []
@@ -50,8 +48,8 @@ def _build_planned_cumulative(slots: list[RoadmapSlot]) -> list[CumulativePoint]
 def _build_actual_cumulative(sessions: list[SessionEvent]) -> list[CumulativePoint]:
     daily_actual: dict[str, float] = {}
     for session in sessions:
-        daily_actual[session["date"]] = (
-            daily_actual.get(session["date"], 0) + session.get("duration", 0)
+        daily_actual[session["date"]] = daily_actual.get(session["date"], 0) + session.get(
+            "duration", 0
         )
 
     cumulative = 0.0
@@ -138,9 +136,7 @@ def _compute_weekly_stats(
     materials_touched: set[str] = set()
 
     for s in week_sessions:
-        minutes_by_day[s["date"]] = minutes_by_day.get(s["date"], 0) + s.get(
-            "duration", 0
-        )
+        minutes_by_day[s["date"]] = minutes_by_day.get(s["date"], 0) + s.get("duration", 0)
         if s.get("sessionId"):
             materials_touched.add(s["sessionId"])
 
@@ -183,13 +179,9 @@ def compute_progress(
             daily_planned_minutes.get(slot["date"], 0) + slot["plannedMinutes"]
         )
     planned_values = list(daily_planned_minutes.values())
-    global_avg_daily = (
-        sum(planned_values) / len(planned_values) if planned_values else 60.0
-    )
+    global_avg_daily = sum(planned_values) / len(planned_values) if planned_values else 60.0
 
-    streak_grid = build_streak_grid(
-        sessions, today, daily_planned_minutes, global_avg_daily
-    )
+    streak_grid = build_streak_grid(sessions, today, daily_planned_minutes, global_avg_daily)
 
     planned_cumulative = _build_planned_cumulative(roadmap["slots"])
     actual_cumulative = _build_actual_cumulative(sessions)
@@ -201,8 +193,7 @@ def compute_progress(
         today,
     )
     gp_curve = [
-        {"date": p.date, "mean": p.mean, "lower": p.lower, "upper": p.upper}
-        for p in gp_curve_objs
+        {"date": p.date, "mean": p.mean, "lower": p.lower, "upper": p.upper} for p in gp_curve_objs
     ]
 
     last_actual = actual_cumulative[-1]["minutes"] if actual_cumulative else 0.0
@@ -244,9 +235,7 @@ def compute_progress(
     drift_past_deadline = finish_date > roadmap["deadline"] if finish_date else False
 
     up_next = _find_up_next(roadmap["slots"], sessions, today)
-    weekly_stats = _compute_weekly_stats(
-        sessions, roadmap["slots"], today, roadmap["startDate"]
-    )
+    weekly_stats = _compute_weekly_stats(sessions, roadmap["slots"], today, roadmap["startDate"])
 
     week_summary = WeekSummaryForNarrative(
         weekStartDate=weekly_stats.weekStartDate,

@@ -16,7 +16,9 @@ vi.mock('../CheckpointGate', () => ({
   CheckpointGate: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))
 vi.mock('@study-tracker/roadmap-engine', async () => {
-  const actual = await vi.importActual<typeof import('@study-tracker/roadmap-engine')>('@study-tracker/roadmap-engine')
+  const actual = await vi.importActual<typeof import('@study-tracker/roadmap-engine')>(
+    '@study-tracker/roadmap-engine',
+  )
   return {
     ...actual,
     generateBookings: vi.fn(actual.generateBookings),
@@ -26,7 +28,7 @@ vi.mock('@study-tracker/roadmap-engine', async () => {
 beforeAll(() => {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
-    value: vi.fn().mockImplementation(query => ({
+    value: vi.fn().mockImplementation((query) => ({
       matches: false,
       media: query,
       onchange: null,
@@ -68,7 +70,16 @@ function seedOnboardingState(db: Dexie, overrides: Record<string, unknown> = {})
       weekendHours: 1,
       selectedStudyDays: ['Mon', 'Wed', 'Fri'],
       materials: [
-        { id: 'mat-1', title: 'Designing Data-Intensive Applications', estimatedDuration: 120, role: 'anchor', additionOrder: 0, userOverrodeType: false, kind: 'manual', fetchStatus: 'success' },
+        {
+          id: 'mat-1',
+          title: 'Designing Data-Intensive Applications',
+          estimatedDuration: 120,
+          role: 'anchor',
+          additionOrder: 0,
+          userOverrodeType: false,
+          kind: 'manual',
+          fetchStatus: 'success',
+        },
       ],
       playlists: [],
       previewEdits: [],
@@ -82,8 +93,18 @@ function seedOnboardingState(db: Dexie, overrides: Record<string, unknown> = {})
 function mockBookingResult(overrides: Record<string, unknown> = {}) {
   return {
     bookings: [
-      { id: 'planned:0:2026-07-01', date: '2026-07-01', estimatedDuration: 120, status: 'booked' as const },
-      { id: 'planned:1:2026-07-03', date: '2026-07-03', estimatedDuration: 120, status: 'booked' as const },
+      {
+        id: 'planned:0:2026-07-01',
+        date: '2026-07-01',
+        estimatedDuration: 120,
+        status: 'booked' as const,
+      },
+      {
+        id: 'planned:1:2026-07-03',
+        date: '2026-07-03',
+        estimatedDuration: 120,
+        status: 'booked' as const,
+      },
     ],
     capacityCheck: {
       status: 'fits' as const,
@@ -125,7 +146,17 @@ describe('Step3Preview', () => {
       ready: true,
     })
     mockUseEventStore.mockReturnValue(mockEventStore as never)
-    mockUseSync.mockReturnValue({ logEvent: logEventMock, syncState: { status: 'idle', lastSyncedAt: null, pendingCount: 0, lastError: null, initialRestorePending: false }, forceSyncNow: vi.fn() } as never)
+    mockUseSync.mockReturnValue({
+      logEvent: logEventMock,
+      syncState: {
+        status: 'idle',
+        lastSyncedAt: null,
+        pendingCount: 0,
+        lastError: null,
+        initialRestorePending: false,
+      },
+      forceSyncNow: vi.fn(),
+    } as never)
 
     const { generateBookings } = await import('@study-tracker/roadmap-engine')
     vi.mocked(generateBookings).mockReturnValue(mockBookingResult())
@@ -139,11 +170,14 @@ describe('Step3Preview', () => {
     return render(
       <MemoryRouter initialEntries={[initialEntry]}>
         <Routes>
-          <Route path="/onboarding/3/preview" element={
-            <OnboardingProvider>
-              <Step3Preview />
-            </OnboardingProvider>
-          } />
+          <Route
+            path="/onboarding/3/preview"
+            element={
+              <OnboardingProvider>
+                <Step3Preview />
+              </OnboardingProvider>
+            }
+          />
           <Route path="/onboarding/4" element={<div data-testid="onboarding-step-4">Step 4</div>} />
           <Route path="/roadmaps" element={<div data-testid="roadmaps-route">Roadmaps</div>} />
         </Routes>
@@ -202,7 +236,9 @@ describe('Step3Preview', () => {
     expect(bookedChip).toHaveClass('roadmap-chip-booked')
     expect(bookedChip).not.toHaveClass('roadmap-chip-done')
     expect(bookedChip?.getAttribute('title')).toContain('Booked study session')
-    expect(container.querySelector('.onboarding-mini-calendar .roadmap-day-studyday')).not.toBeNull()
+    expect(
+      container.querySelector('.onboarding-mini-calendar .roadmap-day-studyday'),
+    ).not.toBeNull()
     expect(screen.getByText('study day')).toBeInTheDocument()
     expect(screen.getByText('booked session')).toBeInTheDocument()
   })
@@ -250,14 +286,16 @@ describe('Step3Preview', () => {
   it('disables commit when the booked capacity does not fit', async () => {
     await seedOnboardingState(testDb)
     const { generateBookings } = await import('@study-tracker/roadmap-engine')
-    vi.mocked(generateBookings).mockReturnValue(mockBookingResult({
-      bookings: [],
-      capacityCheck: {
-        status: 'over-capacity' as const,
-        totalMaterialMinutes: 600,
-        totalCapacityMinutes: 120,
-      },
-    }))
+    vi.mocked(generateBookings).mockReturnValue(
+      mockBookingResult({
+        bookings: [],
+        capacityCheck: {
+          status: 'over-capacity' as const,
+          totalMaterialMinutes: 600,
+          totalCapacityMinutes: 120,
+        },
+      }),
+    )
 
     renderPreview()
 

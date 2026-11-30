@@ -1,10 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  initKalman,
-  kalmanPredict,
-  kalmanUpdate,
-  runKalmanOnPhase,
-} from '../src/kalman'
+import { initKalman, kalmanPredict, kalmanUpdate, runKalmanOnPhase } from '../src/kalman'
 
 describe('initKalman', () => {
   it('initializes state with given level and zero slope', () => {

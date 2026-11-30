@@ -7,7 +7,9 @@ export class DevMetadataFetcher implements MetadataFetcher {
 
   async fetchMetadata(url: string): Promise<MetadataResult> {
     try {
-      const { data: { session } } = await this.supabase.auth.getSession()
+      const {
+        data: { session },
+      } = await this.supabase.auth.getSession()
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
       }
@@ -21,18 +23,26 @@ export class DevMetadataFetcher implements MetadataFetcher {
         body: JSON.stringify({ url }),
       })
       if (!resp.ok) {
-        const body = await resp.json().catch(() => null)
+        const body: unknown = await resp.json().catch(() => null)
+        const message =
+          typeof body === 'object' &&
+          body !== null &&
+          'message' in body &&
+          typeof body.message === 'string'
+            ? body.message
+            : `Edge function returned ${resp.status}`
         return {
           type: 'error',
-          message: body?.message ?? `Edge function returned ${resp.status}`,
+          message,
         }
       }
-      return await resp.json() as MetadataResult
+      return (await resp.json()) as MetadataResult
     } catch (err) {
       logger.warn('[DevMetadataFetcher] Fetch failed, edge function may not be deployed:', err)
       return {
         type: 'error',
-        message: 'Metadata fetch unavailable in dev mode. Deploy the edge function or use `supabase functions serve`.',
+        message:
+          'Metadata fetch unavailable in dev mode. Deploy the edge function or use `supabase functions serve`.',
       }
     }
   }

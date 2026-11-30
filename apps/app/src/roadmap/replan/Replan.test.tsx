@@ -26,7 +26,13 @@ vi.mock('../../events/useEventStore', () => ({
 vi.mock('../../sync/useSync', () => ({
   useSync: () => ({
     logEvent: mockState.logEvent,
-    syncState: { status: 'idle', lastSyncedAt: null, pendingCount: 0, lastError: null, initialRestorePending: false },
+    syncState: {
+      status: 'idle',
+      lastSyncedAt: null,
+      pendingCount: 0,
+      lastError: null,
+      initialRestorePending: false,
+    },
     forceSyncNow: vi.fn(),
   }),
 }))
@@ -77,14 +83,28 @@ function roadmapPayload(overrides: Partial<RoadmapCreatedPayload> = {}): Roadmap
 
 function baseEvents(): Event[] {
   return [
-    event('MaterialAdded', {
-      materialId: 'mat-1', title: 'Algo Book', estimatedDuration: 120,
-      kind: 'manual', role: 'anchor',
-    }, '2026-06-30T09:00:00.000Z'),
-    event('MaterialAdded', {
-      materialId: 'mat-2', title: 'Practice Set', estimatedDuration: 60,
-      kind: 'manual', role: 'practice',
-    }, '2026-06-30T09:01:00.000Z'),
+    event(
+      'MaterialAdded',
+      {
+        materialId: 'mat-1',
+        title: 'Algo Book',
+        estimatedDuration: 120,
+        kind: 'manual',
+        role: 'anchor',
+      },
+      '2026-06-30T09:00:00.000Z',
+    ),
+    event(
+      'MaterialAdded',
+      {
+        materialId: 'mat-2',
+        title: 'Practice Set',
+        estimatedDuration: 60,
+        kind: 'manual',
+        role: 'practice',
+      },
+      '2026-06-30T09:01:00.000Z',
+    ),
     event('RoadmapCreated', roadmapPayload(), ROADMAP_CREATED_AT),
   ]
 }
@@ -161,9 +181,7 @@ describe('Replan', () => {
     )
     view.rerender(renderReplanTree())
 
-    await waitFor(() =>
-      expect(screen.getByTestId('hours-per-day-value')).toHaveTextContent('2h'),
-    )
+    await waitFor(() => expect(screen.getByTestId('hours-per-day-value')).toHaveTextContent('2h'))
     expect(screen.getByRole('button', { name: 'Tue' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Thu' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Mon' })).toHaveAttribute('aria-pressed', 'false')
@@ -218,9 +236,11 @@ describe('Replan', () => {
     renderReplan()
     fireEvent.click(screen.getByRole('button', { name: 'Apply changes' }))
     await waitFor(() => expect(mockState.navigate).toHaveBeenCalledWith('/roadmap'))
-    expect(mockState.commitReplan).toHaveBeenCalledWith(expect.objectContaining({
-      roadmapCreatedAt: ROADMAP_CREATED_AT,
-    }))
+    expect(mockState.commitReplan).toHaveBeenCalledWith(
+      expect.objectContaining({
+        roadmapCreatedAt: ROADMAP_CREATED_AT,
+      }),
+    )
   })
 
   it('dropping a material removes it from commitReplan materialIds', async () => {

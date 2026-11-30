@@ -146,7 +146,11 @@ describe('PracticeSummary', () => {
       />,
     )
 
-    expect(screen.getByText('1 of 3 problems graded · 1 correct · 1 could not be graded · mean score 1.00')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        '1 of 3 problems graded · 1 correct · 1 could not be graded · mean score 1.00',
+      ),
+    ).toBeInTheDocument()
     // The never-answered problem is not a navigator tab.
     expect(screen.getAllByRole('tab')).toHaveLength(2)
   })
@@ -157,7 +161,9 @@ describe('PracticeSummary', () => {
       {
         assessmentIds: ['a-1'],
         assessments: [assessmentRecord('a-1', [question('q1')])],
-        attemptsByAssessment: { 'a-1': [row('ca-1', 'q1', 'a-1', 'graded', grade('q1', 1, 'Clear and grounded.'))] },
+        attemptsByAssessment: {
+          'a-1': [row('ca-1', 'q1', 'a-1', 'graded', grade('q1', 1, 'Clear and grounded.'))],
+        },
       },
       { onRetryQuestion },
     )
@@ -217,8 +223,14 @@ describe('PracticeSummary', () => {
       assessments: [assessmentRecord('a-1', [question('q1')])],
       attemptsByAssessment: {
         'a-1': [
-          { ...row('ca-1', 'q1', 'a-1', 'graded', grade('q1', 0.2, 'Not quite.')), submittedAt: '2026-09-15T10:00:00Z' },
-          { ...row('ca-2', 'q1', 'a-1', 'graded', grade('q1', 1, 'Good retry.')), submittedAt: '2026-09-15T10:10:00Z' },
+          {
+            ...row('ca-1', 'q1', 'a-1', 'graded', grade('q1', 0.2, 'Not quite.')),
+            submittedAt: '2026-09-15T10:00:00Z',
+          },
+          {
+            ...row('ca-2', 'q1', 'a-1', 'graded', grade('q1', 1, 'Good retry.')),
+            submittedAt: '2026-09-15T10:10:00Z',
+          },
         ],
       },
     })
@@ -233,7 +245,9 @@ describe('PracticeSummary', () => {
       {
         assessmentIds: ['a-1'],
         assessments: [assessmentRecord('a-1', [question('q1')])],
-        attemptsByAssessment: { 'a-1': [row('ca-1', 'q1', 'a-1', 'graded', grade('q1', 1, 'Clear and grounded.'))] },
+        attemptsByAssessment: {
+          'a-1': [row('ca-1', 'q1', 'a-1', 'graded', grade('q1', 1, 'Clear and grounded.'))],
+        },
       },
       { panelSlot: <div data-testid="taking-slot" /> },
     )

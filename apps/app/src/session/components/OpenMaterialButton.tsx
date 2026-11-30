@@ -1,5 +1,5 @@
 interface OpenMaterialButtonProps {
-  url: string;
+  url: string
 }
 
 export function OpenMaterialButton({ url }: OpenMaterialButtonProps) {
@@ -17,5 +17,5 @@ export function OpenMaterialButton({ url }: OpenMaterialButtonProps) {
       </svg>
       Open material
     </a>
-  );
+  )
 }

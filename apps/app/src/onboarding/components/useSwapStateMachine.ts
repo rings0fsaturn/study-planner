@@ -11,12 +11,7 @@ function slotKeyEq(a: SlotKey | null, b: SlotKey | null): boolean {
 }
 
 export type SwapMode =
-  | 'idle'
-  | 'awaiting-source'
-  | 'source-selected'
-  | 'both-selected'
-  | 'post-swap'
-  | 'dragging'
+  'idle' | 'awaiting-source' | 'source-selected' | 'both-selected' | 'post-swap' | 'dragging'
 
 export interface SwapState {
   mode: SwapMode
@@ -64,7 +59,13 @@ function swapReducer(state: SwapState, action: SwapAction): SwapState {
       }
 
       if (state.mode === 'awaiting-source') {
-        return { ...state, source: action.key, destination: null, mode: 'source-selected', rejectedSlot: null }
+        return {
+          ...state,
+          source: action.key,
+          destination: null,
+          mode: 'source-selected',
+          rejectedSlot: null,
+        }
       }
 
       if (state.mode === 'source-selected') {
@@ -76,7 +77,13 @@ function swapReducer(state: SwapState, action: SwapAction): SwapState {
 
       if (state.mode === 'both-selected') {
         if (slotKeyEq(state.source, action.key)) {
-          return { ...state, source: null, destination: null, mode: 'awaiting-source', rejectedSlot: null }
+          return {
+            ...state,
+            source: null,
+            destination: null,
+            mode: 'awaiting-source',
+            rejectedSlot: null,
+          }
         }
         if (slotKeyEq(state.destination, action.key)) {
           return { ...state, destination: null, mode: 'source-selected', rejectedSlot: null }
@@ -169,9 +176,12 @@ export function useSwapStateMachine({ isSlotSwappable, onExecuteSwap }: UseSwapS
     dispatch({ type: 'EXIT_SWAP_MODE' })
   }, [])
 
-  const tapSlot = useCallback((key: SlotKey) => {
-    dispatch({ type: 'TAP_SLOT', key, swappable: isSlotSwappable(key) })
-  }, [isSlotSwappable])
+  const tapSlot = useCallback(
+    (key: SlotKey) => {
+      dispatch({ type: 'TAP_SLOT', key, swappable: isSlotSwappable(key) })
+    },
+    [isSlotSwappable],
+  )
 
   const proceed = useCallback(() => {
     if (state.mode === 'both-selected' && state.source && state.destination) {
@@ -182,23 +192,29 @@ export function useSwapStateMachine({ isSlotSwappable, onExecuteSwap }: UseSwapS
     }
   }, [state.mode, state.source, state.destination])
 
-  const startDrag = useCallback((key: SlotKey) => {
-    if (!isSlotSwappable(key)) return
-    dispatch({ type: 'START_DRAG', key })
-  }, [isSlotSwappable])
+  const startDrag = useCallback(
+    (key: SlotKey) => {
+      if (!isSlotSwappable(key)) return
+      dispatch({ type: 'START_DRAG', key })
+    },
+    [isSlotSwappable],
+  )
 
-  const drop = useCallback((target: SlotKey) => {
-    if (state.mode === 'dragging' && state.source && !slotKeyEq(state.source, target)) {
-      const swappable = isSlotSwappable(target)
-      dispatch({ type: 'DROP', target, swappable })
-      if (swappable) {
-        onExecuteSwapRef.current(state.source, target)
-        dispatch({ type: 'SWAP_COMPLETE', source: state.source, dest: target })
+  const drop = useCallback(
+    (target: SlotKey) => {
+      if (state.mode === 'dragging' && state.source && !slotKeyEq(state.source, target)) {
+        const swappable = isSlotSwappable(target)
+        dispatch({ type: 'DROP', target, swappable })
+        if (swappable) {
+          onExecuteSwapRef.current(state.source, target)
+          dispatch({ type: 'SWAP_COMPLETE', source: state.source, dest: target })
+        }
+      } else {
+        dispatch({ type: 'CANCEL_DRAG' })
       }
-    } else {
-      dispatch({ type: 'CANCEL_DRAG' })
-    }
-  }, [state.mode, state.source, isSlotSwappable])
+    },
+    [state.mode, state.source, isSlotSwappable],
+  )
 
   const cancelDrag = useCallback(() => {
     dispatch({ type: 'CANCEL_DRAG' })

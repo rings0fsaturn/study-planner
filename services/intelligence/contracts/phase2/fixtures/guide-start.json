@@ -1,1 +1,6 @@
-{"frame":"start","sequence":0,"correlationId":"corr-guide","text":"Let us inspect the first step."}
+{
+  "frame": "start",
+  "sequence": 0,
+  "correlationId": "corr-guide",
+  "text": "Let us inspect the first step."
+}

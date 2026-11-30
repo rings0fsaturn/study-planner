@@ -87,13 +87,21 @@ describe('calendarModel', () => {
     const grid = buildMonthGrid('2026-03-10')
     const bound = bindCells(
       grid,
-      [makeDerivedBooking({ booking: { id: 'booking-blank', date: '2026-03-10', estimatedDuration: 45, status: 'booked' } })],
+      [
+        makeDerivedBooking({
+          booking: {
+            id: 'booking-blank',
+            date: '2026-03-10',
+            estimatedDuration: 45,
+            status: 'booked',
+          },
+        }),
+      ],
       [],
       new Map(),
     )
 
-    const bubble = bound.weeks.flat().find((cell) => cell.date === '2026-03-10')
-      ?.bubbles[0]
+    const bubble = bound.weeks.flat().find((cell) => cell.date === '2026-03-10')?.bubbles[0]
 
     expect(bubble).toMatchObject({
       status: 'booked',
@@ -118,8 +126,7 @@ describe('calendarModel', () => {
       new Map(),
     )
 
-    const bubble = bound.weeks.flat().find((cell) => cell.date === '2026-03-10')
-      ?.bubbles[0]
+    const bubble = bound.weeks.flat().find((cell) => cell.date === '2026-03-10')?.bubbles[0]
 
     expect(bubble).toMatchObject({
       status: 'unplanned',

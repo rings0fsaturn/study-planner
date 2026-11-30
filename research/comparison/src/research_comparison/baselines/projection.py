@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import itertools
 import math
 import statistics
 from datetime import date, timedelta
@@ -200,9 +201,7 @@ def _estimate_lag1_autocorrelation(values: list[float]) -> float:
     right = values[1:]
     left_mean = statistics.fmean(left)
     right_mean = statistics.fmean(right)
-    numerator = sum(
-        (x - left_mean) * (y - right_mean) for x, y in zip(left, right, strict=True)
-    )
+    numerator = sum((x - left_mean) * (y - right_mean) for x, y in zip(left, right, strict=True))
     denominator = sum((x - left_mean) ** 2 for x in left)
     if denominator <= 0.0:
         return 0.0
@@ -305,8 +304,7 @@ def _rolling_finish_residuals(
     q_minutes = conformal_abs_residual_quantile(residual_minutes, alpha=alpha)
     phi = _estimate_lag1_autocorrelation(residual_minutes)
     recent_slope = max(
-        (ys[-1] - ys[first_calibration - 1])
-        / max(xs[-1] - xs[first_calibration - 1], 1),
+        (ys[-1] - ys[first_calibration - 1]) / max(xs[-1] - xs[first_calibration - 1], 1),
         1e-6,
     )
     return q_days, q_minutes / recent_slope, phi
@@ -416,7 +414,7 @@ def forecast_kalman_finish(
     start_date = points[0]["date"]
     xs = [_date_to_index(point["date"], start_date) for point in points]
     ys = [float(point["minutes"]) for point in points]
-    increments = [ys[0], *[right - left for left, right in zip(ys, ys[1:])]]
+    increments = [ys[0], *[right - left for left, right in itertools.pairwise(ys)]]
     initial = statistics.fmean(increments[: min(3, len(increments))])
     result = run_kalman_on_phase(increments, initial, 0.20, 0.05)
     raw_slope = result.finalLevel + result.finalSlope

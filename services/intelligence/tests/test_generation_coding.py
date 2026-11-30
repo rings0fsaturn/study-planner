@@ -414,25 +414,25 @@ def chunks() -> list[RetrievedChunk]:
 
 
 def ok_response(**overrides: object) -> NormalizedGenerationResponse:
-    values = dict(
-        content='{"stem": "x"}',
-        refusal=None,
-        finish_reason="stop",
-        native_finish_reason=None,
-        structured_output=VALID_CODING,
-        usage={
+    values = {
+        "content": '{"stem": "x"}',
+        "refusal": None,
+        "finish_reason": "stop",
+        "native_finish_reason": None,
+        "structured_output": VALID_CODING,
+        "usage": {
             "prompt_tokens": 10,
             "completion_tokens": 5,
             "total_tokens": 15,
             "reasoning_tokens": 0,
         },
-        routed_provider="Phala",
-        outcome="ok",
-        error=None,
-        latency_ms=1500.0,
-    )
+        "routed_provider": "Phala",
+        "outcome": "ok",
+        "error": None,
+        "latency_ms": 1500.0,
+    }
     values.update(overrides)
-    return NormalizedGenerationResponse(**values)  # type: ignore[arg-type]
+    return NormalizedGenerationResponse(**values)
 
 
 def make_worker(repo, queue, adapter, telemetry, sandbox=None, **config_overrides: object):

@@ -43,7 +43,7 @@ export function PracticeCoach({ guide, activeLine }: PracticeCoachProps) {
   return (
     // A non-modal, non-focus-stealing popover (offer-never-force): a labelled
     // region, not a dialog that would imply focus movement.
-    <section className="coach" role="region" aria-label="Practice coach">
+    <section className="coach" aria-label="Practice coach">
       <div className="coach-head">
         <h2 className="coach-title">Practice coach</h2>
         {activeLine ? <span className="coach-line">Line {activeLine}</span> : null}
@@ -76,9 +76,7 @@ export function PracticeCoach({ guide, activeLine }: PracticeCoachProps) {
         <>
           {guide.tier && (
             <div className="coach-tier-row">
-              <span
-                className={`tag tag-sm coach-tier${guide.atReveal ? ' tag-rust' : ''}`}
-              >
+              <span className={`tag tag-sm coach-tier${guide.atReveal ? ' tag-rust' : ''}`}>
                 {TIER_LABEL[guide.tier]}
               </span>
               <span className="coach-ladder" aria-hidden="true">
@@ -117,9 +115,7 @@ export function PracticeCoach({ guide, activeLine }: PracticeCoachProps) {
 
           {guide.atReveal && guide.revealed && showText ? (
             <div className="coach-reveal">
-              <p className="coach-reveal-note">
-                A reference to check against, not to paste.
-              </p>
+              <p className="coach-reveal-note">A reference to check against, not to paste.</p>
             </div>
           ) : null}
 

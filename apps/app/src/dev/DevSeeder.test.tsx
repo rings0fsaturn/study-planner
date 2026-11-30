@@ -22,7 +22,9 @@ function createFakeSupabase(): SupabaseClientLike {
           upsert: () => Promise.resolve({ data: [], error: null }),
           select: () => ({
             eq: () => ({
-              order: () => { throw new Error('unused') },
+              order: () => {
+                throw new Error('unused')
+              },
               maybeSingle: async () => ({ data: null, error: null }),
             }),
           }),
@@ -37,7 +39,9 @@ function createFakeSupabase(): SupabaseClientLike {
               gt: async () => ({ data: [], error: null }),
               gte: async () => ({ data: [], error: null }),
             }),
-            maybeSingle: () => { throw new Error('unused') },
+            maybeSingle: () => {
+              throw new Error('unused')
+            },
           }),
         }),
       }
@@ -80,7 +84,11 @@ describe('DevSeeder __seedSynth sync routing', () => {
 
   it('inside SyncProvider: seeds through the sync queue with createdAt preserved', async () => {
     const { unmount } = render(
-      <SyncProvider supabase={createFakeSupabase()} userId="synth-test-user" eventStore={eventStore}>
+      <SyncProvider
+        supabase={createFakeSupabase()}
+        userId="synth-test-user"
+        eventStore={eventStore}
+      >
         <DevSeeder />
       </SyncProvider>,
     )
@@ -113,7 +121,11 @@ describe('DevSeeder __seedSynth sync routing', () => {
 
   it('__wipeSynth drains the sync queue so wiped events cannot resurrect in cloud', async () => {
     const { unmount } = render(
-      <SyncProvider supabase={createFakeSupabase()} userId="synth-test-user" eventStore={eventStore}>
+      <SyncProvider
+        supabase={createFakeSupabase()}
+        userId="synth-test-user"
+        eventStore={eventStore}
+      >
         <DevSeeder />
       </SyncProvider>,
     )

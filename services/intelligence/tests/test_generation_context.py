@@ -59,7 +59,7 @@ def test_build_context_returns_retrieved_chunks(monkeypatch: pytest.MonkeyPatch)
         None,
         "https://supabase.example",
         "svc-key",
-        rest,  # type: ignore[arg-type]
+        rest,
     )
     assert [chunk.chunk_id for chunk in chunks] == ["c1", "c2"]
     assert chunks[0].text == "body one"
@@ -91,7 +91,7 @@ def test_build_context_steer_override_replaces_skill_tag_steer(
         None,
         "https://supabase.example",
         "svc-key",
-        rest,  # type: ignore[arg-type]
+        rest,
         steer_override="What does this function return?",
     )
     assert embedded == [["What does this function return?"]]
@@ -109,7 +109,7 @@ def test_build_context_bounds_the_query_to_the_scope_pages(
     rest = FakeRest()
     rest.response = httpx.Response(200, json=[])
     scope = AssessmentScope(156, 213, "Chapter 5 Budgeting and control")
-    build_context("m1", (), scope, "https://supabase.example", "svc-key", rest)  # type: ignore[arg-type]
+    build_context("m1", (), scope, "https://supabase.example", "svc-key", rest)
 
     payload = rest.calls[0]["json"]
     assert payload["p_page_start"] == 156
@@ -132,7 +132,7 @@ def test_build_context_steer_is_the_label_then_the_tags(monkeypatch: pytest.Monk
         AssessmentScope(34, 69, "Chapter 1 Introduction to performance management"),
         "https://supabase.example",
         "svc-key",
-        rest,  # type: ignore[arg-type]
+        rest,
     )
     assert embedded == [["Chapter 1 Introduction to performance management gap analysis"]]
 
@@ -149,7 +149,7 @@ def test_build_context_steer_carries_no_material_title(
     )
     rest = FakeRest()
     rest.response = httpx.Response(200, json=[])
-    build_context("m1", ("gap analysis",), None, "https://supabase.example", "svc-key", rest)  # type: ignore[arg-type]
+    build_context("m1", ("gap analysis",), None, "https://supabase.example", "svc-key", rest)
     assert embedded == [["gap analysis"]]
     assert rest.calls[0]["json"]["query_text"] == "gap analysis"
 
@@ -174,7 +174,7 @@ def test_build_context_spreads_when_there_is_no_steer(monkeypatch: pytest.Monkey
         ],
     )
     rest = FakeRest([listing, detail])
-    chunks = build_context("m1", (), None, "https://supabase.example", "svc-key", rest)  # type: ignore[arg-type]
+    chunks = build_context("m1", (), None, "https://supabase.example", "svc-key", rest)
 
     assert [chunk.chunk_id for chunk in chunks] == ["c0", "c2", "c4", "c6", "c8"]
     assert chunks[0].text == "body 0"
@@ -206,7 +206,7 @@ def test_build_context_spread_is_bounded_by_the_scope_pages(
         AssessmentScope(100, 140),
         "https://supabase.example",
         "svc-key",
-        rest,  # type: ignore[arg-type]
+        rest,
     )
     assert [chunk.chunk_id for chunk in chunks] == ["c1"]
     assert "&page_start=lte.140&page_end=gte.100" in rest.calls[0]["url"]
@@ -218,7 +218,7 @@ def test_build_context_spread_with_no_chunks_returns_nothing(
     """The worker turns an empty context into a validation failure, not this module."""
     monkeypatch.setattr(context_module, "embed_queries", lambda texts, client: [[0.5]])
     rest = FakeRest([httpx.Response(200, json=[])])
-    assert build_context("m1", (), None, "https://supabase.example", "svc-key", rest) == []  # type: ignore[arg-type]
+    assert build_context("m1", (), None, "https://supabase.example", "svc-key", rest) == []
     assert len(rest.calls) == 1
 
 
@@ -226,7 +226,7 @@ def test_build_context_spread_failure_is_retryable(monkeypatch: pytest.MonkeyPat
     monkeypatch.setattr(context_module, "embed_queries", lambda texts, client: [[0.5]])
     rest = FakeRest([httpx.Response(500, text="boom")])
     with pytest.raises(IngestionError) as excinfo:
-        build_context("m1", (), None, "https://supabase.example", "svc-key", rest)  # type: ignore[arg-type]
+        build_context("m1", (), None, "https://supabase.example", "svc-key", rest)
     assert excinfo.value.code == "provider_unavailable"
     assert excinfo.value.retryable is True
 
@@ -235,7 +235,7 @@ def test_build_context_embedder_unavailable_is_retryable(monkeypatch: pytest.Mon
     monkeypatch.setattr(context_module, "embed_queries", lambda texts, client: [None])
     rest = FakeRest()
     with pytest.raises(IngestionError) as excinfo:
-        build_context("m1", ("core",), None, "https://supabase.example", "svc-key", rest)  # type: ignore[arg-type]
+        build_context("m1", ("core",), None, "https://supabase.example", "svc-key", rest)
     assert excinfo.value.code == "provider_unavailable"
     assert excinfo.value.retryable is True
 
@@ -244,7 +244,7 @@ def test_build_context_embedder_empty_result_is_retryable(monkeypatch: pytest.Mo
     monkeypatch.setattr(context_module, "embed_queries", lambda texts, client: [])
     rest = FakeRest()
     with pytest.raises(IngestionError) as excinfo:
-        build_context("m1", ("core",), None, "https://supabase.example", "svc-key", rest)  # type: ignore[arg-type]
+        build_context("m1", ("core",), None, "https://supabase.example", "svc-key", rest)
     assert excinfo.value.retryable is True
 
 
@@ -253,7 +253,7 @@ def test_build_context_rpc_5xx_is_retryable(monkeypatch: pytest.MonkeyPatch) -> 
     rest = FakeRest()
     rest.response = httpx.Response(503, text="unavailable")
     with pytest.raises(IngestionError) as excinfo:
-        build_context("m1", ("core",), None, "https://supabase.example", "svc-key", rest)  # type: ignore[arg-type]
+        build_context("m1", ("core",), None, "https://supabase.example", "svc-key", rest)
     assert excinfo.value.code == "provider_unavailable"
     assert excinfo.value.retryable is True
 
@@ -263,7 +263,7 @@ def test_build_context_rpc_error_body_is_retryable(monkeypatch: pytest.MonkeyPat
     rest = FakeRest()
     rest.response = httpx.Response(200, json={"code": "PGRST116", "message": "no rows"})
     with pytest.raises(IngestionError) as excinfo:
-        build_context("m1", ("core",), None, "https://supabase.example", "svc-key", rest)  # type: ignore[arg-type]
+        build_context("m1", ("core",), None, "https://supabase.example", "svc-key", rest)
     assert excinfo.value.retryable is True
 
 
@@ -299,7 +299,7 @@ def test_code_seeking_picks_the_code_dense_chunk_in_each_band() -> None:
         None,
         "https://supabase.example",
         "svc-key",
-        rest,  # type: ignore[arg-type]
+        rest,
         code_seeking=True,
     )
     assert [chunk.chunk_id for chunk in chunks] == ["c0", "c3", "c4", "c6", "c8"]
@@ -319,7 +319,7 @@ def test_code_seeking_exclusion_removes_tried_chunks() -> None:
         None,
         "https://supabase.example",
         "svc-key",
-        rest,  # type: ignore[arg-type]
+        rest,
         code_seeking=True,
         exclude_chunk_ids=frozenset({"c0"}),
     )
@@ -334,7 +334,7 @@ def test_code_seeking_spread_is_bounded_by_the_scope_pages() -> None:
         AssessmentScope(100, 140),
         "https://supabase.example",
         "svc-key",
-        rest,  # type: ignore[arg-type]
+        rest,
         code_seeking=True,
     )
     assert [chunk.chunk_id for chunk in chunks] == ["c1"]
@@ -357,7 +357,7 @@ def test_default_spread_is_unchanged_by_the_code_seeking_seam() -> None:
         None,
         "https://supabase.example",
         "svc-key",
-        rest,  # type: ignore[arg-type]
+        rest,
     )
     assert [chunk.chunk_id for chunk in chunks] == ["c0", "c2", "c4", "c6", "c8"]
     assert "select=id,ordinal&" in rest.calls[0]["url"]
@@ -376,7 +376,7 @@ def test_listing_pages_until_a_short_page(monkeypatch: pytest.MonkeyPatch) -> No
         200, json=[{"id": f"c{i}", "ordinal": i, "text": "body"} for i in range(5)]
     )
     rest = FakeRest([*pages, detail])
-    chunks = build_context("m1", (), None, "https://supabase.example", "svc-key", rest)  # type: ignore[arg-type]
+    chunks = build_context("m1", (), None, "https://supabase.example", "svc-key", rest)
 
     assert [chunk.chunk_id for chunk in chunks] == ["c0", "c1", "c2", "c3", "c4"]
     assert [call["url"].split("&")[-2:] for call in rest.calls[:4]] == [
@@ -412,7 +412,7 @@ def test_code_seeking_scores_across_paged_rows(monkeypatch: pytest.MonkeyPatch) 
         "https://supabase.example",
         "svc-key",
         rest,
-        code_seeking=True,  # type: ignore[arg-type]
+        code_seeking=True,
     )
     assert [chunk.chunk_id for chunk in chunks] == ["c0", "c3", "c4", "c6", "c8"]
     assert len(rest.calls) == 3  # 4 + 4 + 2; the third page is short

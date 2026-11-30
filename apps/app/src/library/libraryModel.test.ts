@@ -19,7 +19,12 @@ import {
   splitRunRows,
 } from './libraryModel'
 
-function event(kind: string, payload: Record<string, unknown>, createdAt: string, id?: number): Event {
+function event(
+  kind: string,
+  payload: Record<string, unknown>,
+  createdAt: string,
+  id?: number,
+): Event {
   return { ...(id != null ? { id } : {}), kind, payload, createdAt }
 }
 
@@ -45,7 +50,11 @@ function runFinished(runId: string, outcome: 'completed' | 'abandoned', createdA
   return event(PRACTICE_RUN_FINISHED, { runId, outcome }, createdAt)
 }
 
-function question(id: string, assessmentId: string, format: Question['format'] = 'objective'): Question {
+function question(
+  id: string,
+  assessmentId: string,
+  format: Question['format'] = 'objective',
+): Question {
   return {
     id,
     assessmentId,
@@ -59,7 +68,11 @@ function question(id: string, assessmentId: string, format: Question['format'] =
   }
 }
 
-function readyAssessment(id: string, questions: Question[], overrides: Partial<Assessment> = {}): Assessment {
+function readyAssessment(
+  id: string,
+  questions: Question[],
+  overrides: Partial<Assessment> = {},
+): Assessment {
   return {
     id,
     ownerId: 'user-1',
@@ -136,10 +149,9 @@ describe('listAssessmentPointers', () => {
       assessmentDeleted('a-2', '2026-09-23T10:00:00Z'),
     ]
     expect(listAssessmentPointers(events).map((p) => p.assessmentId)).toEqual(['a-3', 'a-1'])
-    expect(listAssessmentPointers(events, { materialId: 'mat-1' }).map((p) => p.assessmentId)).toEqual([
-      'a-3',
-      'a-1',
-    ])
+    expect(
+      listAssessmentPointers(events, { materialId: 'mat-1' }).map((p) => p.assessmentId),
+    ).toEqual(['a-3', 'a-1'])
   })
 
   it('ignores a tombstone without a usable assessmentId (legacy reader fallback)', () => {
@@ -177,11 +189,23 @@ describe('listPracticeRunEntries', () => {
   it('attaches finished and orders newest startedAt first', () => {
     const events = [
       runStarted(
-        { runId: 'run-1', materialIds: ['mat-1'], mode: 'written', assessmentIds: ['a-1'], count: 1 },
+        {
+          runId: 'run-1',
+          materialIds: ['mat-1'],
+          mode: 'written',
+          assessmentIds: ['a-1'],
+          count: 1,
+        },
         '2026-09-20T10:00:00Z',
       ),
       runStarted(
-        { runId: 'run-2', materialIds: ['mat-2'], mode: 'coding', assessmentIds: ['a-2'], count: 1 },
+        {
+          runId: 'run-2',
+          materialIds: ['mat-2'],
+          mode: 'coding',
+          assessmentIds: ['a-2'],
+          count: 1,
+        },
         '2026-09-22T10:00:00Z',
       ),
       runFinished('run-1', 'completed', '2026-09-21T10:00:00Z'),
@@ -195,11 +219,23 @@ describe('listPracticeRunEntries', () => {
   it('filters by materialId', () => {
     const events = [
       runStarted(
-        { runId: 'run-1', materialIds: ['mat-1'], mode: 'written', assessmentIds: ['a-1'], count: 1 },
+        {
+          runId: 'run-1',
+          materialIds: ['mat-1'],
+          mode: 'written',
+          assessmentIds: ['a-1'],
+          count: 1,
+        },
         '2026-09-20T10:00:00Z',
       ),
       runStarted(
-        { runId: 'run-2', materialIds: ['mat-2'], mode: 'written', assessmentIds: ['a-2'], count: 1 },
+        {
+          runId: 'run-2',
+          materialIds: ['mat-2'],
+          mode: 'written',
+          assessmentIds: ['a-2'],
+          count: 1,
+        },
         '2026-09-21T10:00:00Z',
       ),
     ]
@@ -340,9 +376,7 @@ describe('buildAssessmentRow', () => {
 })
 
 describe('buildPracticeRunRow', () => {
-  function started(
-    overrides: Partial<PracticeRunStartedPayload> = {},
-  ): PracticeRunStartedPayload {
+  function started(overrides: Partial<PracticeRunStartedPayload> = {}): PracticeRunStartedPayload {
     return {
       runId: 'run-1',
       materialIds: ['mat-1'],
@@ -357,7 +391,11 @@ describe('buildPracticeRunRow', () => {
   it('marks completed runs with graded counts', () => {
     const qs = [question('q1', 'a-1')]
     const row = buildPracticeRunRow({
-      entry: { started: started(), finished: { runId: 'run-1', outcome: 'completed' }, startedAt: '2026-09-20T10:00:00Z' },
+      entry: {
+        started: started(),
+        finished: { runId: 'run-1', outcome: 'completed' },
+        startedAt: '2026-09-20T10:00:00Z',
+      },
       assessments: [readyAssessment('a-1', qs)],
       attemptsByAssessment: { 'a-1': [gradedRow('q1', 'a-1', 1)] },
     })
@@ -367,7 +405,11 @@ describe('buildPracticeRunRow', () => {
 
   it('marks abandoned runs as history', () => {
     const row = buildPracticeRunRow({
-      entry: { started: started(), finished: { runId: 'run-1', outcome: 'abandoned' }, startedAt: '2026-09-20T10:00:00Z' },
+      entry: {
+        started: started(),
+        finished: { runId: 'run-1', outcome: 'abandoned' },
+        startedAt: '2026-09-20T10:00:00Z',
+      },
       assessments: [readyAssessment('a-1', [question('q1', 'a-1')])],
       attemptsByAssessment: {},
     })
@@ -475,22 +517,45 @@ describe('ordering', () => {
   it('orders assessments generating first then newest first', () => {
     const rows = [
       buildAssessmentRow({
-        pointer: { assessmentId: 'a-old', materialIds: ['mat-1'], createdAt: '2026-09-20T10:00:00Z' },
-        assessment: readyAssessment('a-old', [question('q1', 'a-old')], { createdAt: '2026-09-20T10:00:00Z' }),
+        pointer: {
+          assessmentId: 'a-old',
+          materialIds: ['mat-1'],
+          createdAt: '2026-09-20T10:00:00Z',
+        },
+        assessment: readyAssessment('a-old', [question('q1', 'a-old')], {
+          createdAt: '2026-09-20T10:00:00Z',
+        }),
         attempts: [],
       }),
       buildAssessmentRow({
-        pointer: { assessmentId: 'a-gen', materialIds: ['mat-1'], createdAt: '2026-09-19T10:00:00Z' },
-        assessment: readyAssessment('a-gen', [], { status: 'generating', createdAt: '2026-09-19T10:00:00Z' }),
+        pointer: {
+          assessmentId: 'a-gen',
+          materialIds: ['mat-1'],
+          createdAt: '2026-09-19T10:00:00Z',
+        },
+        assessment: readyAssessment('a-gen', [], {
+          status: 'generating',
+          createdAt: '2026-09-19T10:00:00Z',
+        }),
         attempts: [],
       }),
       buildAssessmentRow({
-        pointer: { assessmentId: 'a-new', materialIds: ['mat-1'], createdAt: '2026-09-22T10:00:00Z' },
-        assessment: readyAssessment('a-new', [question('q1', 'a-new')], { createdAt: '2026-09-22T10:00:00Z' }),
+        pointer: {
+          assessmentId: 'a-new',
+          materialIds: ['mat-1'],
+          createdAt: '2026-09-22T10:00:00Z',
+        },
+        assessment: readyAssessment('a-new', [question('q1', 'a-new')], {
+          createdAt: '2026-09-22T10:00:00Z',
+        }),
         attempts: [],
       }),
     ]
-    expect(orderAssessmentRows(rows).map((r) => r.assessmentId)).toEqual(['a-gen', 'a-new', 'a-old'])
+    expect(orderAssessmentRows(rows).map((r) => r.assessmentId)).toEqual([
+      'a-gen',
+      'a-new',
+      'a-old',
+    ])
   })
 
   it('splits runs into resume then history newest first', () => {
@@ -502,7 +567,14 @@ describe('ordering', () => {
       if (state === 'completed' || state === 'abandoned') {
         return buildPracticeRunRow({
           entry: {
-            started: { runId, materialIds: ['mat-1'], mode: 'written', assessmentIds: ['a-1'], count: 1, families: ['written'] },
+            started: {
+              runId,
+              materialIds: ['mat-1'],
+              mode: 'written',
+              assessmentIds: ['a-1'],
+              count: 1,
+              families: ['written'],
+            },
             finished: { runId, outcome: state },
             startedAt,
           },
@@ -513,12 +585,22 @@ describe('ordering', () => {
       if (state === 'failed') {
         return buildPracticeRunRow({
           entry: {
-            started: { runId, materialIds: ['mat-1'], mode: 'written', assessmentIds: ['a-1'], count: 1, families: ['written'] },
+            started: {
+              runId,
+              materialIds: ['mat-1'],
+              mode: 'written',
+              assessmentIds: ['a-1'],
+              count: 1,
+              families: ['written'],
+            },
             finished: null,
             startedAt,
           },
           assessments: [
-            readyAssessment('a-1', [], { status: 'failed', warnings: [{ code: 'code_not_derivable', message: 'x' }] }),
+            readyAssessment('a-1', [], {
+              status: 'failed',
+              warnings: [{ code: 'code_not_derivable', message: 'x' }],
+            }),
           ],
           attemptsByAssessment: {},
         })
@@ -526,7 +608,14 @@ describe('ordering', () => {
       if (state === 'generating') {
         return buildPracticeRunRow({
           entry: {
-            started: { runId, materialIds: ['mat-1'], mode: 'written', assessmentIds: ['a-1'], count: 1, families: ['written'] },
+            started: {
+              runId,
+              materialIds: ['mat-1'],
+              mode: 'written',
+              assessmentIds: ['a-1'],
+              count: 1,
+              families: ['written'],
+            },
             finished: null,
             startedAt,
           },
@@ -537,7 +626,14 @@ describe('ordering', () => {
       if (state === 'unavailable') {
         return buildPracticeRunRow({
           entry: {
-            started: { runId, materialIds: ['mat-1'], mode: 'written', assessmentIds: ['a-1'], count: 1, families: ['written'] },
+            started: {
+              runId,
+              materialIds: ['mat-1'],
+              mode: 'written',
+              assessmentIds: ['a-1'],
+              count: 1,
+              families: ['written'],
+            },
             finished: null,
             startedAt,
           },
@@ -547,7 +643,14 @@ describe('ordering', () => {
       }
       return buildPracticeRunRow({
         entry: {
-          started: { runId, materialIds: ['mat-1'], mode: 'written', assessmentIds: ['a-1'], count: 1, families: ['written'] },
+          started: {
+            runId,
+            materialIds: ['mat-1'],
+            mode: 'written',
+            assessmentIds: ['a-1'],
+            count: 1,
+            families: ['written'],
+          },
           finished: null,
           startedAt,
         },

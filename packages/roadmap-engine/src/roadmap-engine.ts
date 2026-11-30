@@ -27,7 +27,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 export type DayOfWeek = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun'
-export type MaterialRole = 'anchor' | 'foundation' | 'practice'
+export type { MaterialRole } from './constants'
+type MaterialRole = _MaterialRole
 
 export interface Material {
   id: string
@@ -138,7 +139,14 @@ export type PinSet = Pin[]
 // Imports and config
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { DEFAULT_ROADMAP_CONFIG, DAY_OFFSETS, WEEKDAY_DAYS, WEEKEND_DAYS, type RoadmapConfig } from './constants'
+import {
+  DEFAULT_ROADMAP_CONFIG,
+  DAY_OFFSETS,
+  WEEKDAY_DAYS,
+  WEEKEND_DAYS,
+  type RoadmapConfig,
+  type MaterialRole as _MaterialRole,
+} from './constants'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Public entry point — generateRoadmap
@@ -162,7 +170,10 @@ export function generateBookings(
 ): { bookings: Booking[]; warnings: Warning[]; capacityCheck: CapacityCheck } {
   validateBookingInputs(input)
   const cfg = { ...DEFAULT_ROADMAP_CONFIG, ...config }
-  const totalMaterialMinutes = input.materials.reduce((sum, material) => sum + material.totalMinutes, 0)
+  const totalMaterialMinutes = input.materials.reduce(
+    (sum, material) => sum + material.totalMinutes,
+    0,
+  )
   const totalCapacityMinutes = sumBookingCapacityToDeadline(input)
   const capacityCheck = computeBookingCapacityCheck(totalCapacityMinutes, totalMaterialMinutes, cfg)
   const warnings: Warning[] = capacityWarnings(capacityCheck)
@@ -170,7 +181,11 @@ export function generateBookings(
   let accumulated = 0
   let ordinal = 0
 
-  for (let date = input.startDate; date <= input.deadline && accumulated < totalMaterialMinutes; date = addDaysISO(date, 1)) {
+  for (
+    let date = input.startDate;
+    date <= input.deadline && accumulated < totalMaterialMinutes;
+    date = addDaysISO(date, 1)
+  ) {
     const day = dayOfWeekForISO(date)
     if (!input.selectedStudyDays.includes(day)) continue
     const estimatedDuration = capacityForBookingDay(day, input)
@@ -229,21 +244,17 @@ export function suggestMaterialForBooking(
 function generateRoadmapCore(
   input: RoadmapInput,
   cfg: RoadmapConfig,
-  occupiedSlots: Map<string, { materialId: string; plannedMinutes: number; sessionTitle: string | null }>,
+  occupiedSlots: Map<
+    string,
+    { materialId: string; plannedMinutes: number; sessionTitle: string | null }
+  >,
 ): RoadmapOutput {
   validateInputs(input)
   const grid = buildSlotGrid(input)
   const totalCapacityMinutes = sumCapacity(grid)
-  const totalMaterialMinutes = input.materials.reduce(
-    (s, m) => s + m.totalMinutes, 0,
-  )
+  const totalMaterialMinutes = input.materials.reduce((s, m) => s + m.totalMinutes, 0)
 
-  const capacityCheck = computeCapacityCheck(
-    totalCapacityMinutes,
-    totalMaterialMinutes,
-    input,
-    cfg,
-  )
+  const capacityCheck = computeCapacityCheck(totalCapacityMinutes, totalMaterialMinutes, input, cfg)
 
   const warnings: Warning[] = []
   if (capacityCheck.status === 'over-capacity') {
@@ -272,7 +283,7 @@ function generateRoadmapCore(
   if (anchorStrideWarning) warnings.push(anchorStrideWarning)
 
   // Stage 5 (revised): assign materials with partial-slot filling
-  const assigned = assignMaterialsToSlots(tagged, input.materials, cfg)
+  const assigned = assignMaterialsToSlots(tagged, input.materials)
 
   // Retrofitting session titles with "X of Y" counts
   retrofitSessionTitles(assigned)
@@ -295,9 +306,7 @@ function generateRoadmapCore(
   }
 
   // Surface unresolved-tie count for the consumer's commit-disable logic
-  const unresolvedTies = assigned.filter(
-    (s) => s.candidateMaterialIds.length >= 2,
-  ).length
+  const unresolvedTies = assigned.filter((s) => s.candidateMaterialIds.length >= 2).length
   if (unresolvedTies > 0) {
     warnings.push({
       kind: 'unresolved-tie-count',
@@ -355,12 +364,8 @@ function buildSlotGrid(input: RoadmapInput): Slot[] {
   const slots: Slot[] = []
   const weekdayCount = input.selectedStudyDays.filter(isWeekday).length
   const weekendCount = input.selectedStudyDays.filter(isWeekend).length
-  const weekdayPerSlot = weekdayCount > 0
-    ? (input.weekdayHours * 60) / weekdayCount
-    : 0
-  const weekendPerSlot = weekendCount > 0
-    ? (input.weekendHours * 60) / weekendCount
-    : 0
+  const weekdayPerSlot = weekdayCount > 0 ? (input.weekdayHours * 60) / weekdayCount : 0
+  const weekendPerSlot = weekendCount > 0 ? (input.weekendHours * 60) / weekendCount : 0
 
   for (let w = 0; w < input.weeks; w++) {
     for (const day of input.selectedStudyDays) {
@@ -454,21 +459,25 @@ function computeBookingCapacityCheck(
 
 function capacityWarnings(capacityCheck: CapacityCheck): Warning[] {
   if (capacityCheck.status === 'over-capacity') {
-    return [{
-      kind: 'over-capacity',
-      detail: {
-        overflowMinutes: capacityCheck.totalMaterialMinutes - capacityCheck.totalCapacityMinutes,
+    return [
+      {
+        kind: 'over-capacity',
+        detail: {
+          overflowMinutes: capacityCheck.totalMaterialMinutes - capacityCheck.totalCapacityMinutes,
+        },
       },
-    }]
+    ]
   }
   if (capacityCheck.status === 'under-capacity-buffer') {
-    return [{
-      kind: 'under-capacity-buffer',
-      detail: {
-        bufferMinutes: capacityCheck.totalCapacityMinutes - capacityCheck.totalMaterialMinutes,
-        suggestedWeeks: capacityCheck.suggestedWeeks,
+    return [
+      {
+        kind: 'under-capacity-buffer',
+        detail: {
+          bufferMinutes: capacityCheck.totalCapacityMinutes - capacityCheck.totalMaterialMinutes,
+          suggestedWeeks: capacityCheck.suggestedWeeks,
+        },
       },
-    }]
+    ]
   }
   return []
 }
@@ -500,7 +509,10 @@ function tagRoleCandidates(
   materials: Material[],
   weeks: number,
   _cfg: RoadmapConfig,
-  occupiedSlots: Map<string, { materialId: string; plannedMinutes: number; sessionTitle: string | null }>,
+  occupiedSlots: Map<
+    string,
+    { materialId: string; plannedMinutes: number; sessionTitle: string | null }
+  >,
 ): Slot[] {
   // Track which roles actually have materials. A role with no materials should
   // never starve a role with materials — without this, a DDIA-only input
@@ -528,11 +540,11 @@ function tagRoleCandidates(
     return tagShortTimeline(out)
   }
 
-  const phase1End = Math.floor(weeks / 3)        // exclusive
-  const phase2End = Math.floor((2 * weeks) / 3)  // exclusive
+  const phase1End = Math.floor(weeks / 3) // exclusive
+  const phase2End = Math.floor((2 * weeks) / 3) // exclusive
 
   // Phase 1 (foundation): early weeks [0, phase2End)
-  // Phase 2 (anchor + practice): middle weeks [phase1End, phase2End)  
+  // Phase 2 (anchor + practice): middle weeks [phase1End, phase2End)
   // Phase 3 (practice + anchor): late weeks [phase2End, weeks)
 
   // Step 1: Add candidates based on phase
@@ -583,8 +595,8 @@ function tagRoleCandidates(
  *   habit-formation consistency.
  */
 function slotIsAnchorCandidate(slot: Slot, allSlots: Slot[]): boolean {
-  const weekSlots = allSlots.filter(s => s.weekIndex === slot.weekIndex)
-  const capacities = weekSlots.map(s => s.capacityMinutes)
+  const weekSlots = allSlots.filter((s) => s.weekIndex === slot.weekIndex)
+  const capacities = weekSlots.map((s) => s.capacityMinutes)
   const max = Math.max(...capacities)
   const min = Math.min(...capacities)
   const isUniform = min > 0 && (max - min) / min <= 0.1
@@ -598,7 +610,7 @@ function slotIsAnchorCandidate(slot: Slot, allSlots: Slot[]): boolean {
   // Non-uniform: strict greater-than would still tie if two slots share max
   // (e.g., two equal weekend days). Earliest in chronological order wins.
   if (slot.capacityMinutes < max) return false
-  const slotsAtMax = weekSlots.filter(s => s.capacityMinutes === max)
+  const slotsAtMax = weekSlots.filter((s) => s.capacityMinutes === max)
   if (slotsAtMax.length === 1) return true
   const firstAtMax = [...slotsAtMax].sort(slotChronoCompare)[0]
   return slot === firstAtMax
@@ -690,11 +702,7 @@ function checkAnchorStride(slots: Slot[], _weeks: number, cfg: RoadmapConfig): W
 //   - No dry-run for session counts
 // ─────────────────────────────────────────────────────────────────────────────
 
-function assignMaterialsToSlots(
-  slots: Slot[],
-  materials: Material[],
-  _cfg: RoadmapConfig,
-): Slot[] {
+function assignMaterialsToSlots(slots: Slot[], materials: Material[]): Slot[] {
   const out = slots.map((s) => ({ ...s }))
   const byRole: Record<MaterialRole, Material[]> = {
     anchor: [],
@@ -703,7 +711,7 @@ function assignMaterialsToSlots(
   }
   for (const m of materials) byRole[m.role].push(m)
   // Sort by additionOrder for deterministic round-robin
-  for (const role of (Object.keys(byRole) as MaterialRole[])) {
+  for (const role of Object.keys(byRole) as MaterialRole[]) {
     byRole[role].sort((a, b) => a.additionOrder - b.additionOrder)
   }
 
@@ -714,9 +722,7 @@ function assignMaterialsToSlots(
   // For each role, walk role-tagged slots chronologically, popping from queue
   for (const role of ['foundation', 'anchor', 'practice'] as const) {
     const queue = [...byRole[role]]
-    const roleSlots = out
-      .filter((s) => s.role === role)
-      .sort(slotChronoCompare)
+    const roleSlots = out.filter((s) => s.role === role).sort(slotChronoCompare)
 
     // Empty-queue role: no materials in this role at all → tagged slots become
     // rest days (clear the role tag so addMaterialToRoadmap can find them).
@@ -767,14 +773,14 @@ function assignMaterialsToSlots(
       slot.candidateMaterialIds = [m.id]
 
       // Partial-slot filling
-      const allocated = Math.min(slot.capacityMinutes, remaining.get(m.id) || 0)
+      const allocated = Math.min(slot.capacityMinutes, remaining.get(m.id) ?? 0)
       slot.plannedMinutes = allocated
 
-      const sessionNum = (sessionCounter.get(m.id) || 0) + 1
+      const sessionNum = (sessionCounter.get(m.id) ?? 0) + 1
       sessionCounter.set(m.id, sessionNum)
       slot.sessionTitle = `${m.title} · session ${sessionNum}`
 
-      const left = (remaining.get(m.id) || 0) - allocated
+      const left = (remaining.get(m.id) ?? 0) - allocated
       remaining.set(m.id, left)
       if (left > 0) queue.push(m) // requeue
       // else: drop from queue (material is done)
@@ -791,15 +797,15 @@ function retrofitSessionTitles(slots: Slot[]): void {
   for (const s of slots) {
     if (s.candidateMaterialIds.length === 1) {
       const id = s.candidateMaterialIds[0]
-      actualSessionCounts.set(id, (actualSessionCounts.get(id) || 0) + 1)
+      actualSessionCounts.set(id, (actualSessionCounts.get(id) ?? 0) + 1)
     }
   }
   for (const s of slots) {
     if (s.candidateMaterialIds.length === 1 && s.sessionTitle) {
       const id = s.candidateMaterialIds[0]
-      const total = actualSessionCounts.get(id) || 1
+      const total = actualSessionCounts.get(id) ?? 1
       // Replace "session N" with "session N of Y"
-      const match = s.sessionTitle.match(/session (\d+)$/)
+      const match = /session (\d+)$/.exec(s.sessionTitle)
       if (match) {
         s.sessionTitle = s.sessionTitle.replace(/session \d+$/, `session ${match[1]} of ${total}`)
       }
@@ -809,7 +815,7 @@ function retrofitSessionTitles(slots: Slot[]): void {
 
 function sumPlannedForMaterial(slots: Slot[], materialId: string): number {
   return slots
-    .filter(s => s.candidateMaterialIds.includes(materialId))
+    .filter((s) => s.candidateMaterialIds.includes(materialId))
     .reduce((s, x) => s + x.plannedMinutes, 0)
 }
 
@@ -828,9 +834,7 @@ function groupSlotsIntoWeeks(slots: Slot[], input: RoadmapInput): RoadmapWeek[] 
     weeks.push({
       weekIndex: w,
       startDate: addDaysISO(input.startDate, w * 7),
-      slots: slots
-        .filter((s) => s.weekIndex === w)
-        .sort(slotChronoCompare),
+      slots: slots.filter((s) => s.weekIndex === w).sort(slotChronoCompare),
     })
   }
   return weeks
@@ -875,11 +879,10 @@ export function inferRole(
   // Rule 1: matches practice keywords → practice
   if (rules.practiceKeywords.test(title)) return 'practice'
   // Rule 2: contains "interview" AND total < threshold → practice
-  if (rules.interviewKeyword.test(title) && estimatedMinutes < rules.interviewSizeThreshold) return 'practice'
+  if (rules.interviewKeyword.test(title) && estimatedMinutes < rules.interviewSizeThreshold)
+    return 'practice'
   // Rule 3: largest seen so far → anchor
-  const maxExisting = existingMaterials.reduce(
-    (max, m) => Math.max(max, m.totalMinutes), 0,
-  )
+  const maxExisting = existingMaterials.reduce((max, m) => Math.max(max, m.totalMinutes), 0)
   if (estimatedMinutes >= maxExisting) return 'anchor'
   // Rule 4: otherwise → foundation
   return 'foundation'
@@ -912,10 +915,13 @@ export function addMaterialToRoadmap(
   )
 
   if (candidates.length === 0) {
-    const warnings: Warning[] = [...roadmap.warnings, {
-      kind: 'over-capacity' as WarningKind,
-      detail: { materialId: newMaterial.id, slotsNeeded: 1, slotsAvailable: 0 },
-    }]
+    const warnings: Warning[] = [
+      ...roadmap.warnings,
+      {
+        kind: 'over-capacity',
+        detail: { materialId: newMaterial.id, slotsNeeded: 1, slotsAvailable: 0 },
+      },
+    ]
     return rebuildRoadmapOutput(flatSlots, warnings, cfg)
   }
 
@@ -1008,18 +1014,23 @@ export function regenerateRoadmap(
   const pinnedMinutes = new Map<string, number>()
   for (const p of pins) {
     if (p.materialId) {
-      pinnedMinutes.set(p.materialId, (pinnedMinutes.get(p.materialId) || 0) + p.plannedMinutes)
+      pinnedMinutes.set(p.materialId, (pinnedMinutes.get(p.materialId) ?? 0) + p.plannedMinutes)
     }
   }
 
   // Build adjusted materials with reduced totals
-  const adjustedMaterials = input.materials.map(m => ({
-    ...m,
-    totalMinutes: Math.max(0, m.totalMinutes - (pinnedMinutes.get(m.id) || 0)),
-  })).filter(m => m.totalMinutes > 0)
+  const adjustedMaterials = input.materials
+    .map((m) => ({
+      ...m,
+      totalMinutes: Math.max(0, m.totalMinutes - (pinnedMinutes.get(m.id) ?? 0)),
+    }))
+    .filter((m) => m.totalMinutes > 0)
 
   // Build occupied slots from pins
-  const occupied = new Map<string, { materialId: string; plannedMinutes: number; sessionTitle: string | null }>()
+  const occupied = new Map<
+    string,
+    { materialId: string; plannedMinutes: number; sessionTitle: string | null }
+  >()
   for (const p of pins) {
     occupied.set(`${p.weekIndex}:${p.dayOfWeek}`, {
       materialId: p.materialId ?? '',
@@ -1032,10 +1043,10 @@ export function regenerateRoadmap(
   const result = generateRoadmapCore(adjustedInput, cfg, occupied)
 
   // Overlay pins (may have sessionTitles the re-gen doesn't know)
-  const flat = result.weeks.flatMap(w => w.slots).map(s => ({ ...s }))
+  const flat = result.weeks.flatMap((w) => w.slots).map((s) => ({ ...s }))
   let pinOverflowMinutes = 0
   for (const pin of pins) {
-    const slot = flat.find(s => s.weekIndex === pin.weekIndex && s.dayOfWeek === pin.dayOfWeek)
+    const slot = flat.find((s) => s.weekIndex === pin.weekIndex && s.dayOfWeek === pin.dayOfWeek)
     if (!slot) {
       pinOverflowMinutes += pin.plannedMinutes
       continue
@@ -1043,7 +1054,7 @@ export function regenerateRoadmap(
     slot.candidateMaterialIds = pin.materialId ? [pin.materialId] : []
     slot.plannedMinutes = pin.plannedMinutes
     slot.sessionTitle = pin.sessionTitle
-    const m = input.materials.find(x => x.id === pin.materialId)
+    const m = input.materials.find((x) => x.id === pin.materialId)
     slot.role = m?.role ?? null
   }
 
@@ -1064,9 +1075,7 @@ function rebuildRoadmapOutput(
   const weekIndices = new Set(flatSlots.map((s) => s.weekIndex))
   const weeks: RoadmapWeek[] = []
   for (const w of [...weekIndices].sort((a, b) => a - b)) {
-    const wSlots = flatSlots
-      .filter((s) => s.weekIndex === w)
-      .sort(slotChronoCompare)
+    const wSlots = flatSlots.filter((s) => s.weekIndex === w).sort(slotChronoCompare)
     weeks.push({
       weekIndex: w,
       startDate: wSlots[0]?.date ?? '',
@@ -1077,14 +1086,16 @@ function rebuildRoadmapOutput(
   // Recompute capacityCheck from flatSlots using INJECTED config (not defaults)
   const totalCapacity = flatSlots.reduce((s, x) => s + x.capacityMinutes, 0)
   const totalMaterial = flatSlots
-    .filter(s => s.candidateMaterialIds.length > 0)
+    .filter((s) => s.candidateMaterialIds.length > 0)
     .reduce((s, x) => s + x.plannedMinutes, 0)
 
   const isOverCapacity = totalMaterial > totalCapacity
   const isUnderCapacityBuffer = totalCapacity > totalMaterial * cfg.underCapacityBufferThreshold
-  const status: CapacityCheck['status'] = isOverCapacity ? 'over-capacity'
-    : isUnderCapacityBuffer ? 'under-capacity-buffer'
-    : 'fits'
+  const status: CapacityCheck['status'] = isOverCapacity
+    ? 'over-capacity'
+    : isUnderCapacityBuffer
+      ? 'under-capacity-buffer'
+      : 'fits'
 
   const capacityCheck: CapacityCheck = {
     totalCapacityMinutes: totalCapacity,

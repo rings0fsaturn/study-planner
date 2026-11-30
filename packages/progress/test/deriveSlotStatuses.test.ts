@@ -91,18 +91,12 @@ describe('deriveSlotStatuses', () => {
 
   it('marks a today or future unmatched slot pending', () => {
     const result = deriveSlotStatuses(
-      makeRoadmap([
-        makeSlot({ date: '2026-02-10' }),
-        makeSlot({ date: '2026-02-11' }),
-      ]),
+      makeRoadmap([makeSlot({ date: '2026-02-10' }), makeSlot({ date: '2026-02-11' })]),
       [],
       '2026-02-10',
     )
 
-    expect(result.slots.map((slot) => slot.status)).toEqual([
-      'pending',
-      'pending',
-    ])
+    expect(result.slots.map((slot) => slot.status)).toEqual(['pending', 'pending'])
   })
 
   it('returns off-plan material sessions as unplanned', () => {
@@ -157,11 +151,7 @@ describe('deriveSlotStatuses', () => {
 
     const result = deriveSlotStatuses(makeRoadmap(slots), sessions, '2026-02-12')
 
-    expect(result.slots.map((slot) => slot.status)).toEqual([
-      'done',
-      'done',
-      'done',
-    ])
+    expect(result.slots.map((slot) => slot.status)).toEqual(['done', 'done', 'done'])
     expect(result.unplanned).toEqual([])
   })
 
@@ -177,12 +167,7 @@ describe('deriveSlotStatuses', () => {
       fc.property(
         fc.array(
           fc.record({
-            date: fc.constantFrom(
-              '2026-02-09',
-              '2026-02-10',
-              '2026-02-11',
-              '2026-02-12',
-            ),
+            date: fc.constantFrom('2026-02-09', '2026-02-10', '2026-02-11', '2026-02-12'),
             materialId: fc.constantFrom('mat-1', 'mat-2', 'mat-3', 'mat-x'),
             duration: fc.integer({ min: 1, max: 240 }),
           }),

@@ -9,10 +9,7 @@ export interface HandlerDeps {
   articles: ArticleExtractor
 }
 
-export async function handleMetadataRequest(
-  url: string,
-  deps: HandlerDeps,
-): Promise<Response> {
+export async function handleMetadataRequest(url: string, deps: HandlerDeps): Promise<Response> {
   const kind = classifyUrl(url)
 
   try {
@@ -20,7 +17,10 @@ export async function handleMetadataRequest(
       case 'youtube-video': {
         const videoId = extractYouTubeVideoId(url)
         if (!videoId) {
-          return Response.json({ type: 'error', message: 'Could not extract video ID' }, { status: 400 })
+          return Response.json(
+            { type: 'error', message: 'Could not extract video ID' },
+            { status: 400 },
+          )
         }
         const details = await deps.youtube.getVideoDetails(videoId)
         return Response.json({
@@ -33,14 +33,17 @@ export async function handleMetadataRequest(
       case 'youtube-playlist': {
         const playlistId = extractYouTubePlaylistId(url)
         if (!playlistId) {
-          return Response.json({ type: 'error', message: 'Could not extract playlist ID' }, { status: 400 })
+          return Response.json(
+            { type: 'error', message: 'Could not extract playlist ID' },
+            { status: 400 },
+          )
         }
         const { playlistTitle, items } = await deps.youtube.getPlaylistItems(playlistId)
         return Response.json({
           type: 'youtube-playlist',
           playlistTitle,
           youtubePlaylistId: playlistId,
-          videos: items.map(item => ({
+          videos: items.map((item) => ({
             youtubeVideoId: item.youtubeVideoId,
             title: item.title,
             author: item.author,

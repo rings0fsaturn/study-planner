@@ -1,9 +1,9 @@
-import { useState } from 'react';
-import { useAuth } from '../auth/useAuth';
+import { useState } from 'react'
+import { useAuth } from '../auth/useAuth'
 
 export function Settings() {
-  const { user, signOut } = useAuth();
-  const [confirmingSignOut, setConfirmingSignOut] = useState(false);
+  const { user, signOut } = useAuth()
+  const [confirmingSignOut, setConfirmingSignOut] = useState(false)
 
   return (
     <div style={{ padding: '2rem 1rem', maxWidth: '640px', margin: '0 auto' }}>
@@ -14,7 +14,9 @@ export function Settings() {
         Preferences and account.
       </p>
 
-      <div className="mono-caps" style={{ marginBottom: 8 }}>Account</div>
+      <div className="mono-caps" style={{ marginBottom: 8 }}>
+        Account
+      </div>
       <div className="settings-group" data-testid="settings-account-group">
         <div className="settings-row">
           <div className="settings-row-body">
@@ -31,7 +33,11 @@ export function Settings() {
                 Your sessions stay on this device and sync again when you sign back in.
               </div>
             </div>
-            <button className="btn btn-ghost" type="button" onClick={() => setConfirmingSignOut(false)}>
+            <button
+              className="btn btn-ghost"
+              type="button"
+              onClick={() => setConfirmingSignOut(false)}
+            >
               Cancel
             </button>
             <button className="btn btn-destructive" type="button" onClick={() => void signOut()}>
@@ -39,18 +45,16 @@ export function Settings() {
             </button>
           </div>
         ) : (
-          <button
-            className="settings-row"
-            type="button"
-            onClick={() => setConfirmingSignOut(true)}
-          >
+          <button className="settings-row" type="button" onClick={() => setConfirmingSignOut(true)}>
             <div className="settings-row-body">
               <div className="settings-row-label destructive">Sign out</div>
             </div>
-            <span className="settings-row-chevron" aria-hidden="true">&rsaquo;</span>
+            <span className="settings-row-chevron" aria-hidden="true">
+              &rsaquo;
+            </span>
           </button>
         )}
       </div>
     </div>
-  );
+  )
 }

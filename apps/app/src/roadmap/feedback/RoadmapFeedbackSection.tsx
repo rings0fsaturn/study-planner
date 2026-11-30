@@ -14,21 +14,13 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEventStore } from '../../events/useEventStore'
+import type { Event } from '../../events/EventStore'
 import { useAssessmentClient } from '../../assessments/AssessmentProvider'
 import type { LoopPosture } from '../../assessments/types'
-import {
-  currentSessionDates,
-  observedSessionDates,
-  useLoopDecision,
-} from './useLoopDecision'
+import { currentSessionDates, observedSessionDates, useLoopDecision } from './useLoopDecision'
 import { useRoadmapFeedback } from './useRoadmapFeedback'
 import { makeLlmFeedbackProvider } from './llmFeedbackProvider'
-import type {
-  FeedbackCopy,
-  FeedbackCopyProvider,
-  FeedbackRead,
-  FeedbackState,
-} from './types'
+import type { FeedbackCopy, FeedbackCopyProvider, FeedbackRead, FeedbackState } from './types'
 import './feedback.css'
 
 type BoundaryChoice = 'keep' | 'replan'
@@ -121,12 +113,34 @@ function ModelContext({
     <details className="rfb-model-context" data-testid="rfb-model-context">
       <summary>Model context</summary>
       <dl>
-        <div><dt>Model</dt><dd>{modelVersion}</dd></div>
-        <div><dt>Graded observations</dt><dd>{observations}</dd></div>
-        <div><dt>Uncertainty</dt><dd>{uncertainty.toFixed(2)}</dd></div>
-        <div><dt>Difficulty band</dt><dd>{currentBand} to {recommendedBand}</dd></div>
-        <div><dt>Target correctness</dt><dd>{target.toFixed(2)}</dd></div>
-        {stale && <div><dt>Projection</dt><dd>Needs rebuild</dd></div>}
+        <div>
+          <dt>Model</dt>
+          <dd>{modelVersion}</dd>
+        </div>
+        <div>
+          <dt>Graded observations</dt>
+          <dd>{observations}</dd>
+        </div>
+        <div>
+          <dt>Uncertainty</dt>
+          <dd>{uncertainty.toFixed(2)}</dd>
+        </div>
+        <div>
+          <dt>Difficulty band</dt>
+          <dd>
+            {currentBand} to {recommendedBand}
+          </dd>
+        </div>
+        <div>
+          <dt>Target correctness</dt>
+          <dd>{target.toFixed(2)}</dd>
+        </div>
+        {stale && (
+          <div>
+            <dt>Projection</dt>
+            <dd>Needs rebuild</dd>
+          </div>
+        )}
       </dl>
       <p>Model context only. The plain-language summary above is what the learner reads.</p>
     </details>
@@ -186,7 +200,13 @@ function ReviewDialog({
   }, [onClose])
 
   return (
-    <div className="rfb-dialog-backdrop" role="presentation" onClick={onClose}>
+    <div
+      className="rfb-dialog-backdrop"
+      role="presentation"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
       <section
         ref={dialogRef}
         className="rfb-dialog"
@@ -194,12 +214,12 @@ function ReviewDialog({
         aria-modal="true"
         aria-labelledby="rfb-dialog-title"
         aria-describedby="rfb-dialog-desc"
-        onClick={(event) => event.stopPropagation()}
       >
         <div className="rfb-kicker">Explicit choice</div>
         <h2 id="rfb-dialog-title">Use this recommendation?</h2>
         <p id="rfb-dialog-desc">
-          The model can suggest a different difficulty. It cannot rewrite the pinned sessions for you.
+          The model can suggest a different difficulty. It cannot rewrite the pinned sessions for
+          you.
         </p>
         <div className="rfb-choice-list" role="radiogroup" aria-label="Recommendation boundary">
           <button
@@ -258,10 +278,7 @@ export function RoadmapFeedbackSection({
   // A stable key so a fresh array identity each render does not rebuild the
   // provider and refire the copy effect (mirrors useRoadmapFeedback).
   const materialKey = useMemo(() => [...materialIds].sort().join('|'), [materialIds])
-  const materialIdList = useMemo(
-    () => (materialKey ? materialKey.split('|') : []),
-    [materialKey],
-  )
+  const materialIdList = useMemo(() => (materialKey ? materialKey.split('|') : []), [materialKey])
   const llmProvider = useMemo(
     () => makeLlmFeedbackProvider(client, materialIdList),
     [client, materialIdList],
@@ -278,7 +295,11 @@ export function RoadmapFeedbackSection({
     async () => ({
       key: materialKey,
       dates: observedSessionDates(
-        await eventStore.table('events').where('kind').equals('SessionLogged').toArray(),
+        (await eventStore
+          .table('events')
+          .where('kind')
+          .equals('SessionLogged')
+          .toArray()) as Event[],
         materialIdList,
       ),
     }),
@@ -344,7 +365,16 @@ export function RoadmapFeedbackSection({
     return () => {
       cancelled = true
     }
-  }, [provider, settled, state, projections, recommendation, evidence, materialTitlesById, loopVerdict])
+  }, [
+    provider,
+    settled,
+    state,
+    projections,
+    recommendation,
+    evidence,
+    materialTitlesById,
+    loopVerdict,
+  ])
 
   // Hold the render until the first mastery fetch settles: the pre-fetch
   // state is a guess that would flash a cold copy the LLM copy replaces.
@@ -404,7 +434,9 @@ export function RoadmapFeedbackSection({
             <span className="rfb-version">Inspectable</span>
           </div>
           {orderedEvidence.length === 0 ? (
-            <p className="rfb-muted">No graded work yet. Take an assessment or practice run to start the trail.</p>
+            <p className="rfb-muted">
+              No graded work yet. Take an assessment or practice run to start the trail.
+            </p>
           ) : (
             <>
               {orderedEvidence.slice(0, MAX_EVIDENCE_ROWS).map((row) => (
@@ -460,7 +492,7 @@ export function RoadmapFeedbackSection({
             // Hand the settled verdict's identity to /replan only when it
             // suggested the replan, so the committed RoadmapReplanned mirrors
             // the suggestion it answers (D-04 join). Otherwise manual.
-            navigate('/replan', {
+            void navigate('/replan', {
               state:
                 loopVerdict?.verdict === 'suggest_replan'
                   ? {

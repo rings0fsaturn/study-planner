@@ -34,10 +34,26 @@ function TestComponent() {
       <span data-testid="deadline">{state.deadline ?? 'none'}</span>
       <span data-testid="purpose">{state.purpose}</span>
       <span data-testid="stepReached">{state.stepReached}</span>
-      <button data-testid="setDeadline" onClick={() => dispatch({ type: 'SET_DEADLINE', deadline: '2025-06-01', purpose: 'Test exam' })}>
+      <button
+        data-testid="setDeadline"
+        onClick={() =>
+          dispatch({ type: 'SET_DEADLINE', deadline: '2025-06-01', purpose: 'Test exam' })
+        }
+      >
         Set Deadline
       </button>
-      <button data-testid="setHours" onClick={() => dispatch({ type: 'SET_HOURS', weeklyHours: 10, weekdayHours: 6, weekendHours: 4, selectedStudyDays: ['Mon', 'Wed', 'Fri'] })}>
+      <button
+        data-testid="setHours"
+        onClick={() =>
+          dispatch({
+            type: 'SET_HOURS',
+            weeklyHours: 10,
+            weekdayHours: 6,
+            weekendHours: 4,
+            selectedStudyDays: ['Mon', 'Wed', 'Fri'],
+          })
+        }
+      >
         Set Hours
       </button>
       <button data-testid="reset" onClick={() => dispatch({ type: 'RESET' })}>
@@ -72,7 +88,7 @@ describe('OnboardingProvider', () => {
     render(
       <OnboardingProvider>
         <TestComponent />
-      </OnboardingProvider>
+      </OnboardingProvider>,
     )
 
     await waitFor(() => {
@@ -88,7 +104,7 @@ describe('OnboardingProvider', () => {
     render(
       <OnboardingProvider>
         <TestComponent />
-      </OnboardingProvider>
+      </OnboardingProvider>,
     )
 
     await waitFor(() => {
@@ -106,7 +122,7 @@ describe('OnboardingProvider', () => {
     render(
       <OnboardingProvider>
         <TestComponent />
-      </OnboardingProvider>
+      </OnboardingProvider>,
     )
 
     await waitFor(() => {
@@ -122,7 +138,7 @@ describe('OnboardingProvider', () => {
     render(
       <OnboardingProvider>
         <TestComponent />
-      </OnboardingProvider>
+      </OnboardingProvider>,
     )
 
     await waitFor(() => {
@@ -141,7 +157,7 @@ describe('OnboardingProvider', () => {
     render(
       <OnboardingProvider>
         <TestComponent />
-      </OnboardingProvider>
+      </OnboardingProvider>,
     )
 
     await waitFor(() => {
@@ -150,7 +166,8 @@ describe('OnboardingProvider', () => {
 
     fireEvent.click(screen.getByTestId('setDeadline'))
 
-    const savedDraft = await testDb.table('onboardingDraft').get(1) as { state: OnboardingState } | undefined
+    const savedDraft = (await testDb.table('onboardingDraft').get(1)) as
+      { state: OnboardingState } | undefined
     expect(savedDraft?.state.deadline).toBe('2025-06-01')
     expect(savedDraft?.state.purpose).toBe('Test exam')
   })
@@ -175,7 +192,7 @@ describe('OnboardingProvider', () => {
     render(
       <OnboardingProvider>
         <TestComponent />
-      </OnboardingProvider>
+      </OnboardingProvider>,
     )
 
     await waitFor(() => {
@@ -198,39 +215,176 @@ function ReducerTestComponent() {
       <span data-testid="playlistCount">{state.playlists.length}</span>
       <span data-testid="expandedMaterials">{JSON.stringify(expandedMaterials)}</span>
       <span data-testid="previewEdits">{JSON.stringify(state.previewEdits)}</span>
-      <button data-testid="seedEdits" onClick={() => dispatch({ type: 'SET_PREVIEW_EDITS', edits: [{ weekIndex: 0, dayOfWeek: 'Mon', materialId: 'mat-1', sessionTitle: 'Test', plannedMinutes: 60 }] })}>SeedEdits</button>
-      <button data-testid="updateMaterialRole" onClick={() => dispatch({ type: 'UPDATE_MATERIAL', id: 'mat-1', updates: { role: 'practice' } })}>UpdateRole</button>
-      <button data-testid="removeMaterial" onClick={() => dispatch({ type: 'REMOVE_MATERIAL', id: 'mat-1' })}>RemoveMat</button>
-      <button data-testid="addMaterial" onClick={() => dispatch({
-        type: 'ADD_MATERIAL',
-        material: { id: 'mat-1', title: '', estimatedDuration: 0, role: 'foundation', userOverrodeType: false, kind: 'youtube', fetchStatus: 'idle' },
-      })}>Add</button>
-      <button data-testid="fetchStarted" onClick={() => dispatch({ type: 'FETCH_STARTED', id: 'mat-1' })}>FetchStart</button>
-      <button data-testid="fetchSucceeded" onClick={() => dispatch({
-        type: 'FETCH_SUCCEEDED', id: 'mat-1', updates: { title: 'Video Title', estimatedDuration: 90 },
-      })}>FetchOK</button>
-      <button data-testid="fetchPartial" onClick={() => dispatch({
-        type: 'FETCH_SUCCEEDED', id: 'mat-1', updates: { title: 'Article Title' },
-      })}>FetchPartial</button>
-      <button data-testid="fetchFailed" onClick={() => dispatch({ type: 'FETCH_FAILED', id: 'mat-1' })}>FetchFail</button>
-      <button data-testid="addPlaylist" onClick={() => dispatch({
-        type: 'ADD_PLAYLIST',
-        playlist: { id: 'pl-1', title: '', fetchStatus: 'loading', youtubePlaylistId: 'PLxyz', videos: [] },
-      })}>AddPlaylist</button>
-      <button data-testid="playlistFetchOk" onClick={() => dispatch({
-        type: 'PLAYLIST_FETCH_SUCCEEDED', playlistId: 'pl-1', title: 'My Playlist',
-        videos: [
-          { youtubeVideoId: 'v1', title: 'Video 1', author: 'Author', durationMinutes: 30, selected: true },
-          { youtubeVideoId: 'v2', title: 'Video 2', author: 'Author', durationMinutes: 45, selected: true },
-          { youtubeVideoId: 'v3', title: 'Video 3', author: 'Author', durationMinutes: 20, selected: true },
-        ],
-      })}>PlaylistFetchOK</button>
-      <button data-testid="playlistFetchFail" onClick={() => dispatch({ type: 'PLAYLIST_FETCH_FAILED', playlistId: 'pl-1' })}>PlaylistFetchFail</button>
-      <button data-testid="playlistConfirm" onClick={() => dispatch({
-        type: 'PLAYLIST_CONFIRM', playlistId: 'pl-1', selectedVideoIds: ['v1', 'v3'],
-      })}>PlaylistConfirm</button>
-      <button data-testid="removePlaylist" onClick={() => dispatch({ type: 'REMOVE_PLAYLIST', playlistId: 'pl-1' })}>RemovePlaylist</button>
-      <button data-testid="playlistSetRole" onClick={() => dispatch({ type: 'PLAYLIST_SET_ROLE', playlistId: 'pl-1', role: 'anchor' })}>SetRoleAnchor</button>
+      <button
+        data-testid="seedEdits"
+        onClick={() =>
+          dispatch({
+            type: 'SET_PREVIEW_EDITS',
+            edits: [
+              {
+                weekIndex: 0,
+                dayOfWeek: 'Mon',
+                materialId: 'mat-1',
+                sessionTitle: 'Test',
+                plannedMinutes: 60,
+              },
+            ],
+          })
+        }
+      >
+        SeedEdits
+      </button>
+      <button
+        data-testid="updateMaterialRole"
+        onClick={() =>
+          dispatch({ type: 'UPDATE_MATERIAL', id: 'mat-1', updates: { role: 'practice' } })
+        }
+      >
+        UpdateRole
+      </button>
+      <button
+        data-testid="removeMaterial"
+        onClick={() => dispatch({ type: 'REMOVE_MATERIAL', id: 'mat-1' })}
+      >
+        RemoveMat
+      </button>
+      <button
+        data-testid="addMaterial"
+        onClick={() =>
+          dispatch({
+            type: 'ADD_MATERIAL',
+            material: {
+              id: 'mat-1',
+              title: '',
+              estimatedDuration: 0,
+              role: 'foundation',
+              userOverrodeType: false,
+              kind: 'youtube',
+              fetchStatus: 'idle',
+            },
+          })
+        }
+      >
+        Add
+      </button>
+      <button
+        data-testid="fetchStarted"
+        onClick={() => dispatch({ type: 'FETCH_STARTED', id: 'mat-1' })}
+      >
+        FetchStart
+      </button>
+      <button
+        data-testid="fetchSucceeded"
+        onClick={() =>
+          dispatch({
+            type: 'FETCH_SUCCEEDED',
+            id: 'mat-1',
+            updates: { title: 'Video Title', estimatedDuration: 90 },
+          })
+        }
+      >
+        FetchOK
+      </button>
+      <button
+        data-testid="fetchPartial"
+        onClick={() =>
+          dispatch({
+            type: 'FETCH_SUCCEEDED',
+            id: 'mat-1',
+            updates: { title: 'Article Title' },
+          })
+        }
+      >
+        FetchPartial
+      </button>
+      <button
+        data-testid="fetchFailed"
+        onClick={() => dispatch({ type: 'FETCH_FAILED', id: 'mat-1' })}
+      >
+        FetchFail
+      </button>
+      <button
+        data-testid="addPlaylist"
+        onClick={() =>
+          dispatch({
+            type: 'ADD_PLAYLIST',
+            playlist: {
+              id: 'pl-1',
+              title: '',
+              fetchStatus: 'loading',
+              youtubePlaylistId: 'PLxyz',
+              videos: [],
+            },
+          })
+        }
+      >
+        AddPlaylist
+      </button>
+      <button
+        data-testid="playlistFetchOk"
+        onClick={() =>
+          dispatch({
+            type: 'PLAYLIST_FETCH_SUCCEEDED',
+            playlistId: 'pl-1',
+            title: 'My Playlist',
+            videos: [
+              {
+                youtubeVideoId: 'v1',
+                title: 'Video 1',
+                author: 'Author',
+                durationMinutes: 30,
+                selected: true,
+              },
+              {
+                youtubeVideoId: 'v2',
+                title: 'Video 2',
+                author: 'Author',
+                durationMinutes: 45,
+                selected: true,
+              },
+              {
+                youtubeVideoId: 'v3',
+                title: 'Video 3',
+                author: 'Author',
+                durationMinutes: 20,
+                selected: true,
+              },
+            ],
+          })
+        }
+      >
+        PlaylistFetchOK
+      </button>
+      <button
+        data-testid="playlistFetchFail"
+        onClick={() => dispatch({ type: 'PLAYLIST_FETCH_FAILED', playlistId: 'pl-1' })}
+      >
+        PlaylistFetchFail
+      </button>
+      <button
+        data-testid="playlistConfirm"
+        onClick={() =>
+          dispatch({
+            type: 'PLAYLIST_CONFIRM',
+            playlistId: 'pl-1',
+            selectedVideoIds: ['v1', 'v3'],
+          })
+        }
+      >
+        PlaylistConfirm
+      </button>
+      <button
+        data-testid="removePlaylist"
+        onClick={() => dispatch({ type: 'REMOVE_PLAYLIST', playlistId: 'pl-1' })}
+      >
+        RemovePlaylist
+      </button>
+      <button
+        data-testid="playlistSetRole"
+        onClick={() => dispatch({ type: 'PLAYLIST_SET_ROLE', playlistId: 'pl-1', role: 'anchor' })}
+      >
+        SetRoleAnchor
+      </button>
     </div>
   )
 }
@@ -254,7 +408,11 @@ describe('OnboardingProvider — fetch and playlist actions', () => {
   })
 
   async function renderAndWait() {
-    render(<OnboardingProvider><ReducerTestComponent /></OnboardingProvider>)
+    render(
+      <OnboardingProvider>
+        <ReducerTestComponent />
+      </OnboardingProvider>,
+    )
     await waitFor(() => expect(screen.getByTestId('ready')).toHaveTextContent('ready'))
   }
 
@@ -338,7 +496,11 @@ describe('OnboardingProvider — fetch and playlist actions', () => {
 
     const playlists = JSON.parse(screen.getByTestId('playlists').textContent!)
     expect(playlists[0].confirmed).toBe(true)
-    expect(playlists[0].videos.filter((v: { selected: boolean }) => v.selected).map((v: { youtubeVideoId: string }) => v.youtubeVideoId)).toEqual(['v1', 'v3'])
+    expect(
+      playlists[0].videos
+        .filter((v: { selected: boolean }) => v.selected)
+        .map((v: { youtubeVideoId: string }) => v.youtubeVideoId),
+    ).toEqual(['v1', 'v3'])
 
     const expanded = JSON.parse(screen.getByTestId('expandedMaterials').textContent!)
     expect(expanded).toHaveLength(1)
@@ -462,10 +624,25 @@ describe('OnboardingProvider — fetch and playlist actions', () => {
         weekendHours: 0,
         selectedStudyDays: [],
         materials: [
-          { id: 'stuck-1', title: '', estimatedDuration: 0, role: 'foundation', additionOrder: 0, userOverrodeType: false, kind: 'youtube', fetchStatus: 'loading' },
+          {
+            id: 'stuck-1',
+            title: '',
+            estimatedDuration: 0,
+            role: 'foundation',
+            additionOrder: 0,
+            userOverrodeType: false,
+            kind: 'youtube',
+            fetchStatus: 'loading',
+          },
         ],
         playlists: [
-          { id: 'pl-stuck', title: '', fetchStatus: 'loading', youtubePlaylistId: 'PLabc', videos: [] },
+          {
+            id: 'pl-stuck',
+            title: '',
+            fetchStatus: 'loading',
+            youtubePlaylistId: 'PLabc',
+            videos: [],
+          },
         ],
         previewEdits: [],
         stepReached: 3,

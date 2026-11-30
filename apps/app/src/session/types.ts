@@ -28,28 +28,28 @@
 // ---------------------------------------------------------------------------
 
 /** UUID linking all lifecycle events for a single session */
-export type SessionId = string;
+export type SessionId = string
 
-export type MaterialKind = 'youtube' | 'article' | 'manual' | 'file';
+export type MaterialKind = 'youtube' | 'article' | 'manual' | 'file'
 
 export interface MaterialPosition {
-  kind: 'percent' | 'videos' | 'position';
-  value: number;
-  ofTotal?: number;
+  kind: 'percent' | 'videos' | 'position'
+  value: number
+  ofTotal?: number
 }
 
 /** Pomodoro timer configuration snapshotted at session start */
 export interface PomodoroConfig {
   /** Duration of a work interval in minutes (default: 50) */
-  workMinutes: number;
+  workMinutes: number
   /** Duration of a break interval in minutes (default: 10) */
-  breakMinutes: number;
+  breakMinutes: number
 }
 
 export const DEFAULT_POMODORO_CONFIG: PomodoroConfig = {
   workMinutes: 50,
   breakMinutes: 10,
-};
+}
 
 // ---------------------------------------------------------------------------
 // Event payloads
@@ -61,29 +61,29 @@ export const DEFAULT_POMODORO_CONFIG: PomodoroConfig = {
  * subsequent events for this session.
  */
 export interface SessionStartedPayload {
-  sessionId: SessionId;
+  sessionId: SessionId
   /** Which material from the roadmap */
-  materialId: string;
+  materialId: string
   /** Display title shown in the session UI */
-  sessionTitle: string;
+  sessionTitle: string
   /** ISO date (YYYY-MM-DD) — the scheduled date of the slot in the roadmap */
-  slotDate: string;
+  slotDate: string
   /** Which week in the roadmap (0-indexed) */
-  weekIndex: number;
+  weekIndex: number
   /** How long the slot was planned for, in minutes */
-  plannedMinutes: number;
+  plannedMinutes: number
   /** Exact booked-session identity when the session starts from a booking. */
-  bookingId?: string;
+  bookingId?: string
   /** The pre-session dial target; defaults to plannedMinutes. */
-  plannedSessionMinutes?: number;
+  plannedSessionMinutes?: number
   /** ISO timestamp — when the user tapped "Start session" */
-  startedAt: string;
+  startedAt: string
   /**
    * Snapshot of Pomodoro config at session start.
    * Stored here so historical data remains accurate even if the user
    * changes their Pomodoro settings later (via PreferenceSet, issue 015).
    */
-  pomodoroConfig: PomodoroConfig;
+  pomodoroConfig: PomodoroConfig
 }
 
 /**
@@ -92,22 +92,22 @@ export interface SessionStartedPayload {
  * clock and activeMinutes tracking are affected by pause.
  */
 export interface SessionPausedPayload {
-  sessionId: SessionId;
+  sessionId: SessionId
   /** ISO timestamp — when the user paused */
-  pausedAt: string;
+  pausedAt: string
   /** Total non-paused study minutes accumulated at the moment of pause */
-  elapsedActiveMinutes: number;
+  elapsedActiveMinutes: number
   /** Which Pomodoro work block the user was on (1-indexed). 0 if no Pomodoro. */
-  currentPomodoro: number;
+  currentPomodoro: number
 }
 
 /**
  * Emitted when the user resumes from pause.
  */
 export interface SessionResumedPayload {
-  sessionId: SessionId;
+  sessionId: SessionId
   /** ISO timestamp — when the user tapped Resume */
-  resumedAt: string;
+  resumedAt: string
 }
 
 /**
@@ -124,42 +124,42 @@ export interface SessionResumedPayload {
 export interface SessionLoggedPayload {
   // --- Active session fields (undefined for manual logs) ---
   /** UUID linking to SessionStarted */
-  sessionId?: SessionId;
-  materialId?: string;
-  sessionTitle?: string;
+  sessionId?: SessionId
+  materialId?: string
+  sessionTitle?: string
   /** ISO date — the scheduled slot date */
-  slotDate?: string;
-  weekIndex?: number;
+  slotDate?: string
+  weekIndex?: number
   /** The slot's planned duration in minutes */
-  plannedMinutes?: number;
+  plannedMinutes?: number
   /** ISO timestamp — when the session started */
-  startedAt?: string;
+  startedAt?: string
   /** ISO timestamp — when the user tapped End */
-  endedAt?: string;
+  endedAt?: string
   /** Total non-paused study time in minutes */
-  activeMinutes?: number;
+  activeMinutes?: number
   /** Number of times the user paused during this session */
-  pauseCount?: number;
+  pauseCount?: number
   /** Total minutes spent in paused state */
-  totalPauseMinutes?: number;
+  totalPauseMinutes?: number
   /** Minutes of actual YouTube video playback (undefined for non-YouTube sessions) */
-  videoPlayTimeMinutes?: number;
+  videoPlayTimeMinutes?: number
   /** Number of playlist videos completed during this session */
-  videosCompleted?: number;
+  videosCompleted?: number
   /** Index of last completed video in playlist (0-based) */
-  lastVideoIndex?: number;
+  lastVideoIndex?: number
   /** Number of full Pomodoro work intervals completed */
-  pomodorosCompleted?: number;
+  pomodorosCompleted?: number
   /** How the session ended — 'completed' (normal End tap) or 'trimmed' (walk-away trim) */
-  resolution?: 'completed' | 'trimmed' | 'interrupted';
+  resolution?: 'completed' | 'trimmed' | 'interrupted'
   /** Exact booked-session identity when this session started from a booking. */
-  bookingId?: string;
+  bookingId?: string
   /** The pre-session dial target; separate from the material-throughput denominator. */
-  plannedSessionMinutes?: number;
+  plannedSessionMinutes?: number
   /** Last material position captured at session end. */
-  materialPosition?: MaterialPosition;
+  materialPosition?: MaterialPosition
   /** Estimated material minutes consumed; overrides plannedMinutes for calibration denominator. */
-  materialConsumedMinutes?: number;
+  materialConsumedMinutes?: number
 
   // --- Always-present fields (backward compat) ---
   /**
@@ -167,13 +167,13 @@ export interface SessionLoggedPayload {
    * 'manual' = logged from the /log past-session form
    * Defaults to 'manual' for existing events without this field.
    */
-  source: 'active' | 'manual';
+  source: 'active' | 'manual'
   /** Study duration in minutes. = activeMinutes for active sessions. */
-  duration: number;
+  duration: number
   /** Session description. = sessionTitle for active sessions. */
-  description: string;
+  description: string
   /** ISO date (YYYY-MM-DD). = slotDate for active sessions. */
-  date: string;
+  date: string
 }
 
 /**
@@ -189,12 +189,12 @@ export interface SessionLoggedPayload {
  * can decide whether to manually log the time via /log.
  */
 export interface SessionAbandonedPayload {
-  sessionId: SessionId;
-  reason: 'discarded' | 'stale_6h' | 'stale_midnight' | 'stale_12h_paused';
+  sessionId: SessionId
+  reason: 'discarded' | 'stale_6h' | 'stale_midnight' | 'stale_12h_paused'
   /** How many active (non-paused) minutes were accumulated before abandonment */
-  activeMinutesAtAbandon: number;
+  activeMinutesAtAbandon: number
   /** ISO timestamp — when the session was abandoned */
-  abandonedAt: string;
+  abandonedAt: string
 }
 
 // ---------------------------------------------------------------------------
@@ -209,7 +209,7 @@ export const SESSION_EVENT_KINDS = {
   ABANDONED: 'SessionAbandoned',
   TAGGED_EXCEPTIONAL: 'SessionTaggedExceptional',
   RECALIBRATION_RESOLVED: 'RecalibrationPromptResolved',
-} as const;
+} as const
 
 // ---------------------------------------------------------------------------
 // Local persistence — Dexie activeSession table
@@ -218,9 +218,9 @@ export const SESSION_EVENT_KINDS = {
 /** A single pause interval with start and optional end */
 export interface PauseInterval {
   /** ISO timestamp — when the pause began */
-  pausedAt: string;
+  pausedAt: string
   /** ISO timestamp — when the pause ended (undefined if still paused) */
-  resumedAt?: string;
+  resumedAt?: string
 }
 
 /**
@@ -236,47 +236,47 @@ export interface PauseInterval {
  */
 export interface ActiveSessionRecord {
   /** Always 1 — singleton row */
-  id: 1;
+  id: 1
   /** UUID linking to the lifecycle events */
-  sessionId: SessionId;
+  sessionId: SessionId
   /** Material being studied */
-  materialId: string;
+  materialId: string
   /** Display title */
-  sessionTitle: string;
+  sessionTitle: string
   /** ISO date — scheduled slot date */
-  slotDate: string;
+  slotDate: string
   /** Roadmap week (0-indexed) */
-  weekIndex: number;
+  weekIndex: number
   /** Planned material chunk duration in minutes; legacy slot-derived field. */
-  plannedMinutes: number;
+  plannedMinutes: number
   /** Exact booked-session identity when this active session came from a booking. */
-  bookingId?: string;
+  bookingId?: string
   /** The pre-session dial target; may differ from material-throughput denominator. */
-  plannedSessionMinutes?: number;
+  plannedSessionMinutes?: number
   /** Estimated total material minutes, used to convert position deltas to consumed minutes. */
-  materialEstimatedMinutes?: number;
+  materialEstimatedMinutes?: number
   /** Material position at session start, if known. */
-  materialStartPosition?: MaterialPosition;
+  materialStartPosition?: MaterialPosition
   /** ISO timestamp — when the session started */
-  startedAt: string;
+  startedAt: string
   /** Current session state */
-  status: 'active' | 'paused';
+  status: 'active' | 'paused'
   /** Complete history of pause/resume intervals for accurate time accounting */
-  pauseIntervals: PauseInterval[];
+  pauseIntervals: PauseInterval[]
   /** Pomodoro config snapshotted at session start */
-  pomodoroConfig: PomodoroConfig;
+  pomodoroConfig: PomodoroConfig
   /** Optional URL for "Open material" button */
-  materialUrl?: string;
+  materialUrl?: string
   /** Material kind for per-kind session rendering */
-  kind?: MaterialKind;
+  kind?: MaterialKind
   /** YouTube video ID for embed (only when kind === 'youtube') */
-  youtubeVideoId?: string;
+  youtubeVideoId?: string
   /** Persisted video playback position in seconds (for resume) */
-  videoPlaybackPosition?: number;
+  videoPlaybackPosition?: number
   /** Ordered video list for playlist sessions */
-  videos?: Array<{ youtubeVideoId: string; title: string; durationMinutes: number }>;
+  videos?: Array<{ youtubeVideoId: string; title: string; durationMinutes: number }>
   /** Index into videos[] for currently playing video (0-based) */
-  currentVideoIndex?: number;
+  currentVideoIndex?: number
 }
 
 // ---------------------------------------------------------------------------
@@ -291,7 +291,7 @@ export interface ActiveSessionRecord {
  *   walk_away — elapsed > planned + 10 min, dialog shown
  *   recovery  — tab reopened after > 5 min away, dialog shown
  */
-export type SessionState = 'idle' | 'active' | 'paused' | 'walk_away' | 'recovery';
+export type SessionState = 'idle' | 'active' | 'paused' | 'walk_away' | 'recovery'
 
 /**
  * Walk-away dialog resolution choices.
@@ -299,14 +299,14 @@ export type SessionState = 'idle' | 'active' | 'paused' | 'walk_away' | 'recover
  *   trim     — log only the planned duration
  *   discard  — abandon the session, log nothing
  */
-export type WalkAwayResolution = 'log_all' | 'trim' | 'discard';
+export type WalkAwayResolution = 'log_all' | 'trim' | 'discard'
 
 /**
  * Recovery dialog resolution choices.
  *   keep_going — resume the session
  *   end_now    — end and log active time accumulated before the user left
  */
-export type RecoveryResolution = 'keep_going' | 'end_now';
+export type RecoveryResolution = 'keep_going' | 'end_now'
 
 // ---------------------------------------------------------------------------
 // Slot data passed via React Router location state
@@ -317,20 +317,20 @@ export type RecoveryResolution = 'keep_going' | 'end_now';
  * Contains everything needed to start a session without additional queries.
  */
 export interface SessionSlotData {
-  materialId: string;
-  sessionTitle: string;
-  bookingId?: string;
-  slotDate: string;
-  weekIndex: number;
-  plannedMinutes: number;
-  plannedSessionMinutes?: number;
-  materialEstimatedMinutes?: number;
-  materialStartPosition?: MaterialPosition;
-  materialUrl?: string;
-  role?: 'anchor' | 'foundation' | 'practice';
-  kind?: MaterialKind;
-  youtubeVideoId?: string;
-  videos?: Array<{ youtubeVideoId: string; title: string; durationMinutes: number }>;
+  materialId: string
+  sessionTitle: string
+  bookingId?: string
+  slotDate: string
+  weekIndex: number
+  plannedMinutes: number
+  plannedSessionMinutes?: number
+  materialEstimatedMinutes?: number
+  materialStartPosition?: MaterialPosition
+  materialUrl?: string
+  role?: 'anchor' | 'foundation' | 'practice'
+  kind?: MaterialKind
+  youtubeVideoId?: string
+  videos?: Array<{ youtubeVideoId: string; title: string; durationMinutes: number }>
 }
 
 // ---------------------------------------------------------------------------
@@ -338,10 +338,10 @@ export interface SessionSlotData {
 // ---------------------------------------------------------------------------
 
 export interface PlannedEndNotifier {
-  setCallback(cb: () => void): void;
-  schedule(remainingMs: number): void;
-  cancel(): void;
-  dismiss(): void;
-  destroy(): void;
-  handleVisibilityChange(isHidden: boolean): void;
+  setCallback(cb: () => void): void
+  schedule(remainingMs: number): void
+  cancel(): void
+  dismiss(): void
+  destroy(): void
+  handleVisibilityChange(isHidden: boolean): void
 }

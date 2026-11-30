@@ -12,9 +12,7 @@
     "materialId": "material-01",
     "score": 1,
     "correct": true,
-    "perSkill": [
-      { "skillTag": "Caching", "score": 1, "correct": true }
-    ],
+    "perSkill": [{ "skillTag": "Caching", "score": 1, "correct": true }],
     "grader": "objective",
     "gradedAt": "2026-09-03T10:05:04Z"
   }

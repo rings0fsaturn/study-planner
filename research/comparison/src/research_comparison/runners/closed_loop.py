@@ -9,7 +9,6 @@ from typing import Any
 
 from py_progress import compute_calibration
 from py_roadmap_engine import Material, Pin, RoadmapInput, RoadmapOutput, regenerate_roadmap
-
 from research_comparison.metrics.closed_loop import (
     adherence_score,
     compare_closed_vs_open,
@@ -224,7 +223,9 @@ def main() -> None:
     parser.add_argument("--quiet", action="store_true", help="suppress progress output on stderr")
     args = parser.parse_args()
     logger = ProgressLogger(label="research-closed-loop", enabled=not args.quiet)
-    print(run_closed_loop_archive(dataset_dir=args.dataset_dir, out_dir=args.out_dir, progress=logger))
+    print(
+        run_closed_loop_archive(dataset_dir=args.dataset_dir, out_dir=args.out_dir, progress=logger)
+    )
 
 
 if __name__ == "__main__":

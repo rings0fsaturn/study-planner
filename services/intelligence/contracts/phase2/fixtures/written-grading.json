@@ -1,1 +1,8 @@
-{"score":0.75,"correct":true,"rubricVersion":"rubric-v3","feedback":"Correct core explanation; add the edge case.","perSkill":[{"skillTag":"normalization","score":0.75,"correct":true}],"outcome":"ok"}
+{
+  "score": 0.75,
+  "correct": true,
+  "rubricVersion": "rubric-v3",
+  "feedback": "Correct core explanation; add the edge case.",
+  "perSkill": [{ "skillTag": "normalization", "score": 0.75, "correct": true }],
+  "outcome": "ok"
+}

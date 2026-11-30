@@ -2,17 +2,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { addDays, format, parseISO } from 'date-fns'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useLocation, useNavigate } from 'react-router-dom'
-import {
-  buildMaterialLedger,
-  projectFinish,
-} from '@study-tracker/progress'
+import { buildMaterialLedger, projectFinish } from '@study-tracker/progress'
 import type { DayOfWeek } from '@study-tracker/roadmap-engine'
 import { useEventStore } from '../events/useEventStore'
 import { useSync } from '../sync/useSync'
-import {
-  deriveRoadmapLifecycle,
-  type RoadmapLifecycleEntry,
-} from '../roadmap/roadmapLifecycle'
+import { deriveRoadmapLifecycle, type RoadmapLifecycleEntry } from '../roadmap/roadmapLifecycle'
 import {
   mapSessions,
   mapMaterialsForRoadmap,
@@ -20,10 +14,7 @@ import {
 } from '../progress/mapEvents'
 import type { MaterialKind } from '../session/types'
 import { commitReplan, type ReplanVerdictLink } from '../roadmap/replan/commitReplan'
-import {
-  computeCapacityScenario,
-  parsePaceDeltaMinutes,
-} from '../roadmap/replan/capacityScenario'
+import { computeCapacityScenario, parsePaceDeltaMinutes } from '../roadmap/replan/capacityScenario'
 import { materialIcon } from '../roadmap/booking/types'
 import '../roadmap/roadmap.css'
 
@@ -159,7 +150,8 @@ export function Replan() {
       title: m.title,
       role: m.role,
       kind: m.kind,
-      hadDurationOverride: activeEntry.payload.materialDurationOverrides?.[m.materialId] !== undefined,
+      hadDurationOverride:
+        activeEntry.payload.materialDurationOverrides?.[m.materialId] !== undefined,
       fullRemainingMinutes: Math.max(
         15,
         ledgerMap.get(m.materialId)?.remainingEstimatedMinutes ?? m.estimatedDuration,
@@ -176,17 +168,13 @@ export function Replan() {
       startDate: activeEntry.payload.startDate,
       currentDeadline: activeEntry.payload.deadline,
       currentHoursPerDay: activeEntry.payload.weekdayHours,
-      currentStudyDays: activeEntry.payload.selectedStudyDays as DayOfWeek[],
+      currentStudyDays: activeEntry.payload.selectedStudyDays,
     }
   }, [events, loadedEvents])
 
   // Lever state — initialise from active entry on first load
-  const [extendWeeks, setExtendWeeks] = useState<0 | 1 | 2>(
-    intent === 'extend' ? 1 : 0,
-  )
-  const [hoursPerDay, setHoursPerDay] = useState<number>(
-    () => replanData?.currentHoursPerDay ?? 1,
-  )
+  const [extendWeeks, setExtendWeeks] = useState<0 | 1 | 2>(intent === 'extend' ? 1 : 0)
+  const [hoursPerDay, setHoursPerDay] = useState<number>(() => replanData?.currentHoursPerDay ?? 1)
   const [selectedDays, setSelectedDays] = useState<DayOfWeek[]>(
     () => replanData?.currentStudyDays ?? ['Mon'],
   )
@@ -214,9 +202,12 @@ export function Replan() {
     return replanData.materialRows.reduce((sum, m) => {
       const override = materialOverrides[m.materialId]
       if (override === 0) return sum
-      return sum + (override !== undefined
-        ? Math.min(override, m.fullRemainingMinutes)
-        : m.fullRemainingMinutes)
+      return (
+        sum +
+        (override !== undefined
+          ? Math.min(override, m.fullRemainingMinutes)
+          : m.fullRemainingMinutes)
+      )
     }, 0)
   }, [replanData, materialOverrides])
 
@@ -255,9 +246,7 @@ export function Replan() {
     : null
 
   const newDelta = newFinish
-    ? Math.round(
-        (parseISO(newFinish).getTime() - parseISO(newDeadline).getTime()) / 86_400_000,
-      )
+    ? Math.round((parseISO(newFinish).getTime() - parseISO(newDeadline).getTime()) / 86_400_000)
     : null
 
   // Material lever helpers
@@ -309,7 +298,7 @@ export function Replan() {
         })),
         verdict: readVerdictLink(location.state),
       })
-      navigate('/roadmap')
+      void navigate('/roadmap')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not apply replan')
     } finally {
@@ -324,7 +313,9 @@ export function Replan() {
   if (!events) {
     return (
       <main className="replan-page">
-        <p className="t-body" role="status">Loading replan...</p>
+        <p className="t-body" role="status">
+          Loading replan...
+        </p>
       </main>
     )
   }
@@ -349,21 +340,30 @@ export function Replan() {
   return (
     <main className="replan-page">
       <div className="mono-caps">Replan</div>
-      <h1 className="t-display-2" style={{ margin: '2px 0 12px' }}>Adjust your plan</h1>
+      <h1 className="t-display-2" style={{ margin: '2px 0 12px' }}>
+        Adjust your plan
+      </h1>
 
       {/* Context banner — current pace */}
       {currentFinish && currentDelta !== null && (
         <div className="rp-ctx" role="note">
-          At your current pace you'll finish{' '}
-          <strong>{fmtDate(currentFinish)}</strong>
+          At your current pace you'll finish <strong>{fmtDate(currentFinish)}</strong>
           {currentDelta > 0 ? (
             <>
-              {' '}— <strong>{currentDelta} day{currentDelta !== 1 ? 's' : ''} past</strong> your{' '}
-              {fmtDate(currentDeadline)} deadline.
+              {' '}
+              —{' '}
+              <strong>
+                {currentDelta} day{currentDelta !== 1 ? 's' : ''} past
+              </strong>{' '}
+              your {fmtDate(currentDeadline)} deadline.
             </>
           ) : currentDelta < 0 ? (
             <>
-              {' '}— <strong>{Math.abs(currentDelta)} day{Math.abs(currentDelta) !== 1 ? 's' : ''} before</strong>{' '}
+              {' '}
+              —{' '}
+              <strong>
+                {Math.abs(currentDelta)} day{Math.abs(currentDelta) !== 1 ? 's' : ''} before
+              </strong>{' '}
               your {fmtDate(currentDeadline)} deadline.
             </>
           ) : (
@@ -372,7 +372,11 @@ export function Replan() {
         </div>
       )}
 
-      {error && <p className="field-error" role="alert">{error}</p>}
+      {error && (
+        <p className="field-error" role="alert">
+          {error}
+        </p>
+      )}
 
       <div className="rp-split">
         {/* LEFT: levers */}
@@ -390,7 +394,9 @@ export function Replan() {
                   aria-pressed={extendWeeks === weeks}
                   onClick={() => setExtendWeeks(weeks)}
                 >
-                  {weeks === 0 ? `Keep ${fmtDate(currentDeadline)}` : `+${weeks} week${weeks > 1 ? 's' : ''}`}
+                  {weeks === 0
+                    ? `Keep ${fmtDate(currentDeadline)}`
+                    : `+${weeks} week${weeks > 1 ? 's' : ''}`}
                 </button>
               ))}
             </div>
@@ -407,14 +413,24 @@ export function Replan() {
                   <button
                     type="button"
                     aria-label="Decrease hours per day"
-                    onClick={() => setHoursPerDay((h) => Math.max(0.5, Math.round((h - 0.5) * 10) / 10))}
-                  >−</button>
-                  <span className="val" data-testid="hours-per-day-value">{hoursPerDay}h</span>
+                    onClick={() =>
+                      setHoursPerDay((h) => Math.max(0.5, Math.round((h - 0.5) * 10) / 10))
+                    }
+                  >
+                    −
+                  </button>
+                  <span className="val" data-testid="hours-per-day-value">
+                    {hoursPerDay}h
+                  </span>
                   <button
                     type="button"
                     aria-label="Increase hours per day"
-                    onClick={() => setHoursPerDay((h) => Math.min(12, Math.round((h + 0.5) * 10) / 10))}
-                  >+</button>
+                    onClick={() =>
+                      setHoursPerDay((h) => Math.min(12, Math.round((h + 0.5) * 10) / 10))
+                    }
+                  >
+                    +
+                  </button>
                 </div>
               </div>
               <div className="daychips" role="group" aria-label="Study days">
@@ -430,8 +446,8 @@ export function Replan() {
                         prev.includes(day) && prev.length > 1
                           ? prev.filter((d) => d !== day)
                           : prev.includes(day)
-                          ? prev
-                          : [...prev, day],
+                            ? prev
+                            : [...prev, day],
                       )
                     }
                   >
@@ -468,8 +484,8 @@ export function Replan() {
                           {dropped
                             ? 'dropped'
                             : current < full
-                            ? `shortened · was ${fmtMin(full)}`
-                            : 'planned'}
+                              ? `shortened · was ${fmtMin(full)}`
+                              : 'planned'}
                         </div>
                       </div>
                       <div className="mshort" role="group" aria-label={`Adjust ${m.title}`}>
@@ -477,13 +493,17 @@ export function Replan() {
                           type="button"
                           aria-label={`Shorten ${m.title}`}
                           onClick={() => setMaterialRemaining(m.materialId, current - 15, full)}
-                        >−</button>
+                        >
+                          −
+                        </button>
                         <span className="mval">{fmtMin(current)}</span>
                         <button
                           type="button"
                           aria-label={`Lengthen ${m.title}`}
                           onClick={() => setMaterialRemaining(m.materialId, current + 15, full)}
-                        >+</button>
+                        >
+                          +
+                        </button>
                       </div>
                       <button
                         className="mdrop"
@@ -515,8 +535,8 @@ export function Replan() {
               {newDelta === 0
                 ? 'On target'
                 : newDelta > 0
-                ? `${newDelta} day${newDelta !== 1 ? 's' : ''} late`
-                : `${Math.abs(newDelta)} day${Math.abs(newDelta) !== 1 ? 's' : ''} early`}
+                  ? `${newDelta} day${newDelta !== 1 ? 's' : ''} late`
+                  : `${Math.abs(newDelta)} day${Math.abs(newDelta) !== 1 ? 's' : ''} early`}
             </div>
           )}
           <div className="rp-was">

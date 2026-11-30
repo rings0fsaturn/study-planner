@@ -77,7 +77,10 @@ export function DaySheet({
               className="roadmap-day-sheet-row"
               onClick={() => onSelectBubble(bubble)}
             >
-              <span className={`roadmap-day-list-status ${style.chipClass}`} data-status={bubble.status}>
+              <span
+                className={`roadmap-day-list-status ${style.chipClass}`}
+                data-status={bubble.status}
+              >
                 {copy.pillLabel}
               </span>
               <span className="roadmap-day-list-title">{bubble.label}</span>

@@ -79,8 +79,10 @@ describe('buildReviewModel five states', () => {
   it('ready: all graded, verdict counts correct', () => {
     const model = buildReviewModel(
       assessment({ questions: [question({ id: 'q1' }), question({ id: 'q2' })] }),
-      [row({ clientAttemptId: 'ca-1', questionId: 'q1', grade: graded(1, true) }),
-        row({ clientAttemptId: 'ca-2', questionId: 'q2', grade: graded(0, false) })],
+      [
+        row({ clientAttemptId: 'ca-1', questionId: 'q1', grade: graded(1, true) }),
+        row({ clientAttemptId: 'ca-2', questionId: 'q2', grade: graded(0, false) }),
+      ],
     )
     expect(model.state).toBe('ready')
     expect(model.retried).toBe(false)
@@ -90,9 +92,14 @@ describe('buildReviewModel five states', () => {
 
   it('partial: some in flight, verdict shows graded count + score so far', () => {
     const model = buildReviewModel(
-      assessment({ status: 'partial', questions: [question({ id: 'q1' }), question({ id: 'q2' })] }),
-      [row({ clientAttemptId: 'ca-1', questionId: 'q1', grade: graded(1, true) }),
-        row({ clientAttemptId: 'ca-2', questionId: 'q2', status: 'queued', grade: null })],
+      assessment({
+        status: 'partial',
+        questions: [question({ id: 'q1' }), question({ id: 'q2' })],
+      }),
+      [
+        row({ clientAttemptId: 'ca-1', questionId: 'q1', grade: graded(1, true) }),
+        row({ clientAttemptId: 'ca-2', questionId: 'q2', status: 'queued', grade: null }),
+      ],
     )
     expect(model.state).toBe('partial')
     expect(model.verdict).toBe('1 of 2 graded · score so far 1.00')
@@ -143,8 +150,18 @@ describe('buildReviewModel five states', () => {
         ],
       }),
       [
-        row({ clientAttemptId: 'ca-late', questionId: 'q1', submittedAt: '2026-09-03T10:02:00Z', grade: graded(1, true) }),
-        row({ clientAttemptId: 'ca-early', questionId: 'q1', submittedAt: '2026-09-03T10:00:00Z', grade: graded(0, false) }),
+        row({
+          clientAttemptId: 'ca-late',
+          questionId: 'q1',
+          submittedAt: '2026-09-03T10:02:00Z',
+          grade: graded(1, true),
+        }),
+        row({
+          clientAttemptId: 'ca-early',
+          questionId: 'q1',
+          submittedAt: '2026-09-03T10:00:00Z',
+          grade: graded(0, false),
+        }),
       ],
     )
     expect(model.groups[0].attempts[0].clientAttemptId).toBe('ca-early')

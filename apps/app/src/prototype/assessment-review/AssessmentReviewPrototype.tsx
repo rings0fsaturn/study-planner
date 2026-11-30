@@ -17,10 +17,10 @@
 // and whole-assessment retry (new attempt timeline, prior timeline kept as a
 // collapsed record). Retry mutates in-component state only (D-05/D-07).
 
-import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { PrototypeSwitcher } from '../practice-guide/PrototypeSwitcher';
-import type { AssessmentFormat } from '../../assessments/types';
+import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { PrototypeSwitcher } from '../practice-guide/PrototypeSwitcher'
+import type { AssessmentFormat } from '../../assessments/types'
 import {
   MOCK_STATE_KEYS,
   MOCK_STATE_TITLES,
@@ -30,55 +30,55 @@ import {
   type MockQuestion,
   type MockRubricCriterion,
   type MockStateKey,
-} from './assessment-review-fixtures';
-import './assessment-review.css';
+} from './assessment-review-fixtures'
+import './assessment-review.css'
 
-const VARIANT_NAMES = { A: 'Drawer', B: 'Split-pane' } as const;
-type Variant = keyof typeof VARIANT_NAMES;
+const VARIANT_NAMES = { A: 'Drawer', B: 'Split-pane' } as const
+type Variant = keyof typeof VARIANT_NAMES
 
-type QuestionDisplayStatus = 'correct' | 'partial' | 'incorrect' | 'processing' | 'pending';
+type QuestionDisplayStatus = 'correct' | 'partial' | 'incorrect' | 'processing' | 'pending'
 
 function statusTagClass(status: MockAssessment['status']): string {
   switch (status) {
     case 'ready':
-      return 'tag-moss';
+      return 'tag-moss'
     case 'failed':
-      return 'tag-rust';
+      return 'tag-rust'
     case 'partial':
-      return 'tag-terracotta';
+      return 'tag-terracotta'
     default:
-      return '';
+      return ''
   }
 }
 
 function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
 }
 
 function currentAttempt(q: MockQuestion): MockAttempt | undefined {
-  return q.attempts[q.attempts.length - 1];
+  return q.attempts[q.attempts.length - 1]
 }
 
 function displayStatus(q: MockQuestion): QuestionDisplayStatus {
-  if (q.status === 'processing') return 'processing';
-  const attempt = currentAttempt(q);
-  if (!attempt) return 'pending';
-  if (attempt.isQueued) return 'processing';
-  if (attempt.correct) return 'correct';
-  if (attempt.score >= 0.6) return 'partial';
-  return 'incorrect';
+  if (q.status === 'processing') return 'processing'
+  const attempt = currentAttempt(q)
+  if (!attempt) return 'pending'
+  if (attempt.isQueued) return 'processing'
+  if (attempt.correct) return 'correct'
+  if (attempt.score >= 0.6) return 'partial'
+  return 'incorrect'
 }
 
 function questionStatusTag(status: QuestionDisplayStatus): string {
   switch (status) {
     case 'correct':
-      return 'tag-moss';
+      return 'tag-moss'
     case 'partial':
-      return 'tag-terracotta';
+      return 'tag-terracotta'
     case 'incorrect':
-      return 'tag-rust';
+      return 'tag-rust'
     default:
-      return '';
+      return ''
   }
 }
 
@@ -88,7 +88,7 @@ const STATUS_GLYPHS: Record<QuestionDisplayStatus, ReactNode> = {
   partial: <path d="M3 8h10" />,
   processing: <circle cx="8" cy="8" r="4" strokeDasharray="3 3" />,
   pending: <circle cx="8" cy="8" r="4.5" fill="none" />,
-};
+}
 
 function StatusIcon({ status }: { status: QuestionDisplayStatus }) {
   return (
@@ -106,43 +106,43 @@ function StatusIcon({ status }: { status: QuestionDisplayStatus }) {
     >
       {STATUS_GLYPHS[status]}
     </svg>
-  );
+  )
 }
 
 interface FamilyStat {
-  format: AssessmentFormat;
-  total: number;
-  correct: number;
+  format: AssessmentFormat
+  total: number
+  correct: number
 }
 
 const FAMILY_LABELS: Record<AssessmentFormat, string> = {
   objective: 'Objective',
   written: 'Written',
   coding: 'Coding',
-};
+}
 
 function familyBreakdown(questions: MockQuestion[]): FamilyStat[] {
   const buckets: Record<AssessmentFormat, MockQuestion[]> = {
     objective: [],
     written: [],
     coding: [],
-  };
-  for (const q of questions) buckets[q.format].push(q);
+  }
+  for (const q of questions) buckets[q.format].push(q)
   return (['objective', 'written', 'coding'] as const)
     .map((format) => ({
       format,
       total: buckets[format].length,
       correct: buckets[format].filter((q) => currentAttempt(q)?.correct).length,
     }))
-    .filter((f) => f.total > 0);
+    .filter((f) => f.total > 0)
 }
 
 function familyTagClass(f: FamilyStat, questions: MockQuestion[]): string {
-  if (f.correct === f.total) return 'tag-moss';
+  if (f.correct === f.total) return 'tag-moss'
   const inFlight = questions.some(
     (q) => q.format === f.format && (q.status === 'processing' || q.status === 'pending'),
-  );
-  return inFlight ? 'tag-terracotta' : 'tag-rust';
+  )
+  return inFlight ? 'tag-terracotta' : 'tag-rust'
 }
 
 function SummaryBand({
@@ -150,39 +150,41 @@ function SummaryBand({
   onJumpToQuestion,
   onRetryAssessment,
 }: {
-  assessment: MockAssessment;
-  onJumpToQuestion: (index: number) => void;
-  onRetryAssessment: () => void;
+  assessment: MockAssessment
+  onJumpToQuestion: (index: number) => void
+  onRetryAssessment: () => void
 }) {
-  const latest = assessment.attempts[assessment.attempts.length - 1];
-  const total = assessment.questions.length;
-  const graded = assessment.questions.filter((q) => q.status === 'graded').length;
-  const hasInFlight = assessment.questions.some((q) => q.status !== 'graded');
-  const families = familyBreakdown(assessment.questions);
+  const latest = assessment.attempts[assessment.attempts.length - 1]
+  const total = assessment.questions.length
+  const graded = assessment.questions.filter((q) => q.status === 'graded').length
+  const hasInFlight = assessment.questions.some((q) => q.status !== 'graded')
+  const families = familyBreakdown(assessment.questions)
 
-  let verdict: string;
+  let verdict: string
   if (total === 0) {
-    verdict = 'Grading blocked · no questions scored';
+    verdict = 'Grading blocked · no questions scored'
   } else if (hasInFlight) {
     const score =
-      latest?.score != null ? ` · score so far ${latest.score.toFixed(2)}` : ' · scores pending';
-    verdict = `${graded} of ${total} graded${score}`;
+      latest?.score != null ? ` · score so far ${latest.score.toFixed(2)}` : ' · scores pending'
+    verdict = `${graded} of ${total} graded${score}`
   } else {
-    const correct = latest?.correctCount ?? graded;
-    const score = latest?.score != null ? ` · score ${latest.score.toFixed(2)}` : '';
-    verdict = `${correct} of ${total} questions correct${score}`;
+    const correct = latest?.correctCount ?? graded
+    const score = latest?.score != null ? ` · score ${latest.score.toFixed(2)}` : ''
+    verdict = `${correct} of ${total} questions correct${score}`
   }
 
   function jumpToWarning(questionId: string | undefined) {
-    if (!questionId) return;
-    const index = assessment.questions.findIndex((q) => q.id === questionId);
-    onJumpToQuestion(index >= 0 ? index : 0);
+    if (!questionId) return
+    const index = assessment.questions.findIndex((q) => q.id === questionId)
+    onJumpToQuestion(index >= 0 ? index : 0)
   }
 
   return (
     <section className="ar-summary" aria-label="Assessment summary">
       <div className="ar-summary-head">
-        <span className={`tag tag-sm ${statusTagClass(assessment.status)}`}>{assessment.status}</span>
+        <span className={`tag tag-sm ${statusTagClass(assessment.status)}`}>
+          {assessment.status}
+        </span>
         {latest && (
           <span className="ar-summary-meta">
             Attempt {assessment.attempts.length} of {assessment.attempts.length} · started{' '}
@@ -205,7 +207,10 @@ function SummaryBand({
       {families.length > 0 && (
         <div className="ar-family-row" aria-label="Score by family">
           {families.map((f) => (
-            <span key={f.format} className={`tag tag-sm ${familyTagClass(f, assessment.questions)}`}>
+            <span
+              key={f.format}
+              className={`tag tag-sm ${familyTagClass(f, assessment.questions)}`}
+            >
               {FAMILY_LABELS[f.format]} {f.correct}/{f.total}
             </span>
           ))}
@@ -259,7 +264,7 @@ function SummaryBand({
         </div>
       )}
     </section>
-  );
+  )
 }
 
 function QuestionNavigator({
@@ -268,28 +273,29 @@ function QuestionNavigator({
   onSelect,
   layout,
 }: {
-  questions: MockQuestion[];
-  activeIndex: number;
-  onSelect: (index: number) => void;
-  layout: 'rail' | 'strip';
+  questions: MockQuestion[]
+  activeIndex: number
+  onSelect: (index: number) => void
+  layout: 'rail' | 'strip'
 }) {
   function handleKeyDown(e: KeyboardEvent<HTMLElement>) {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.preventDefault();
-    const delta = e.key === 'ArrowRight' ? 1 : -1;
-    onSelect((activeIndex + delta + questions.length) % questions.length);
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    e.preventDefault()
+    const delta = e.key === 'ArrowRight' ? 1 : -1
+    onSelect((activeIndex + delta + questions.length) % questions.length)
   }
 
   return (
-    <nav
+    <div
       className={`ar-navigator is-${layout}`}
       role="tablist"
       aria-label="Question navigator"
+      tabIndex={-1}
       onKeyDown={handleKeyDown}
     >
       {questions.map((q, index) => {
-        const status = displayStatus(q);
-        const active = index === activeIndex;
+        const status = displayStatus(q)
+        const active = index === activeIndex
         return (
           <button
             key={q.id}
@@ -304,32 +310,32 @@ function QuestionNavigator({
             <span className="ar-navtab-num">{index + 1}</span>
             <span className="ar-navtab-format">{q.format}</span>
           </button>
-        );
+        )
       })}
-    </nav>
-  );
+    </div>
+  )
 }
 
 const CRITERION_LABELS: Record<MockRubricCriterion['outcome'], string> = {
   met: 'met',
   partial: 'partial',
   not_met: 'not met',
-};
+}
 
 function criterionTagClass(outcome: MockRubricCriterion['outcome']): string {
   switch (outcome) {
     case 'met':
-      return 'tag-moss';
+      return 'tag-moss'
     case 'partial':
-      return 'tag-terracotta';
+      return 'tag-terracotta'
     default:
-      return 'tag-rust';
+      return 'tag-rust'
   }
 }
 
 /** Shared per-skill observations list — part of the QuestionReviewCard primitive. */
 function PerSkillList({ attempt }: { attempt: MockAttempt }) {
-  if (attempt.perSkill.length === 0) return null;
+  if (attempt.perSkill.length === 0) return null
   return (
     <div className="ar-perskill">
       <h4 className="ar-subhead">Skills observed</h4>
@@ -345,13 +351,13 @@ function PerSkillList({ attempt }: { attempt: MockAttempt }) {
         ))}
       </ul>
     </div>
-  );
+  )
 }
 
 /** Expandable source evidence (chunkId + quote) — mirrors the issue-38 treatment. */
 function CitationList({ question }: { question: MockQuestion }) {
-  const [open, setOpen] = useState(false);
-  if (question.citations.length === 0) return null;
+  const [open, setOpen] = useState(false)
+  if (question.citations.length === 0) return null
   return (
     <div className="ar-citations">
       <button
@@ -387,15 +393,21 @@ function CitationList({ question }: { question: MockQuestion }) {
         </ul>
       )}
     </div>
-  );
+  )
 }
 
-function ObjectiveFeedback({ question, attempt }: { question: MockQuestion; attempt: MockAttempt }) {
+function ObjectiveFeedback({
+  question,
+  attempt,
+}: {
+  question: MockQuestion
+  attempt: MockAttempt
+}) {
   return (
     <>
       <div className="ar-options" role="list" aria-label="Answer options with your selection">
         {question.options.map((option, index) => {
-          const selected = attempt.selectedOptionIndex === index;
+          const selected = attempt.selectedOptionIndex === index
           return (
             <div
               key={option}
@@ -408,13 +420,13 @@ function ObjectiveFeedback({ question, attempt }: { question: MockQuestion; atte
               <span className="ar-option-label">{option}</span>
               {selected && <span className="tag tag-sm">your answer</span>}
             </div>
-          );
+          )
         })}
       </div>
       <PerSkillList attempt={attempt} />
       <CitationList question={question} />
     </>
-  );
+  )
 }
 
 function WrittenFeedback({ question, attempt }: { question: MockQuestion; attempt: MockAttempt }) {
@@ -440,13 +452,13 @@ function WrittenFeedback({ question, attempt }: { question: MockQuestion; attemp
       <PerSkillList attempt={attempt} />
       <CitationList question={question} />
     </>
-  );
+  )
 }
 
 function CodingFeedback({ question, attempt }: { question: MockQuestion; attempt: MockAttempt }) {
-  const execution = attempt.execution;
-  if (!execution) return null;
-  const anyFailed = execution.testCases.some((t) => !t.passed);
+  const execution = attempt.execution
+  if (!execution) return null
+  const anyFailed = execution.testCases.some((t) => !t.passed)
 
   return (
     <>
@@ -464,9 +476,7 @@ function CodingFeedback({ question, attempt }: { question: MockQuestion; attempt
           >
             {execution.compile.status === 'not_run' ? 'not run' : execution.compile.status}
           </span>
-          {execution.compile.stderr && (
-            <pre className="ar-stderr">{execution.compile.stderr}</pre>
-          )}
+          {execution.compile.stderr && <pre className="ar-stderr">{execution.compile.stderr}</pre>}
         </div>
         <div className="ar-exec-row">
           <span className="ar-exec-key">Run</span>
@@ -486,9 +496,7 @@ function CodingFeedback({ question, attempt }: { question: MockQuestion; attempt
       </div>
 
       <table className="ar-tests">
-        <caption className="ar-subhead">
-          Test cases {anyFailed ? '' : '— all passed'}
-        </caption>
+        <caption className="ar-subhead">Test cases {anyFailed ? '' : '— all passed'}</caption>
         <thead>
           <tr>
             <th scope="col">Case</th>
@@ -518,7 +526,7 @@ function CodingFeedback({ question, attempt }: { question: MockQuestion; attempt
       <PerSkillList attempt={attempt} />
       <CitationList question={question} />
     </>
-  );
+  )
 }
 
 /** One attempt in the visible history — prior attempts stay expandable (D-07). */
@@ -528,19 +536,19 @@ function AttemptCard({
   attemptNumber,
   isLatest,
 }: {
-  attempt: MockAttempt;
-  question: MockQuestion;
-  attemptNumber: number;
-  isLatest: boolean;
+  attempt: MockAttempt
+  question: MockQuestion
+  attemptNumber: number
+  isLatest: boolean
 }) {
-  const [open, setOpen] = useState(isLatest);
+  const [open, setOpen] = useState(isLatest)
   const status: QuestionDisplayStatus = attempt.isQueued
     ? 'processing'
     : attempt.correct
       ? 'correct'
       : attempt.score >= 0.6
         ? 'partial'
-        : 'incorrect';
+        : 'incorrect'
 
   if (attempt.isQueued) {
     return (
@@ -556,7 +564,7 @@ function AttemptCard({
           <span className="ar-skeleton-line" style={{ width: '70%' }} />
         </div>
       </div>
-    );
+    )
   }
 
   return (
@@ -600,14 +608,14 @@ function AttemptCard({
         </div>
       )}
     </div>
-  );
+  )
 }
 
 /** Preserved attempt history, oldest first — the retry record #40 must keep. */
 function AttemptHistoryBlock({ question }: { question: MockQuestion }) {
-  const last = question.attempts.length - 1;
-  if (last < 0) return null;
-  const prior = question.attempts[last - 1];
+  const last = question.attempts.length - 1
+  if (last < 0) return null
+  const prior = question.attempts[last - 1]
   return (
     <div className="ar-attempts" aria-label="Attempt history">
       {last > 0 && question.attempts[last].isQueued && prior && (
@@ -626,7 +634,7 @@ function AttemptHistoryBlock({ question }: { question: MockQuestion }) {
         />
       ))}
     </div>
-  );
+  )
 }
 
 /**
@@ -634,15 +642,23 @@ function AttemptHistoryBlock({ question }: { question: MockQuestion }) {
  * reuse: prompt + family feedback treatment + per-skill observations + citations,
  * rendered for one attempt of the question.
  */
-function QuestionReviewCard({ question, attempt }: { question: MockQuestion; attempt: MockAttempt }) {
+function QuestionReviewCard({
+  question,
+  attempt,
+}: {
+  question: MockQuestion
+  attempt: MockAttempt
+}) {
   return (
     <>
       <p className="ar-feedback-line">{attempt.publicFeedback}</p>
-      {question.format === 'objective' && <ObjectiveFeedback question={question} attempt={attempt} />}
+      {question.format === 'objective' && (
+        <ObjectiveFeedback question={question} attempt={attempt} />
+      )}
       {question.format === 'written' && <WrittenFeedback question={question} attempt={attempt} />}
       {question.format === 'coding' && <CodingFeedback question={question} attempt={attempt} />}
     </>
-  );
+  )
 }
 
 function RetryQuestionButton({ onRetry }: { onRetry: () => void }) {
@@ -653,26 +669,28 @@ function RetryQuestionButton({ onRetry }: { onRetry: () => void }) {
       </button>
       <span className="ar-retry-hint t-body-sm">Queues a fresh attempt — this one stays.</span>
     </div>
-  );
+  )
 }
 
 function QuestionPanelShell({
   question,
   onRetryQuestion,
 }: {
-  question: MockQuestion | undefined;
-  onRetryQuestion: (questionId: string) => void;
+  question: MockQuestion | undefined
+  onRetryQuestion: (questionId: string) => void
 }) {
-  if (!question) return null;
-  const status = displayStatus(question);
-  const graded = status === 'correct' || status === 'incorrect' || status === 'partial';
-  const latest = currentAttempt(question);
+  if (!question) return null
+  const status = displayStatus(question)
+  const graded = status === 'correct' || status === 'incorrect' || status === 'partial'
+  const latest = currentAttempt(question)
 
   return (
     <section className="ar-panel" aria-label={`Question ${question.format} review`}>
       <div className="ar-panel-meta">
         <span className="tag tag-sm">{question.format}</span>
-        <span className="ar-panel-difficulty t-mono-sm">Difficulty {question.authoredDifficulty}</span>
+        <span className="ar-panel-difficulty t-mono-sm">
+          Difficulty {question.authoredDifficulty}
+        </span>
         {graded && <span className={`tag tag-sm ${questionStatusTag(status)}`}>{status}</span>}
       </div>
       <p className="ar-panel-prompt">{question.prompt}</p>
@@ -699,13 +717,13 @@ function QuestionPanelShell({
         </>
       )}
     </section>
-  );
+  )
 }
 
 /** Collapsed record of the prior attempt timeline — stays present after retry (D-07). */
 function AttemptTimeline({ assessment }: { assessment: MockAssessment }) {
-  const past = assessment.attempts.slice(0, -1);
-  if (past.length === 0) return null;
+  const past = assessment.attempts.slice(0, -1)
+  if (past.length === 0) return null
   return (
     <details className="ar-timeline-prior">
       <summary>
@@ -732,13 +750,19 @@ function AttemptTimeline({ assessment }: { assessment: MockAssessment }) {
         ))}
       </ul>
     </details>
-  );
+  )
 }
 
-function ReviewSurface({ seedAssessment, variant }: { seedAssessment: MockAssessment; variant: Variant }) {
-  const [live, setLive] = useState(seedAssessment);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const total = live.questions.length;
+function ReviewSurface({
+  seedAssessment,
+  variant,
+}: {
+  seedAssessment: MockAssessment
+  variant: Variant
+}) {
+  const [live, setLive] = useState(seedAssessment)
+  const [activeIndex, setActiveIndex] = useState(0)
+  const total = live.questions.length
 
   function queuedAttempt(questionId: string, attemptNumber: number): MockAttempt {
     return {
@@ -751,7 +775,7 @@ function ReviewSurface({ seedAssessment, variant }: { seedAssessment: MockAssess
       publicFeedback: 'Grading in progress — a fresh signal is on its way.',
       isQueued: true,
       perSkill: [],
-    };
+    }
   }
 
   function retryQuestion(questionId: string) {
@@ -765,7 +789,7 @@ function ReviewSurface({ seedAssessment, variant }: { seedAssessment: MockAssess
             }
           : q,
       ),
-    }));
+    }))
   }
 
   function retryAssessment() {
@@ -784,18 +808,22 @@ function ReviewSurface({ seedAssessment, variant }: { seedAssessment: MockAssess
         status: 'processing' as const,
         attempts: [...q.attempts, queuedAttempt(q.id, q.attempts.length + 1)],
       })),
-    }));
+    }))
   }
 
   useEffect(() => {
-    setLive(seedAssessment);
-    setActiveIndex(0);
-  }, [seedAssessment]);
+    setLive(seedAssessment)
+    setActiveIndex(0)
+  }, [seedAssessment])
 
   if (total === 0) {
     return (
       <div className={`ar-variant-shell ar-variant-${variant.toLowerCase()}`}>
-        <SummaryBand assessment={live} onJumpToQuestion={() => {}} onRetryAssessment={retryAssessment} />
+        <SummaryBand
+          assessment={live}
+          onJumpToQuestion={() => {}}
+          onRetryAssessment={retryAssessment}
+        />
         <section className="ar-empty" role="status" aria-label="No questions to review">
           <p className="t-body-sm">No questions to review.</p>
           <button type="button" className="btn btn-secondary btn-sm" onClick={retryAssessment}>
@@ -809,10 +837,10 @@ function ReviewSurface({ seedAssessment, variant }: { seedAssessment: MockAssess
           )}
         </section>
       </div>
-    );
+    )
   }
 
-  const activeQuestion = live.questions[Math.min(activeIndex, total - 1)];
+  const activeQuestion = live.questions[Math.min(activeIndex, total - 1)]
 
   if (variant === 'B') {
     return (
@@ -832,7 +860,7 @@ function ReviewSurface({ seedAssessment, variant }: { seedAssessment: MockAssess
           <QuestionPanelShell question={activeQuestion} onRetryQuestion={retryQuestion} />
         </div>
       </div>
-    );
+    )
   }
 
   return (
@@ -850,23 +878,23 @@ function ReviewSurface({ seedAssessment, variant }: { seedAssessment: MockAssess
       />
       <QuestionPanelShell question={activeQuestion} onRetryQuestion={retryQuestion} />
     </div>
-  );
+  )
 }
 
 export default function AssessmentReviewPrototype() {
-  const [params, setParams] = useSearchParams();
-  const stateParam = params.get('state');
+  const [params, setParams] = useSearchParams()
+  const stateParam = params.get('state')
   const state: MockStateKey = MOCK_STATE_KEYS.includes(stateParam as MockStateKey)
     ? (stateParam as MockStateKey)
-    : 'ready';
-  const variant: Variant = (params.get('variant') ?? 'A').toUpperCase() === 'B' ? 'B' : 'A';
+    : 'ready'
+  const variant: Variant = (params.get('variant') ?? 'A').toUpperCase() === 'B' ? 'B' : 'A'
 
-  const assessment = getMockAssessment(state);
+  const assessment = getMockAssessment(state)
 
   function goState(next: MockStateKey) {
-    const p = new URLSearchParams(params);
-    p.set('state', next);
-    setParams(p, { replace: true });
+    const p = new URLSearchParams(params)
+    p.set('state', next)
+    setParams(p, { replace: true })
   }
 
   return (
@@ -905,5 +933,5 @@ export default function AssessmentReviewPrototype() {
 
       <PrototypeSwitcher names={VARIANT_NAMES} keys={['A', 'B']} />
     </div>
-  );
+  )
 }

@@ -43,7 +43,7 @@ export interface PracticeGuide {
   next: () => void
   dismiss: () => void
   poke: () => void
-  confirmReveal: () => void
+  confirmReveal: () => Promise<void>
   notifyFailedTest: () => void
 }
 

@@ -14,10 +14,7 @@ import type { LocalAttemptRow } from '../../assessments/attemptFlow'
 import type { Assessment, AssessmentFormat, AssessmentStatus } from '../../assessments/types'
 import { PRACTICE_RUN_FINISHED, PRACTICE_RUN_STARTED } from '../../events/EventStore'
 import type { PracticeRunFinishedPayload, PracticeRunStartedPayload } from '../../sync/types'
-import {
-  buildReviewModel,
-  type QuestionReviewGroup,
-} from '../assessments/review/reviewModel'
+import { buildReviewModel, type QuestionReviewGroup } from '../assessments/review/reviewModel'
 
 export interface PracticeRunPointer {
   started: PracticeRunStartedPayload

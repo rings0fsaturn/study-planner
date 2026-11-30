@@ -15,7 +15,12 @@ function createFakeSupabase(invokeResult: { data: unknown; error: unknown } | Er
 
 describe('SupabaseMetadataFetcher', () => {
   it('returns youtube-video result on success', async () => {
-    const data = { type: 'youtube-video', title: 'Test Video', durationMinutes: 10, youtubeVideoId: 'abc' }
+    const data = {
+      type: 'youtube-video',
+      title: 'Test Video',
+      durationMinutes: 10,
+      youtubeVideoId: 'abc',
+    }
     const supabase = createFakeSupabase({ data, error: null })
     const fetcher = new SupabaseMetadataFetcher(supabase)
 
@@ -39,7 +44,9 @@ describe('SupabaseMetadataFetcher', () => {
 
   it('returns youtube-playlist result on success', async () => {
     const data = {
-      type: 'youtube-playlist', playlistTitle: 'My Playlist', youtubePlaylistId: 'PLxyz',
+      type: 'youtube-playlist',
+      playlistTitle: 'My Playlist',
+      youtubePlaylistId: 'PLxyz',
       videos: [{ youtubeVideoId: 'v1', title: 'V1', author: 'A', durationMinutes: 30 }],
     }
     const supabase = createFakeSupabase({ data, error: null })

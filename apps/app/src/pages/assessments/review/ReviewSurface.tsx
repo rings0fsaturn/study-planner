@@ -126,11 +126,7 @@ export function AttemptTimeline({ entries }: { entries: ReviewTimelineEntry[] })
             <span className="t-mono-sm">{formatStartedAt(entry)}</span>
             <span
               className={`tag tag-sm ${
-                entry.status === 'graded'
-                  ? 'tag-moss'
-                  : entry.status === 'failed'
-                    ? 'tag-rust'
-                    : ''
+                entry.status === 'graded' ? 'tag-moss' : entry.status === 'failed' ? 'tag-rust' : ''
               }`}
             >
               {entry.status}
@@ -274,10 +270,11 @@ export function QuestionNavigator({
   }
 
   return (
-    <nav
+    <div
       className="ar-navigator is-rail"
       role="tablist"
       aria-label="Question navigator"
+      tabIndex={-1}
       onKeyDown={handleKeyDown}
     >
       {groups.map((group, index) => {
@@ -298,7 +295,7 @@ export function QuestionNavigator({
           </button>
         )
       })}
-    </nav>
+    </div>
   )
 }
 
@@ -457,13 +454,7 @@ function WrittenFeedback({
  * `output_prediction` subtype never ran the sandbox: it renders the authored
  * snippet and the learner's numeric prediction instead of the table.
  */
-function CodingFeedback({
-  question,
-  attempt,
-}: {
-  question: Question
-  attempt: LocalAttemptRow
-}) {
+function CodingFeedback({ question, attempt }: { question: Question; attempt: LocalAttemptRow }) {
   const grade = attempt.grade
   const source = submittedSource(attempt.answer)
   const prediction = submittedValue(attempt.answer)
@@ -565,9 +556,7 @@ function RubricBreakdown({ criteria }: { criteria: RubricCriterionResult[] }) {
           <Fragment key={`${criterion.criterion}-${index}`}>
             <tr className={criterion.met ? '' : 'is-miss'}>
               <td className="ar-rubric-criterion">{criterion.criterion}</td>
-              <td className="ar-rubric-share t-mono-sm">
-                {Math.round(criterion.weight * 100)}%
-              </td>
+              <td className="ar-rubric-share t-mono-sm">{Math.round(criterion.weight * 100)}%</td>
               <td className="ar-rubric-points t-mono-sm">{criterion.score.toFixed(2)}</td>
               <td className="ar-rubric-outcome">
                 <span className={`tag tag-sm ${criterion.met ? 'tag-moss' : 'tag-rust'}`}>
@@ -763,8 +752,12 @@ export function QuestionPanel({
     <section className="ar-panel" aria-label={`Question ${question.format} review`}>
       <div className="ar-panel-meta">
         <span className="tag tag-sm">{question.format}</span>
-        <span className="ar-panel-difficulty t-mono-sm">Difficulty {question.authoredDifficulty}</span>
-        {graded && <span className={`tag tag-sm ${questionStatusTagClass(display)}`}>{display}</span>}
+        <span className="ar-panel-difficulty t-mono-sm">
+          Difficulty {question.authoredDifficulty}
+        </span>
+        {graded && (
+          <span className={`tag tag-sm ${questionStatusTagClass(display)}`}>{display}</span>
+        )}
       </div>
       <p className="ar-panel-prompt">{question.prompt}</p>
       {panelSlot ? (
@@ -819,7 +812,9 @@ export function ReviewSurface({
   panelSlot?: ReactNode
 }) {
   const activeGroup =
-    model.groups.length > 0 ? model.groups[Math.min(activeIndex, model.groups.length - 1)] : undefined
+    model.groups.length > 0
+      ? model.groups[Math.min(activeIndex, model.groups.length - 1)]
+      : undefined
 
   if (model.totalCount === 0) {
     return (
@@ -838,8 +833,8 @@ export function ReviewSurface({
           </button>
           {timeline.length > 0 && (
             <p className="ar-timeline-current">
-              Attempt #{timeline.length} — started {formatTime(timeline[timeline.length - 1].startedAt)}{' '}
-              · grading in flight
+              Attempt #{timeline.length} — started{' '}
+              {formatTime(timeline[timeline.length - 1].startedAt)} · grading in flight
             </p>
           )}
         </section>
@@ -858,7 +853,11 @@ export function ReviewSurface({
           onJumpToQuestion={onSelect}
           onRetryAssessment={onRetryAssessment}
         />
-        <QuestionPanel group={activeGroup} onRetryQuestion={onRetryQuestion} panelSlot={panelSlot} />
+        <QuestionPanel
+          group={activeGroup}
+          onRetryQuestion={onRetryQuestion}
+          panelSlot={panelSlot}
+        />
       </div>
     </div>
   )

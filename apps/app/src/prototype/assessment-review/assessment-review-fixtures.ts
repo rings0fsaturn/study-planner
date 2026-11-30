@@ -10,91 +10,91 @@
 // apps/app/src/assessments/types.ts. No hidden answers, rubrics, reference
 // solutions, or hidden tests appear anywhere in these mocks (AC4).
 
-import type { Assessment, Question, Warning } from '../../assessments/types';
+import type { Assessment, Question, Warning } from '../../assessments/types'
 
-export type MockAttemptGrader = 'objective' | 'llm_rubric' | 'judge0';
+export type MockAttemptGrader = 'objective' | 'llm_rubric' | 'judge0'
 
 export interface MockTestResult {
-  name: string;
-  passed: boolean;
-  expected?: string;
-  actual?: string;
+  name: string
+  passed: boolean
+  expected?: string
+  actual?: string
 }
 
 export interface MockExecution {
   compile: {
-    status: 'not_run' | 'passed' | 'failed';
-    exitCode: number | null;
-    stdout?: string;
-    stderr?: string;
-    durationMs?: number;
-  };
+    status: 'not_run' | 'passed' | 'failed'
+    exitCode: number | null
+    stdout?: string
+    stderr?: string
+    durationMs?: number
+  }
   runtime: {
-    status: 'not_run' | 'succeeded' | 'failed';
-    exitCode: number | null;
-    stdout?: string;
-    stderr?: string;
-    durationMs?: number;
-  };
-  testCases: MockTestResult[];
+    status: 'not_run' | 'succeeded' | 'failed'
+    exitCode: number | null
+    stdout?: string
+    stderr?: string
+    durationMs?: number
+  }
+  testCases: MockTestResult[]
 }
 
 export interface MockRubricCriterion {
-  label: string;
-  outcome: 'met' | 'partial' | 'not_met';
-  score: number;
+  label: string
+  outcome: 'met' | 'partial' | 'not_met'
+  score: number
 }
 
 export interface MockAttempt {
-  attemptId: string;
-  questionId: string;
-  attemptedAt: string;
-  score: number;
-  correct: boolean;
-  grader: MockAttemptGrader;
-  publicFeedback: string;
-  explanation?: string;
-  modelVersion?: string;
+  attemptId: string
+  questionId: string
+  attemptedAt: string
+  score: number
+  correct: boolean
+  grader: MockAttemptGrader
+  publicFeedback: string
+  explanation?: string
+  modelVersion?: string
   /** Written family only: per-criterion PUBLIC feedback view-model — never a rubric key. */
-  rubricCriteria?: MockRubricCriterion[];
+  rubricCriteria?: MockRubricCriterion[]
   /** Learner's chosen option index (objective family only) — never the correct index. */
-  selectedOptionIndex?: number;
+  selectedOptionIndex?: number
   /** Execution envelope (coding family only). */
-  execution?: MockExecution;
-  perSkill: { skillTag: string; score: number; correct: boolean; confidence?: number }[];
+  execution?: MockExecution
+  perSkill: { skillTag: string; score: number; correct: boolean; confidence?: number }[]
   /** In-component queued state for prototype retry UX — never persisted. */
-  isQueued?: boolean;
+  isQueued?: boolean
 }
 
-export type MockQuestionStatus = 'graded' | 'processing' | 'pending';
+export type MockQuestionStatus = 'graded' | 'processing' | 'pending'
 
 export interface MockQuestion extends Question {
-  status: MockQuestionStatus;
-  attempts: MockAttempt[];
+  status: MockQuestionStatus
+  attempts: MockAttempt[]
 }
 
 export interface MockAssessmentAttempt {
-  attemptId: string;
-  startedAt: string;
-  completedAt?: string;
-  score?: number;
-  correctCount?: number;
-  totalCount?: number;
-  status: 'processing' | 'partial' | 'graded' | 'failed';
+  attemptId: string
+  startedAt: string
+  completedAt?: string
+  score?: number
+  correctCount?: number
+  totalCount?: number
+  status: 'processing' | 'partial' | 'graded' | 'failed'
 }
 
 export interface MockAssessment extends Assessment {
-  attempts: MockAssessmentAttempt[];
-  questions: MockQuestion[];
+  attempts: MockAssessmentAttempt[]
+  questions: MockQuestion[]
 }
 
 function warning(code: string, message: string, questionId?: string): Warning {
-  return questionId ? { code, message, questionId } : { code, message };
+  return questionId ? { code, message, questionId } : { code, message }
 }
 
-const STRATEGIC_GAP_CHUNK = 'e54cb3cac7bc4d6ca7c5dba213563b75';
-const NORMALIZATION_CHUNK = 'f91a2b6c9d0e4f5a8b7c6d5e4f3a2b1c';
-const MEDIAN_CHUNK = '0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d';
+const STRATEGIC_GAP_CHUNK = 'e54cb3cac7bc4d6ca7c5dba213563b75'
+const NORMALIZATION_CHUNK = 'f91a2b6c9d0e4f5a8b7c6d5e4f3a2b1c'
+const MEDIAN_CHUNK = '0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d'
 
 export const MOCK_ASSESSMENTS: MockAssessment[] = [
   {
@@ -209,8 +209,7 @@ export const MOCK_ASSESSMENTS: MockAssessment[] = [
           {
             chunkId: MEDIAN_CHUNK,
             materialId: 'mat-acc-001',
-            quote:
-              'the canonical solution iterates once and accumulates into a running total',
+            quote: 'the canonical solution iterates once and accumulates into a running total',
           },
         ],
         status: 'graded',
@@ -225,7 +224,12 @@ export const MOCK_ASSESSMENTS: MockAssessment[] = [
             publicFeedback: 'The submission did not compile.',
             explanation: 'A syntax error stopped the run before any test case executed.',
             execution: {
-              compile: { status: 'failed', exitCode: 1, stderr: 'SyntaxError: Unexpected token', durationMs: 12 },
+              compile: {
+                status: 'failed',
+                exitCode: 1,
+                stderr: 'SyntaxError: Unexpected token',
+                durationMs: 12,
+              },
               runtime: { status: 'not_run', exitCode: null },
               testCases: [
                 { name: 'empty array', passed: false, expected: '0', actual: '—' },
@@ -315,8 +319,7 @@ export const MOCK_ASSESSMENTS: MockAssessment[] = [
           {
             chunkId: 'b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7',
             materialId: 'mat-acc-001',
-            quote:
-              'the least-recently-used entry is evicted first, keeping hot pages resident',
+            quote: 'the least-recently-used entry is evicted first, keeping hot pages resident',
           },
         ],
         status: 'graded',
@@ -333,7 +336,11 @@ export const MOCK_ASSESSMENTS: MockAssessment[] = [
               'You described caching generally. Name the recency ordering and what changes when the cache is full.',
             rubricCriteria: [
               { label: 'Names the recency ordering rule', outcome: 'not_met', score: 0 },
-              { label: 'Explains what changes when the cache is full', outcome: 'not_met', score: 0 },
+              {
+                label: 'Explains what changes when the cache is full',
+                outcome: 'not_met',
+                score: 0,
+              },
             ],
             perSkill: [{ skillTag: 'Caching', score: 0, correct: false }],
           },
@@ -345,7 +352,12 @@ export const MOCK_ASSESSMENTS: MockAssessment[] = [
         materialId: 'mat-acc-001',
         format: 'objective',
         prompt: 'Which consistency model gives the strongest ordering guarantees?',
-        options: ['Linearizability', 'Eventual consistency', 'Read-your-writes', 'Causal consistency'],
+        options: [
+          'Linearizability',
+          'Eventual consistency',
+          'Read-your-writes',
+          'Causal consistency',
+        ],
         skillTags: ['Consistency'],
         authoredDifficulty: 3,
         citations: [],
@@ -425,8 +437,7 @@ export const MOCK_ASSESSMENTS: MockAssessment[] = [
           {
             chunkId: MEDIAN_CHUNK,
             materialId: 'mat-acc-001',
-            quote:
-              'the canonical solution iterates once and accumulates into a running total',
+            quote: 'the canonical solution iterates once and accumulates into a running total',
           },
         ],
         status: 'processing',
@@ -542,8 +553,7 @@ export const MOCK_ASSESSMENTS: MockAssessment[] = [
           {
             chunkId: 'b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7',
             materialId: 'mat-acc-001',
-            quote:
-              'the least-recently-used entry is evicted first, keeping hot pages resident',
+            quote: 'the least-recently-used entry is evicted first, keeping hot pages resident',
           },
         ],
         status: 'graded',
@@ -556,8 +566,7 @@ export const MOCK_ASSESSMENTS: MockAssessment[] = [
             correct: true,
             grader: 'llm_rubric',
             publicFeedback: 'Correct core explanation; add the edge case.',
-            explanation:
-              'You named the eviction order and the cache-full behaviour clearly.',
+            explanation: 'You named the eviction order and the cache-full behaviour clearly.',
             rubricCriteria: [
               { label: 'Names the eviction order', outcome: 'met', score: 1 },
               { label: 'Explains the cache-full behaviour', outcome: 'met', score: 1 },
@@ -593,8 +602,7 @@ export const MOCK_ASSESSMENTS: MockAssessment[] = [
           {
             chunkId: MEDIAN_CHUNK,
             materialId: 'mat-acc-001',
-            quote:
-              'the canonical solution iterates once and accumulates into a running total',
+            quote: 'the canonical solution iterates once and accumulates into a running total',
           },
         ],
         status: 'graded',
@@ -609,7 +617,13 @@ export const MOCK_ASSESSMENTS: MockAssessment[] = [
             publicFeedback: 'All public checks passed.',
             execution: {
               compile: { status: 'not_run', exitCode: null },
-              runtime: { status: 'succeeded', exitCode: 0, stdout: '4\n', stderr: '', durationMs: 18 },
+              runtime: {
+                status: 'succeeded',
+                exitCode: 0,
+                stdout: '4\n',
+                stderr: '',
+                durationMs: 18,
+              },
               testCases: [
                 { name: 'empty array', passed: true, expected: '0', actual: '0' },
                 { name: 'single element', passed: true, expected: '5', actual: '5' },
@@ -622,11 +636,11 @@ export const MOCK_ASSESSMENTS: MockAssessment[] = [
       },
     ],
   },
-];
+]
 
-export const MOCK_STATE_KEYS = ['ready', 'partial', 'processing', 'failed', 'retried'] as const;
+export const MOCK_STATE_KEYS = ['ready', 'partial', 'processing', 'failed', 'retried'] as const
 
-export type MockStateKey = (typeof MOCK_STATE_KEYS)[number];
+export type MockStateKey = (typeof MOCK_STATE_KEYS)[number]
 
 export const MOCK_STATE_TITLES: Record<MockStateKey, string> = {
   ready: 'Ready',
@@ -634,8 +648,8 @@ export const MOCK_STATE_TITLES: Record<MockStateKey, string> = {
   processing: 'Processing',
   failed: 'Failed',
   retried: 'Retried',
-};
+}
 
 export function getMockAssessment(state: MockStateKey): MockAssessment {
-  return MOCK_ASSESSMENTS.find((assessment) => assessment.id === state) ?? MOCK_ASSESSMENTS[0];
+  return MOCK_ASSESSMENTS.find((assessment) => assessment.id === state) ?? MOCK_ASSESSMENTS[0]
 }

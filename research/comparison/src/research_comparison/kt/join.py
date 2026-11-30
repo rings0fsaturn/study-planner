@@ -4,8 +4,9 @@ import argparse
 import json
 import statistics
 from collections import defaultdict
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 from research_comparison.kt.progress_log import ProgressLogger
 from research_comparison.plots.kt_coldstart import write_kt_plots
@@ -29,7 +30,11 @@ def load_reportable_allowlist(registry_path: Path | None = None) -> list[dict[st
     path = registry_path or _model_registry_path()
     registry = json.loads(path.read_text(encoding="utf-8"))
     return [
-        {"dataset": str(item["dataset"]), "model": str(item["model"]), "status": str(item["status"])}
+        {
+            "dataset": str(item["dataset"]),
+            "model": str(item["model"]),
+            "status": str(item["status"]),
+        }
         for item in registry.get("reportable_allowlist", [])
         if item.get("status") == "credible"
     ]
@@ -69,7 +74,7 @@ def expected_calibration_error(
         upper = (index + 1) / n_bins
         selected = [
             (actual, score)
-            for actual, score in zip(truth, scores)
+            for actual, score in zip(truth, scores, strict=False)
             if (score >= lower and (score < upper or index == n_bins - 1))
         ]
         if selected:
@@ -138,9 +143,7 @@ def _gaps(
         [(str(dataset), str(model)) for dataset, model in expected_pairs]
         if expected_pairs is not None
         else [
-            (str(dataset), str(model))
-            for dataset in expected_datasets
-            for model in expected_models
+            (str(dataset), str(model)) for dataset in expected_datasets for model in expected_models
         ]
     )
     for dataset, model in pairs:
@@ -256,7 +259,9 @@ def write_joined_artifacts(
     logger.log(0, "join.start", f"source={source} generated={generated}")
     reportable_allowlist = load_reportable_allowlist(registry_path)
     if reportable_only:
-        logger.log(10, "join.allowlist", f"mode=reportable_allowlist entries={len(reportable_allowlist)}")
+        logger.log(
+            10, "join.allowlist", f"mode=reportable_allowlist entries={len(reportable_allowlist)}"
+        )
         if not reportable_allowlist:
             raise ValueError("model_registry.json has no credible reportable_allowlist entries")
         expected_pairs = {(item["dataset"], item["model"]) for item in reportable_allowlist}
@@ -288,14 +293,15 @@ def write_joined_artifacts(
 
     target_summary = summary_path or root / "research/results/kt_summary.json"
     target_summary.parent.mkdir(parents=True, exist_ok=True)
-    target_summary.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    target_summary.write_text(
+        json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     outputs.append(target_summary)
     logger.log(85, "join.summary_written", str(target_summary))
 
     provenance = generated / "kt_provenance.txt"
     reportable_lines = [
-        f"- {item['model']} x {item['dataset']} ({item['status']})"
-        for item in reportable_allowlist
+        f"- {item['model']} x {item['dataset']} ({item['status']})" for item in reportable_allowlist
     ]
     provenance.write_text(
         f"KT artifacts generated from {source} with {summary['_provenance']['result_count']} JSON rows.\n"
@@ -317,7 +323,11 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--results-dir", type=Path, default=None)
     parser.add_argument("--generated-dir", type=Path, default=None)
-    parser.add_argument("--full-grid", action="store_true", help="write all expected cells instead of the credible allow-list")
+    parser.add_argument(
+        "--full-grid",
+        action="store_true",
+        help="write all expected cells instead of the credible allow-list",
+    )
     parser.add_argument("--quiet", action="store_true", help="suppress progress output on stderr")
     args = parser.parse_args()
     for path in write_joined_artifacts(

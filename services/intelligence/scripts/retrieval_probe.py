@@ -156,7 +156,7 @@ def rank_with_rpc(
         raise SystemExit(f"match RPC failed: {response.status_code} {response.text[:200]}")
     data = response.json()
     if isinstance(data, dict) and data.get("code"):
-        raise SystemExit(f"match RPC failed: {data.get('message','unknown')[:200]}")
+        raise SystemExit(f"match RPC failed: {data.get('message', 'unknown')[:200]}")
     return data  # type: ignore[return-value]
 
 
@@ -230,10 +230,7 @@ def probe(
         gold_ids = {
             chunk["id"]
             for chunk in chunks
-            if any(
-                _collapse(snippet) in _collapse(chunk.get("text") or "")
-                for snippet in snippets
-            )
+            if any(_collapse(snippet) in _collapse(chunk.get("text") or "") for snippet in snippets)
         }
         if not gold_ids:
             print(f"WARNING: answer snippet for Q{index} not found in any chunk — skipping")
@@ -277,8 +274,7 @@ def probe(
         )
         top_sims = [h["top_similarity"] for h in hits if h["top_similarity"] is not None]
         lines.append(
-            f"- **MRR:** {mrr:.3f} · **Mean top similarity:** "
-            f"{statistics.mean(top_sims):.3f}"
+            f"- **MRR:** {mrr:.3f} · **Mean top similarity:** {statistics.mean(top_sims):.3f}"
         )
     return "\n".join(lines)
 

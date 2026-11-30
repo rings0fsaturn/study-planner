@@ -183,10 +183,7 @@ function bubbleForBooking(
   }
 }
 
-function bubbleForActivity(
-  activity: DailyActivity,
-  index: number,
-): CalendarBubble {
+function bubbleForActivity(activity: DailyActivity, index: number): CalendarBubble {
   return {
     id: `activity:${activity.date}:${index}`,
     date: activity.date,

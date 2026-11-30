@@ -7,7 +7,7 @@
 - Expects verification output (pytest, ruff, latency/spend) reported verbatim, not summarized. Confidence: 0.65
 - Refers to work by GitHub issue/ticket number and expects the agent to use the `gh` CLI to fetch and quote tickets for clear traceability. Confidence: 0.7
 - Keeps cross-agent config aligned with symlinks rather than duplicated files (e.g. `AGENTS.md -> CLAUDE.md`, subdirectories of `.agents` linked into `.claude/`). Confidence: 0.7
-- When adding durable project rules, expects them added under `.agents/rules` and then verified visible/propagated to the other agent harness dirs (`.claude/rules`, `.opencode/rules`, `.hermes/rules`). Confidence: 0.75
+- When adding durable project rules, expects them added under `.agents/rules` (always loaded) or `.agents/rules/reference` (on demand), with `.agents/rules/README.agents.md` updated in the same change. Confidence: 0.8
 - Prefers pragmatic, minimal implementation (ponytail) — build only what the current slice needs and skip extras until a later phase demands them. Confidence: 0.7
 - Uses subagents for read-only exploration/inventory before acting. Confidence: 0.6
 - Treats logging/tracing as a first-class production requirement: wants end-to-end trace correlation and logging infra that makes debugging/inferencing easy. Confidence: 0.8

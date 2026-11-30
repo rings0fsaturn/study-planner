@@ -1,11 +1,16 @@
 interface EscapeConfirmModalProps {
-  onConfirm: () => void;
-  onCancel: () => void;
+  onConfirm: () => void
+  onCancel: () => void
 }
 
 export function EscapeConfirmModal({ onConfirm, onCancel }: EscapeConfirmModalProps) {
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true" aria-label="End session confirmation">
+    <div
+      className="modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="End session confirmation"
+    >
       <div className="modal-card">
         <h2 className="modal-title">End this session?</h2>
         <p className="modal-desc">Your progress will be logged.</p>
@@ -19,5 +24,5 @@ export function EscapeConfirmModal({ onConfirm, onCancel }: EscapeConfirmModalPr
         </div>
       </div>
     </div>
-  );
+  )
 }

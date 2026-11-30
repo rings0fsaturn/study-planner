@@ -34,8 +34,8 @@ def summarize_measurement(
     scored = [p for p in pairs if p.get("scored", p.get("jev_score") is not None)]
     verdicts = [(p["jev_score"] >= cutoff, p["grade_met"]) for p in scored]
     agree = [v == g for v, g in verdicts]
-    met = [a for (v, g), a in zip(verdicts, agree) if g]
-    notmet = [a for (v, g), a in zip(verdicts, agree) if not g]
+    met = [a for (v, g), a in zip(verdicts, agree, strict=False) if g]
+    notmet = [a for (v, g), a in zip(verdicts, agree, strict=False) if not g]
     lat = sorted(latencies_ms)
     return {
         "cutoff": cutoff,

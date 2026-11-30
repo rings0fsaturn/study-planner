@@ -36,10 +36,7 @@ def per_skill_observations(skill_tags: list[str], score: float) -> list[dict[str
     observation and an objective observation mean the same thing.
     """
     correct = score >= CORRECT_THRESHOLD
-    return [
-        {"skillTag": tag, "score": score, "correct": correct}
-        for tag in skill_tags
-    ]
+    return [{"skillTag": tag, "score": score, "correct": correct} for tag in skill_tags]
 
 
 def _as_index_list(value: Any) -> list[int] | None:

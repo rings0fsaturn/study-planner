@@ -21,7 +21,8 @@ export function classifyUrl(raw: string): UrlKind {
   const path = url.pathname.toLowerCase()
 
   if (path === '/playlist') return 'youtube-playlist'
-  if (path.startsWith('/embed/') || path.startsWith('/shorts/') || path.startsWith('/v/')) return 'youtube-video'
+  if (path.startsWith('/embed/') || path.startsWith('/shorts/') || path.startsWith('/v/'))
+    return 'youtube-video'
 
   const hasVideoId = url.searchParams.has('v')
   const hasListId = url.searchParams.has('list')

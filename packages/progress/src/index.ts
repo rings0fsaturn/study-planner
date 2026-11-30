@@ -55,15 +55,8 @@ export {
   type MaterialLedgerEntry,
   type MaterialProgressMark,
 } from './materialLedger'
-export {
-  buildDailyActivity,
-  type DailyActivity,
-} from './dailyActivity'
-export {
-  COLD_START_N,
-  projectFinish,
-  type FinishProjection,
-} from './projectFinish'
+export { buildDailyActivity, type DailyActivity } from './dailyActivity'
+export { COLD_START_N, projectFinish, type FinishProjection } from './projectFinish'
 export {
   deriveSlotStatuses,
   type DerivedSlot,

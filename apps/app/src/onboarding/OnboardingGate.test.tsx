@@ -24,7 +24,10 @@ function NavigatingChild() {
   return (
     <>
       <div data-testid="child">Onboarding Content</div>
-      <div data-testid="path">{location.pathname}{location.search}</div>
+      <div data-testid="path">
+        {location.pathname}
+        {location.search}
+      </div>
       <button type="button" onClick={() => navigate('/onboarding/2')}>
         Next step
       </button>
@@ -39,14 +42,14 @@ describe('OnboardingGate', () => {
 
   it('renders children when no OnboardingCompleted event exists', async () => {
     const mockEventStore = {
-      getAll: vi.fn().mockResolvedValue([
-        { kind: 'SessionLogged', payload: {}, createdAt: '2024-01-01' }
-      ]),
+      getAll: vi
+        .fn()
+        .mockResolvedValue([{ kind: 'SessionLogged', payload: {}, createdAt: '2024-01-01' }]),
       table: vi.fn(),
     }
     mockUseEventStore.mockReturnValue(mockEventStore as unknown as EventStore)
     mockUseLiveQuery.mockReturnValue([
-      { kind: 'SessionLogged', payload: {}, createdAt: '2024-01-01' }
+      { kind: 'SessionLogged', payload: {}, createdAt: '2024-01-01' },
     ])
 
     render(
@@ -54,7 +57,7 @@ describe('OnboardingGate', () => {
         <OnboardingGate>
           <ChildComponent />
         </OnboardingGate>
-      </BrowserRouter>
+      </BrowserRouter>,
     )
 
     await waitFor(() => {
@@ -75,7 +78,7 @@ describe('OnboardingGate', () => {
         <OnboardingGate>
           <ChildComponent />
         </OnboardingGate>
-      </BrowserRouter>
+      </BrowserRouter>,
     )
 
     expect(container.firstChild).toBeNull()
@@ -83,9 +86,9 @@ describe('OnboardingGate', () => {
 
   it('renders nothing after onboarding was completed outside new-roadmap mode', async () => {
     const mockEventStore = {
-      getAll: vi.fn().mockResolvedValue([
-        { kind: 'OnboardingCompleted', payload: {}, createdAt: '2024-01-01' },
-      ]),
+      getAll: vi
+        .fn()
+        .mockResolvedValue([{ kind: 'OnboardingCompleted', payload: {}, createdAt: '2024-01-01' }]),
       table: vi.fn(),
     }
     mockUseEventStore.mockReturnValue(mockEventStore as unknown as EventStore)
@@ -98,7 +101,7 @@ describe('OnboardingGate', () => {
         <OnboardingGate>
           <ChildComponent />
         </OnboardingGate>
-      </MemoryRouter>
+      </MemoryRouter>,
     )
 
     expect(container.firstChild).toBeNull()
@@ -106,9 +109,9 @@ describe('OnboardingGate', () => {
 
   it('renders children in new-roadmap mode even after onboarding was completed', async () => {
     const mockEventStore = {
-      getAll: vi.fn().mockResolvedValue([
-        { kind: 'OnboardingCompleted', payload: {}, createdAt: '2024-01-01' },
-      ]),
+      getAll: vi
+        .fn()
+        .mockResolvedValue([{ kind: 'OnboardingCompleted', payload: {}, createdAt: '2024-01-01' }]),
       table: vi.fn(),
     }
     mockUseEventStore.mockReturnValue(mockEventStore as unknown as EventStore)
@@ -121,7 +124,7 @@ describe('OnboardingGate', () => {
         <OnboardingGate>
           <ChildComponent />
         </OnboardingGate>
-      </MemoryRouter>
+      </MemoryRouter>,
     )
 
     await waitFor(() => {
@@ -131,9 +134,9 @@ describe('OnboardingGate', () => {
 
   it('renders children when new-roadmap mode is passed in router state', async () => {
     const mockEventStore = {
-      getAll: vi.fn().mockResolvedValue([
-        { kind: 'OnboardingCompleted', payload: {}, createdAt: '2024-01-01' },
-      ]),
+      getAll: vi
+        .fn()
+        .mockResolvedValue([{ kind: 'OnboardingCompleted', payload: {}, createdAt: '2024-01-01' }]),
       table: vi.fn(),
     }
     mockUseEventStore.mockReturnValue(mockEventStore as unknown as EventStore)
@@ -146,7 +149,7 @@ describe('OnboardingGate', () => {
         <OnboardingGate>
           <ChildComponent />
         </OnboardingGate>
-      </MemoryRouter>
+      </MemoryRouter>,
     )
 
     await waitFor(() => {
@@ -156,9 +159,9 @@ describe('OnboardingGate', () => {
 
   it('keeps returning users in new-roadmap mode after step navigation', async () => {
     const mockEventStore = {
-      getAll: vi.fn().mockResolvedValue([
-        { kind: 'OnboardingCompleted', payload: {}, createdAt: '2024-01-01' },
-      ]),
+      getAll: vi
+        .fn()
+        .mockResolvedValue([{ kind: 'OnboardingCompleted', payload: {}, createdAt: '2024-01-01' }]),
       table: vi.fn(),
     }
     mockUseEventStore.mockReturnValue(mockEventStore as unknown as EventStore)
@@ -171,7 +174,7 @@ describe('OnboardingGate', () => {
         <OnboardingGate>
           <NavigatingChild />
         </OnboardingGate>
-      </MemoryRouter>
+      </MemoryRouter>,
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Next step' }))

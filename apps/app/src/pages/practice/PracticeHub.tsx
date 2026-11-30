@@ -1,9 +1,5 @@
 import { PracticeRunCard } from '../../library/LibraryCards'
-import {
-  LibraryHubError,
-  LibraryHubLoading,
-  LibraryHubShell,
-} from '../../library/LibraryHubShell'
+import { LibraryHubError, LibraryHubLoading, LibraryHubShell } from '../../library/LibraryHubShell'
 import { MATERIAL_TITLE_PENDING, useLibraryRows } from '../../library/useLibraryRows'
 
 /**
@@ -11,8 +7,16 @@ import { MATERIAL_TITLE_PENDING, useLibraryRows } from '../../library/useLibrary
  * second; derivation lives in the library model, I/O in the hook.
  */
 export function PracticeHub() {
-  const { resumeRows, historyRows, runRows, materialTitles, loading, refreshing, errorCount, reload } =
-    useLibraryRows()
+  const {
+    resumeRows,
+    historyRows,
+    runRows,
+    materialTitles,
+    loading,
+    refreshing,
+    errorCount,
+    reload,
+  } = useLibraryRows()
 
   return (
     <LibraryHubShell

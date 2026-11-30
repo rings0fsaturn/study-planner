@@ -2,7 +2,9 @@ import type { Slot } from '@study-tracker/roadmap-engine'
 import type { OnboardingSlotEdit } from '../OnboardingProvider'
 
 function upsertEdit(edits: OnboardingSlotEdit[], edit: OnboardingSlotEdit): void {
-  const idx = edits.findIndex(e => e.weekIndex === edit.weekIndex && e.dayOfWeek === edit.dayOfWeek)
+  const idx = edits.findIndex(
+    (e) => e.weekIndex === edit.weekIndex && e.dayOfWeek === edit.dayOfWeek,
+  )
   if (idx >= 0) {
     edits[idx] = edit
   } else {
@@ -15,16 +17,18 @@ export function computeSwapEdits(
   destSlot: Slot,
   existingEdits: OnboardingSlotEdit[],
 ): OnboardingSlotEdit[] {
-  const edits = [...existingEdits.map(e => ({ ...e }))]
+  const edits = [...existingEdits.map((e) => ({ ...e }))]
 
   const sourceContent = {
-    materialId: sourceSlot.candidateMaterialIds.length === 1 ? sourceSlot.candidateMaterialIds[0] : null,
+    materialId:
+      sourceSlot.candidateMaterialIds.length === 1 ? sourceSlot.candidateMaterialIds[0] : null,
     sessionTitle: sourceSlot.sessionTitle,
     plannedMinutes: sourceSlot.plannedMinutes,
   }
 
   const destContent = {
-    materialId: destSlot.candidateMaterialIds.length === 1 ? destSlot.candidateMaterialIds[0] : null,
+    materialId:
+      destSlot.candidateMaterialIds.length === 1 ? destSlot.candidateMaterialIds[0] : null,
     sessionTitle: destSlot.sessionTitle,
     plannedMinutes: destSlot.plannedMinutes,
   }

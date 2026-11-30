@@ -29,14 +29,15 @@ function attempts(count: number): string {
   return `${count} graded attempt${count === 1 ? '' : 's'}`
 }
 
-function knowWatch(evidence: FeedbackEvidence[]): Pick<
-  FeedbackCopy,
-  'knowTitle' | 'knowBody' | 'watchTitle' | 'watchBody'
-> {
+function knowWatch(
+  evidence: FeedbackEvidence[],
+): Pick<FeedbackCopy, 'knowTitle' | 'knowBody' | 'watchTitle' | 'watchBody'> {
   const top = strongest(evidence)
   const weak = weakest(evidence)
   return {
-    knowTitle: top ? `${top.skillTag} is looking steady` : 'The current ideas are starting to stick',
+    knowTitle: top
+      ? `${top.skillTag} is looking steady`
+      : 'The current ideas are starting to stick',
     knowBody: top
       ? `You handled ${top.skillTag} reliably across ${attempts(top.observations)}.`
       : 'Keep working at the current level so the next summary has something useful to compare.',

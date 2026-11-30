@@ -18,8 +18,9 @@ The goal is to keep `.agents/rules/` easy for future agents to discover, scan, a
 4. Add or update the rule with short, actionable language.
 5. Keep each full sentence on its own physical line.
 6. Avoid duplicating an existing rule.
-7. Update `.agents/rules/README.agents.md` in the same change whenever files are added, renamed, split, removed, or their purpose changes.
-8. Check for em dash and en dash characters before finishing.
+7. Update `.agents/rules/README.agents.md` in the same change whenever files are added, renamed, moved, split, removed, or their purpose changes.
+8. Choose the tier deliberately: a rule goes directly in `.agents/rules/` only when ordinary work can violate it silently; everything else goes in `.agents/rules/reference/` and is read on demand.
+9. Check for em dash and en dash characters before finishing.
 
 ## File Standards
 

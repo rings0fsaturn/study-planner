@@ -1,6 +1,6 @@
-import { Outlet } from 'react-router-dom';
-import { NavBar } from './NavBar';
-import { SyncIndicator } from './SyncIndicator';
+import { Outlet } from 'react-router-dom'
+import { NavBar } from './NavBar'
+import { SyncIndicator } from './SyncIndicator'
 
 export function AppShell() {
   return (
@@ -21,5 +21,5 @@ export function AppShell() {
         <Outlet />
       </main>
     </div>
-  );
+  )
 }

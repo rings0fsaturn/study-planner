@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
-import Card from '../components/Card';
+import { Link } from 'react-router-dom'
+import Card from '../components/Card'
 
 export function AuthConfirmed() {
   return (
@@ -18,5 +18,5 @@ export function AuthConfirmed() {
         </Card>
       </div>
     </div>
-  );
+  )
 }

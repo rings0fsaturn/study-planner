@@ -26,7 +26,9 @@ export interface CommitReplanOptions {
   /** materialId → shortened remaining minutes; absent = no override. */
   materialDurationOverrides?: Record<string, number>
   /** Materials with their target remaining durations for generating new bookings. */
-  materials: Array<Pick<MaterialAddedPayload, 'materialId' | 'title' | 'role'> & { remainingMinutes: number }>
+  materials: Array<
+    Pick<MaterialAddedPayload, 'materialId' | 'title' | 'role'> & { remainingMinutes: number }
+  >
   /**
    * The verdict whose replan suggestion sent the learner into this replan
    * (D-04 join). Written onto `RoadmapReplanned` so the report can order and
@@ -87,7 +89,7 @@ function computeWeeklyHours(
 ): number {
   let total = 0
   for (const day of selectedStudyDays) {
-    total += (day === 'Sat' || day === 'Sun') ? weekendHours : weekdayHours
+    total += day === 'Sat' || day === 'Sun' ? weekendHours : weekdayHours
   }
   return total
 }
@@ -104,9 +106,18 @@ function roadmapWeeks(startDate: string, deadline: string): number {
 
 export async function commitReplan(options: CommitReplanOptions): Promise<void> {
   const {
-    events, roadmapCreatedAt, logEvent, today,
-    deadline, weekdayHours, weekendHours, selectedStudyDays,
-    materialIds, materialDurationOverrides, materials, verdict,
+    events,
+    roadmapCreatedAt,
+    logEvent,
+    today,
+    deadline,
+    weekdayHours,
+    weekendHours,
+    selectedStudyDays,
+    materialIds,
+    materialDurationOverrides,
+    materials,
+    verdict,
   } = options
 
   const lifecycle = deriveRoadmapLifecycle(events)
@@ -135,7 +146,12 @@ export async function commitReplan(options: CommitReplanOptions): Promise<void> 
     materialDurationOverrides: overrides,
     slots: undefined,
     weeks: roadmapWeeks(entry.payload.startDate, deadline),
-    option: replanOption(entry.payload, { deadline, weeklyHours, materialIds, materialDurationOverrides: overrides }),
+    option: replanOption(entry.payload, {
+      deadline,
+      weeklyHours,
+      materialIds,
+      materialDurationOverrides: overrides,
+    }),
   }
   if (verdict) {
     replannedPayload.verdictId = verdict.verdictId

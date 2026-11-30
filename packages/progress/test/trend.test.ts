@@ -48,12 +48,7 @@ describe('analyzeTrend', () => {
         sessionId: `s-${i}`,
       }),
     )
-    const result = analyzeTrend(
-      sessions,
-      new Set(),
-      defaultBayesian(),
-      defaultCusum(),
-    )
+    const result = analyzeTrend(sessions, new Set(), defaultBayesian(), defaultCusum())
     expect(result.phases.length).toBe(1)
     expect(result.phases[0].startSessionIndex).toBe(0)
     expect(result.phases[0].endSessionIndex).toBe(9)
@@ -69,12 +64,7 @@ describe('analyzeTrend', () => {
         sessionId: `s-${i}`,
       }),
     )
-    const result = analyzeTrend(
-      sessions,
-      new Set(),
-      defaultBayesian(),
-      defaultCusum([9]),
-    )
+    const result = analyzeTrend(sessions, new Set(), defaultBayesian(), defaultCusum([9]))
     expect(result.phases.length).toBe(2)
     expect(result.phases[0].endSessionIndex).toBe(9)
     expect(result.phases[1].startSessionIndex).toBe(10)
@@ -87,12 +77,7 @@ describe('analyzeTrend', () => {
         sessionId: `s-${i}`,
       }),
     )
-    const result = analyzeTrend(
-      sessions,
-      new Set(),
-      defaultBayesian(),
-      defaultCusum([10]),
-    )
+    const result = analyzeTrend(sessions, new Set(), defaultBayesian(), defaultCusum([10]))
     expect(result.phases.length).toBe(2)
     const lastPhase = result.phases[1]
     expect(lastPhase.sessionCount).toBeLessThan(3)
@@ -109,12 +94,7 @@ describe('analyzeTrend', () => {
       }),
     )
     const exceptionalIds = new Set(['s-8', 's-9'])
-    const result = analyzeTrend(
-      sessions,
-      exceptionalIds,
-      defaultBayesian(),
-      defaultCusum(),
-    )
+    const result = analyzeTrend(sessions, exceptionalIds, defaultBayesian(), defaultCusum())
     expect(result.phases[0].sessionCount).toBe(8)
   })
 })

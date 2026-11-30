@@ -130,23 +130,17 @@ describe('buildLoopInput days_span', () => {
   })
 
   it('rejects truncated and out-of-calendar day strings instead of fabricating a span', () => {
-    const truncated = buildLoopInput(
-      projections,
-      buildEvidence(projections, 0.7),
-      POSTURE,
-      IDS,
-      ['2026', '2026-10-10'],
-    )
+    const truncated = buildLoopInput(projections, buildEvidence(projections, 0.7), POSTURE, IDS, [
+      '2026',
+      '2026-10-10',
+    ])
     expect(truncated.evidence_summary.days_span).toBe(0)
 
     // V8 rolls 2026-02-30 to 2026-03-02; a lenient parse would report 30.
-    const rolled = buildLoopInput(
-      projections,
-      buildEvidence(projections, 0.7),
-      POSTURE,
-      IDS,
-      ['2026-02-30', '2026-04-02'],
-    )
+    const rolled = buildLoopInput(projections, buildEvidence(projections, 0.7), POSTURE, IDS, [
+      '2026-02-30',
+      '2026-04-02',
+    ])
     expect(rolled.evidence_summary.days_span).toBe(0)
   })
 
@@ -179,30 +173,23 @@ describe('observedSessionDates', () => {
       session('mat-1', undefined),
     ]
 
-    expect(observedSessionDates(events, ['mat-1'])).toEqual([
-      '2026-09-19',
-      '2026-10-12',
-    ])
+    expect(observedSessionDates(events, ['mat-1'])).toEqual(['2026-09-19', '2026-10-12'])
   })
 
   it('returns an empty list when nothing material-scoped was logged', () => {
-    expect(
-      observedSessionDates([session('mat-9', '2026-09-19')], ['mat-1']),
-    ).toEqual([])
+    expect(observedSessionDates([session('mat-9', '2026-09-19')], ['mat-1'])).toEqual([])
   })
 })
 
 describe('currentSessionDates', () => {
   it('holds a live result that belongs to the previous roadmap', () => {
-    expect(
-      currentSessionDates({ key: 'mat-1', dates: ['2026-09-19'] }, 'mat-2'),
-    ).toBeUndefined()
+    expect(currentSessionDates({ key: 'mat-1', dates: ['2026-09-19'] }, 'mat-2')).toBeUndefined()
   })
 
   it('returns the dates once the live result matches the current roadmap', () => {
-    expect(
-      currentSessionDates({ key: 'mat-2', dates: ['2026-10-10'] }, 'mat-2'),
-    ).toEqual(['2026-10-10'])
+    expect(currentSessionDates({ key: 'mat-2', dates: ['2026-10-10'] }, 'mat-2')).toEqual([
+      '2026-10-10',
+    ])
   })
 
   it('stays undefined before the first query resolves', () => {
@@ -318,10 +305,34 @@ describe('useLoopDecision', () => {
     const client = new FakeAssessmentClient()
     client.scriptGetLoopDecision(loopDecision({ verdict: 'suggest_replan' }))
     const projections = [
-      masteryProjection({ materialId: 'mat-1', skillTag: 'Alpha', n: 2, mastery: 0.35, recentTrend: -0.2 }),
-      masteryProjection({ materialId: 'mat-1', skillTag: 'Beta', n: 3, mastery: 0.42, recentTrend: -0.05 }),
-      masteryProjection({ materialId: 'mat-1', skillTag: 'Delta', n: 2, mastery: 0.48, recentTrend: -0.08 }),
-      masteryProjection({ materialId: 'mat-1', skillTag: 'Gamma', n: 3, mastery: 0.51, recentTrend: -0.12 }),
+      masteryProjection({
+        materialId: 'mat-1',
+        skillTag: 'Alpha',
+        n: 2,
+        mastery: 0.35,
+        recentTrend: -0.2,
+      }),
+      masteryProjection({
+        materialId: 'mat-1',
+        skillTag: 'Beta',
+        n: 3,
+        mastery: 0.42,
+        recentTrend: -0.05,
+      }),
+      masteryProjection({
+        materialId: 'mat-1',
+        skillTag: 'Delta',
+        n: 2,
+        mastery: 0.48,
+        recentTrend: -0.08,
+      }),
+      masteryProjection({
+        materialId: 'mat-1',
+        skillTag: 'Gamma',
+        n: 3,
+        mastery: 0.51,
+        recentTrend: -0.12,
+      }),
     ]
     const dipPosture: LoopPosture = {
       behind_days: 3,
@@ -537,9 +548,12 @@ describe('useLoopDecision', () => {
   it('refires when the input hash changes', async () => {
     const client = new FakeAssessmentClient()
     client.scriptGetLoopDecision(loopDecision())
-    const hook = renderHook((props: { n: number }) => useLoopDecision(client, argsFor('updated', props.n)), {
-      initialProps: { n: 4 },
-    })
+    const hook = renderHook(
+      (props: { n: number }) => useLoopDecision(client, argsFor('updated', props.n)),
+      {
+        initialProps: { n: 4 },
+      },
+    )
     await waitFor(() => expect(hook.result.current?.verdict).toBe('reprioritize'))
     expect(client.getLoopDecision).toHaveBeenCalledTimes(1)
 
@@ -550,9 +564,12 @@ describe('useLoopDecision', () => {
   it('refires on the stale-to-updated transition without a remount', async () => {
     const client = new FakeAssessmentClient()
     client.scriptGetLoopDecision(loopDecision())
-    const hook = renderHook((props: { state: FeedbackState }) => useLoopDecision(client, argsFor(props.state)), {
-      initialProps: { state: 'stale' as FeedbackState },
-    })
+    const hook = renderHook(
+      (props: { state: FeedbackState }) => useLoopDecision(client, argsFor(props.state)),
+      {
+        initialProps: { state: 'stale' as FeedbackState },
+      },
+    )
     await waitFor(() => expect(hook.result.current).toBeNull())
     expect(client.getLoopDecision).not.toHaveBeenCalled()
 
@@ -564,9 +581,12 @@ describe('useLoopDecision', () => {
   it('clears the verdict when leaving updated', async () => {
     const client = new FakeAssessmentClient()
     client.scriptGetLoopDecision(loopDecision())
-    const hook = renderHook((props: { state: FeedbackState }) => useLoopDecision(client, argsFor(props.state)), {
-      initialProps: { state: 'updated' as FeedbackState },
-    })
+    const hook = renderHook(
+      (props: { state: FeedbackState }) => useLoopDecision(client, argsFor(props.state)),
+      {
+        initialProps: { state: 'updated' as FeedbackState },
+      },
+    )
     await waitFor(() => expect(hook.result.current?.verdict).toBe('reprioritize'))
 
     hook.rerender({ state: 'stale' as FeedbackState })

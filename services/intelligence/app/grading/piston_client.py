@@ -92,20 +92,14 @@ def _verdict(run: dict, expected_output: str) -> str:
         )
     signal = run.get("signal")
     code = run.get("code")
-    if status == _STATUS_RUNTIME or signal is not None or (
-        isinstance(code, int) and code != 0
-    ):
+    if status == _STATUS_RUNTIME or signal is not None or (isinstance(code, int) and code != 0):
         stderr = run.get("stderr") or ""
-        if isinstance(code, int) and code != 0 and any(
-            fault in stderr for fault in _SYNTAX_FAULTS
-        ):
+        if isinstance(code, int) and code != 0 and any(fault in stderr for fault in _SYNTAX_FAULTS):
             return RUN_COMPILE_ERROR
         return RUN_RUNTIME_ERROR
     stdout = run.get("stdout")
     if not isinstance(stdout, str):
-        raise IngestionError(
-            "provider_unavailable", "piston run has no stdout", retryable=True
-        )
+        raise IngestionError("provider_unavailable", "piston run has no stdout", retryable=True)
     if _normalize_output(stdout) == _normalize_output(expected_output):
         return RUN_PASSED
     return RUN_FAILED
@@ -192,7 +186,8 @@ class PistonClient:
             ) from exc
         except httpx.HTTPError as exc:
             raise IngestionError(
-                "provider_unavailable", f"piston execution request failed: {exc}",
+                "provider_unavailable",
+                f"piston execution request failed: {exc}",
                 retryable=True,
             ) from exc
         finally:

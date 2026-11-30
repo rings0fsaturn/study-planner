@@ -58,4 +58,4 @@ Proposed (not created): `college/mydeliverables/Phase-2-report/phase2-report/mai
 
 - `college/mydeliverables/Phase-2-report/MTech project report submission guideline.html` - sole submission authority (read-only this phase).
 - `college/mydeliverables/Phase-2-report/phase1-report/main.tex` - preamble and front-matter source of truth.
-- `.agents/rules/60-latex-report-build.agents.md` - TinyTeX + `latexmk` workflow for the build phase.
+- `.agents/rules/reference/60-latex-report-build.agents.md` - TinyTeX + `latexmk` workflow for the build phase.

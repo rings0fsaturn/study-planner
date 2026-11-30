@@ -64,7 +64,13 @@ export function normalizeGuideError(err: unknown, requestId?: string): GuideServ
     return new GuideServiceError('timeout', 'guide request timed out', true, undefined, requestId)
   }
   if (err instanceof Error) {
-    return new GuideServiceError('unknown', err.message || 'guide request failed', false, undefined, requestId)
+    return new GuideServiceError(
+      'unknown',
+      err.message || 'guide request failed',
+      false,
+      undefined,
+      requestId,
+    )
   }
   return new GuideServiceError('unknown', 'guide request failed', false, undefined, requestId)
 }
@@ -89,7 +95,13 @@ async function httpError(response: Response, requestId: string): Promise<GuideSe
     return new GuideServiceError('not_found', 'question not found', false, undefined, requestId)
   }
   if (response.status === 429) {
-    return new GuideServiceError('quota_exhausted', 'guide quota exhausted', false, undefined, requestId)
+    return new GuideServiceError(
+      'quota_exhausted',
+      'guide quota exhausted',
+      false,
+      undefined,
+      requestId,
+    )
   }
   const code = await errorBodyCode(response)
   if (code === 'forbidden') {
@@ -116,8 +128,8 @@ async function httpError(response: Response, requestId: string): Promise<GuideSe
 export class HttpGuideClient implements GuideClientLike {
   constructor(
     private readonly tokenProvider: () => Promise<string | null>,
-    private readonly baseUrl: string =
-      import.meta.env.VITE_INTELLIGENCE_URL ?? 'http://localhost:8000',
+    private readonly baseUrl: string = (import.meta.env as { VITE_INTELLIGENCE_URL?: string })
+      .VITE_INTELLIGENCE_URL ?? 'http://localhost:8000',
   ) {}
 
   private async authHeaders(requestId: string): Promise<Record<string, string>> {
@@ -154,7 +166,13 @@ export class HttpGuideClient implements GuideClientLike {
         throw await httpError(response, requestId)
       }
       if (!response.body) {
-        throw new GuideServiceError('service', 'guide stream had no body', true, undefined, requestId)
+        throw new GuideServiceError(
+          'service',
+          'guide stream had no body',
+          true,
+          undefined,
+          requestId,
+        )
       }
       const reader = response.body.getReader()
       const decoder = new TextDecoder()

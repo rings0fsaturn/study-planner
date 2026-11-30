@@ -56,12 +56,12 @@ paths:
       tags:
         - Health
       responses:
-        "200":
+        '200':
           description: Service is healthy
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/HealthResponse"
+                $ref: '#/components/schemas/HealthResponse'
               example:
                 status: ok
 
@@ -98,7 +98,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CalibrationRequest"
+              $ref: '#/components/schemas/CalibrationRequest'
             examples:
               empty:
                 summary: No sessions yet — returns the Bayesian prior (mean=1.0)
@@ -110,31 +110,31 @@ paths:
                 summary: Learner with active sessions
                 value:
                   sessions:
-                    - date: "2026-05-01"
+                    - date: '2026-05-01'
                       source: active
                       plannedMinutes: 60
                       activeMinutes: 55
                       materialRole: anchor
-                      startedAt: "2026-05-01T09:00:00+05:30"
-                      sessionId: "sess-001"
-                    - date: "2026-05-02"
+                      startedAt: '2026-05-01T09:00:00+05:30'
+                      sessionId: 'sess-001'
+                    - date: '2026-05-02'
                       source: active
                       plannedMinutes: 60
                       activeMinutes: 48
                       materialRole: foundation
-                      startedAt: "2026-05-02T14:30:00+05:30"
-                      sessionId: "sess-002"
+                      startedAt: '2026-05-02T14:30:00+05:30'
+                      sessionId: 'sess-002'
                   exceptionalTags: []
                   resolutions: []
       responses:
-        "200":
+        '200':
           description: Calibration state — persist this client-side for use in `/v1/progress`.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CalibrationState"
-        "422":
-          $ref: "#/components/responses/ValidationError"
+                $ref: '#/components/schemas/CalibrationState'
+        '422':
+          $ref: '#/components/responses/ValidationError'
 
   /v1/calibration/prompt-detail:
     post:
@@ -160,24 +160,24 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PromptDetailRequest"
+              $ref: '#/components/schemas/PromptDetailRequest'
             example:
               sessions:
-                - date: "2026-05-20"
+                - date: '2026-05-20'
                   source: active
                   plannedMinutes: 60
                   activeMinutes: 45
-                  sessionId: "sess-010"
+                  sessionId: 'sess-010'
               breakpoints: [7]
       responses:
-        "200":
+        '200':
           description: Prompt detail for the regime-shift notification UI.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PromptDetail"
-        "422":
-          $ref: "#/components/responses/ValidationError"
+                $ref: '#/components/schemas/PromptDetail'
+        '422':
+          $ref: '#/components/responses/ValidationError'
 
   /v1/progress:
     post:
@@ -209,16 +209,16 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ProgressRequest"
+              $ref: '#/components/schemas/ProgressRequest'
       responses:
-        "200":
+        '200':
           description: Complete progress snapshot for the learner dashboard.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProgressSnapshot"
-        "422":
-          $ref: "#/components/responses/ValidationError"
+                $ref: '#/components/schemas/ProgressSnapshot'
+        '422':
+          $ref: '#/components/responses/ValidationError'
 
   /v1/roadmap/generate:
     post:
@@ -244,50 +244,50 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/RoadmapGenerateRequest"
+              $ref: '#/components/schemas/RoadmapGenerateRequest'
             examples:
               weekdays_only:
                 summary: Two materials, 8 weeks, weekdays only
                 value:
                   materials:
-                    - id: "mat-001"
-                      title: "Linear Algebra"
+                    - id: 'mat-001'
+                      title: 'Linear Algebra'
                       totalMinutes: 1200
                       role: anchor
                       additionOrder: 0
-                    - id: "mat-002"
-                      title: "Probability"
+                    - id: 'mat-002'
+                      title: 'Probability'
                       totalMinutes: 900
                       role: foundation
                       additionOrder: 1
                   weeks: 8
-                  startDate: "2026-06-16"
-                  selectedStudyDays: ["Mon", "Tue", "Wed", "Thu", "Fri"]
+                  startDate: '2026-06-16'
+                  selectedStudyDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
                   weekdayHours: 1.5
                   weekendHours: 0.0
               full_week:
                 summary: Single anchor, 12 weeks, all days
                 value:
                   materials:
-                    - id: "mat-001"
-                      title: "Deep Learning Specialisation"
+                    - id: 'mat-001'
+                      title: 'Deep Learning Specialisation'
                       totalMinutes: 3600
                       role: anchor
                       additionOrder: 0
                   weeks: 12
-                  startDate: "2026-06-16"
-                  selectedStudyDays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+                  startDate: '2026-06-16'
+                  selectedStudyDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
                   weekdayHours: 1.0
                   weekendHours: 2.5
       responses:
-        "200":
+        '200':
           description: Generated roadmap.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RoadmapOutput"
-        "422":
-          $ref: "#/components/responses/ValidationError"
+                $ref: '#/components/schemas/RoadmapOutput'
+        '422':
+          $ref: '#/components/responses/ValidationError'
 
   /v1/roadmap/regenerate:
     post:
@@ -312,20 +312,19 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/RoadmapRegenerateRequest"
+              $ref: '#/components/schemas/RoadmapRegenerateRequest'
       responses:
-        "200":
+        '200':
           description: Regenerated roadmap.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RoadmapOutput"
-        "422":
-          $ref: "#/components/responses/ValidationError"
+                $ref: '#/components/schemas/RoadmapOutput'
+        '422':
+          $ref: '#/components/responses/ValidationError'
 
 components:
   schemas:
-
     # ── Shared enumerations ───────────────────────────────────────────────────
 
     MaterialRole:
@@ -379,7 +378,7 @@ components:
           type: string
           format: date
           description: Calendar date of the session (`YYYY-MM-DD`).
-          example: "2026-05-15"
+          example: '2026-05-15'
         source:
           type: string
           enum: [active, manual]
@@ -407,20 +406,20 @@ components:
             For `active` sessions, typically equal to `activeMinutes`.
           example: 52.0
         materialRole:
-          $ref: "#/components/schemas/MaterialRole"
+          $ref: '#/components/schemas/MaterialRole'
         startedAt:
           type: string
           format: date-time
           description: |
             Session start timestamp (ISO 8601, with time-zone offset or `Z`).
             Used to infer `TimeOfDay` for context-based calibration insights.
-          example: "2026-05-15T09:15:00+05:30"
+          example: '2026-05-15T09:15:00+05:30'
         sessionId:
           type: string
           description: |
             Unique session identifier.
             Used for exceptional-tag matching and materials-touched tracking.
-          example: "sess-001"
+          example: 'sess-001'
 
     ExceptionalTag:
       type: object
@@ -438,7 +437,7 @@ components:
           description: ID of the session to tag.
         exceptional:
           type: boolean
-          description: "`true` to exclude from modelling; `false` to re-include."
+          description: '`true` to exclude from modelling; `false` to re-include.'
 
     RecalibrationResolution:
       type: object
@@ -461,7 +460,7 @@ components:
           type: string
           format: date-time
           description: ISO 8601 timestamp when the learner resolved the prompt.
-          example: "2026-05-20T18:00:00Z"
+          example: '2026-05-20T18:00:00Z'
 
     BayesianPosterior:
       type: object
@@ -578,12 +577,12 @@ components:
         phases:
           type: array
           items:
-            $ref: "#/components/schemas/Phase"
+            $ref: '#/components/schemas/Phase'
           description: All identified phases in chronological order.
         currentPhase:
           oneOf:
-            - $ref: "#/components/schemas/Phase"
-            - type: "null"
+            - $ref: '#/components/schemas/Phase'
+            - type: 'null'
           description: The most recent phase (last in `phases`), or `null` if no sessions.
         projectionSlope:
           type: number
@@ -608,9 +607,9 @@ components:
         ≥ 3 active sessions.  Example: "anchor in the morning: 0.85×".
       properties:
         role:
-          $ref: "#/components/schemas/MaterialRole"
+          $ref: '#/components/schemas/MaterialRole'
         timeOfDay:
-          $ref: "#/components/schemas/TimeOfDay"
+          $ref: '#/components/schemas/TimeOfDay'
         multiplier:
           type: number
           format: float
@@ -623,7 +622,7 @@ components:
         label:
           type: string
           description: Human-readable label for UI display.
-          example: "anchor in the morning"
+          example: 'anchor in the morning'
 
     # ── Request body schemas ──────────────────────────────────────────────────
 
@@ -634,7 +633,7 @@ components:
         sessions:
           type: array
           items:
-            $ref: "#/components/schemas/SessionEvent"
+            $ref: '#/components/schemas/SessionEvent'
           default: []
           description: |
             All study sessions for this learner, in any order.
@@ -642,13 +641,13 @@ components:
         exceptionalTags:
           type: array
           items:
-            $ref: "#/components/schemas/ExceptionalTag"
+            $ref: '#/components/schemas/ExceptionalTag'
           default: []
           description: Sessions to exclude from the Bayesian and CUSUM models.
         resolutions:
           type: array
           items:
-            $ref: "#/components/schemas/RecalibrationResolution"
+            $ref: '#/components/schemas/RecalibrationResolution'
           default: []
           description: |
             Prior regime-shift resolutions in ascending `resolvedAt` order.
@@ -661,7 +660,7 @@ components:
         sessions:
           type: array
           items:
-            $ref: "#/components/schemas/SessionEvent"
+            $ref: '#/components/schemas/SessionEvent'
           default: []
           description: Same session array used for the preceding calibration call.
         breakpoints:
@@ -706,8 +705,8 @@ components:
           description: Material IDs that could fill this slot (engine-assigned).
         role:
           oneOf:
-            - $ref: "#/components/schemas/MaterialRole"
-            - type: "null"
+            - $ref: '#/components/schemas/MaterialRole'
+            - type: 'null'
           description: Material role for this slot, if fixed.
         sessionTitle:
           type: string
@@ -728,12 +727,12 @@ components:
           type: string
           format: date
           description: First day of the roadmap (`YYYY-MM-DD`).
-          example: "2026-04-01"
+          example: '2026-04-01'
         deadline:
           type: string
           format: date
           description: Target completion date (`YYYY-MM-DD`).
-          example: "2026-07-31"
+          example: '2026-07-31'
         weeks:
           type: integer
           minimum: 1
@@ -748,7 +747,7 @@ components:
         slots:
           type: array
           items:
-            $ref: "#/components/schemas/RoadmapSlot"
+            $ref: '#/components/schemas/RoadmapSlot'
           description: All scheduled day-slots — used to derive planned cumulative minutes.
 
     CalibrationStatePayload:
@@ -768,22 +767,22 @@ components:
           description: Global Bayesian pace multiplier.
           example: 0.92
         globalPosterior:
-          $ref: "#/components/schemas/BayesianPosterior"
+          $ref: '#/components/schemas/BayesianPosterior'
         roleMultipliers:
           type: object
           additionalProperties:
-            $ref: "#/components/schemas/RoleMultiplier"
+            $ref: '#/components/schemas/RoleMultiplier'
           default: {}
           description: Per-role multipliers keyed by `MaterialRole` string.
         trend:
-          $ref: "#/components/schemas/TrendAnalysis"
+          $ref: '#/components/schemas/TrendAnalysis'
         promptNeeded:
           type: boolean
           description: Whether an unresolved regime shift requires a learner prompt.
         insightsByContext:
           type: array
           items:
-            $ref: "#/components/schemas/ContextInsight"
+            $ref: '#/components/schemas/ContextInsight'
           default: []
 
     ProgressRequest:
@@ -797,18 +796,18 @@ components:
         sessions:
           type: array
           items:
-            $ref: "#/components/schemas/SessionEvent"
+            $ref: '#/components/schemas/SessionEvent'
           default: []
           description: All study sessions for this learner.
         roadmap:
-          $ref: "#/components/schemas/ProgressRoadmapInput"
+          $ref: '#/components/schemas/ProgressRoadmapInput'
         calibration:
-          $ref: "#/components/schemas/CalibrationStatePayload"
+          $ref: '#/components/schemas/CalibrationStatePayload'
         today:
           type: string
           format: date
           description: Reference date for streak and verdict calculations (`YYYY-MM-DD`).
-          example: "2026-06-13"
+          example: '2026-06-13'
 
     Material:
       type: object
@@ -823,11 +822,11 @@ components:
         id:
           type: string
           description: Unique material identifier.
-          example: "mat-001"
+          example: 'mat-001'
         title:
           type: string
           description: Display name shown in the UI.
-          example: "Linear Algebra — Gilbert Strang"
+          example: 'Linear Algebra — Gilbert Strang'
         totalMinutes:
           type: number
           format: float
@@ -835,7 +834,7 @@ components:
           description: Estimated total study time in minutes.
           example: 1200.0
         role:
-          $ref: "#/components/schemas/MaterialRole"
+          $ref: '#/components/schemas/MaterialRole'
         additionOrder:
           type: integer
           minimum: 0
@@ -856,7 +855,7 @@ components:
         materials:
           type: array
           items:
-            $ref: "#/components/schemas/Material"
+            $ref: '#/components/schemas/Material'
           minItems: 1
           description: Materials to schedule.
         weeks:
@@ -868,15 +867,15 @@ components:
           type: string
           format: date
           description: First day of the roadmap.
-          example: "2026-06-16"
+          example: '2026-06-16'
         selectedStudyDays:
           type: array
           items:
-            $ref: "#/components/schemas/DayOfWeek"
+            $ref: '#/components/schemas/DayOfWeek'
           minItems: 1
           uniqueItems: true
           description: Days of the week on which the learner studies.
-          example: ["Mon", "Tue", "Wed", "Thu", "Fri"]
+          example: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
         weekdayHours:
           type: number
           format: float
@@ -906,7 +905,7 @@ components:
           minimum: 0
           description: Zero-based week index within the roadmap.
         dayOfWeek:
-          $ref: "#/components/schemas/DayOfWeek"
+          $ref: '#/components/schemas/DayOfWeek'
         materialId:
           type: string
           nullable: true
@@ -935,11 +934,11 @@ components:
       description: Input for roadmap regeneration with pinned slots.
       properties:
         input:
-          $ref: "#/components/schemas/RoadmapGenerateRequest"
+          $ref: '#/components/schemas/RoadmapGenerateRequest'
         pins:
           type: array
           items:
-            $ref: "#/components/schemas/Pin"
+            $ref: '#/components/schemas/Pin'
           default: []
           description: Slots that must be preserved during regeneration.
 
@@ -975,17 +974,17 @@ components:
           description: Best estimate of the learner's global pace multiplier.
           example: 0.92
         globalPosterior:
-          $ref: "#/components/schemas/BayesianPosterior"
+          $ref: '#/components/schemas/BayesianPosterior'
         roleMultipliers:
           type: object
           additionalProperties:
-            $ref: "#/components/schemas/RoleMultiplier"
+            $ref: '#/components/schemas/RoleMultiplier'
           description: |
             Per-role posterior multipliers keyed by `MaterialRole` string.
             Only roles with ≥ 3 active sessions are included; others fall back
             to `globalMultiplier`.
         trend:
-          $ref: "#/components/schemas/TrendAnalysis"
+          $ref: '#/components/schemas/TrendAnalysis'
         promptNeeded:
           type: boolean
           description: |
@@ -995,7 +994,7 @@ components:
         insightsByContext:
           type: array
           items:
-            $ref: "#/components/schemas/ContextInsight"
+            $ref: '#/components/schemas/ContextInsight'
           description: |
             Role × time-of-day insights.  Empty array until each bucket
             accumulates ≥ 3 active sessions.
@@ -1017,7 +1016,7 @@ components:
           type: string
           format: date
         timeOfDay:
-          $ref: "#/components/schemas/TimeOfDay"
+          $ref: '#/components/schemas/TimeOfDay'
         sessionTitle:
           type: string
           description: Display title (empty string when unavailable from the session array).
@@ -1041,7 +1040,7 @@ components:
         sessions:
           type: array
           items:
-            $ref: "#/components/schemas/PromptSession"
+            $ref: '#/components/schemas/PromptSession'
           description: Sessions around the most recent CUSUM breakpoint.
         currentPace:
           type: number
@@ -1151,17 +1150,17 @@ components:
         planned:
           type: array
           items:
-            $ref: "#/components/schemas/CumulativePoint"
+            $ref: '#/components/schemas/CumulativePoint'
           description: Planned cumulative minutes — one point per day that has a roadmap slot.
         actual:
           type: array
           items:
-            $ref: "#/components/schemas/CumulativePoint"
+            $ref: '#/components/schemas/CumulativePoint'
           description: Actual cumulative minutes logged — one point per day with sessions.
         gpCurve:
           type: array
           items:
-            $ref: "#/components/schemas/GPPoint"
+            $ref: '#/components/schemas/GPPoint'
           description: |
             GP posterior curve from day 0 to `deadline + 14 days`.
             Covers both fitted (past) and extrapolated (future) regions.
@@ -1225,8 +1224,8 @@ components:
             format: float
           description: Minutes studied per calendar day, keyed by `YYYY-MM-DD`.
           example:
-            "2026-06-09": 55.0
-            "2026-06-11": 90.0
+            '2026-06-09': 55.0
+            '2026-06-11': 90.0
         materialsTouched:
           type: array
           items:
@@ -1259,7 +1258,7 @@ components:
           description: Hours studied this week, rounded to 1 decimal place.
           example: 4.5
         verdict:
-          $ref: "#/components/schemas/Verdict"
+          $ref: '#/components/schemas/Verdict'
         daysWithActivity:
           type: integer
           minimum: 0
@@ -1288,7 +1287,7 @@ components:
           oneOf:
             - type: integer
               minimum: 0
-            - type: "null"
+            - type: 'null'
           description: |
             How many calendar days the projected finish exceeds the deadline.
             `null` when `projection.finishDate` is unavailable (e.g. no sessions yet,
@@ -1325,7 +1324,7 @@ components:
         grid:
           type: array
           items:
-            $ref: "#/components/schemas/DayCell"
+            $ref: '#/components/schemas/DayCell'
           minItems: 7
           maxItems: 7
           description: |
@@ -1351,7 +1350,7 @@ components:
           oneOf:
             - type: string
               format: date
-            - type: "null"
+            - type: 'null'
           description: |
             Projected completion date, or `null` when the GP mean hasn't crossed
             `totalPlannedMinutes` within the curve window (deadline + 14 days).
@@ -1363,7 +1362,7 @@ components:
                 format: date
               minItems: 2
               maxItems: 2
-            - type: "null"
+            - type: 'null'
           description: |
             `[optimisticDate, pessimisticDate]`, or `null` when either bound
             cannot be determined.
@@ -1387,11 +1386,11 @@ components:
         learner dashboard (streak, burn-up chart, verdict, weekly stats, etc.).
       properties:
         streak:
-          $ref: "#/components/schemas/StreakData"
+          $ref: '#/components/schemas/StreakData'
         burnUp:
-          $ref: "#/components/schemas/BurnUpData"
+          $ref: '#/components/schemas/BurnUpData'
         projection:
-          $ref: "#/components/schemas/Projection"
+          $ref: '#/components/schemas/Projection'
         totalMinutes:
           type: number
           format: float
@@ -1414,23 +1413,23 @@ components:
             Capped at 100 to avoid over-reporting.
           example: 46.7
         verdict:
-          $ref: "#/components/schemas/Verdict"
+          $ref: '#/components/schemas/Verdict'
         driftPastDeadline:
           type: boolean
-          description: "`true` when `projection.finishDate > roadmap.deadline`."
+          description: '`true` when `projection.finishDate > roadmap.deadline`.'
         upNext:
           oneOf:
-            - $ref: "#/components/schemas/RoadmapSlot"
-            - type: "null"
+            - $ref: '#/components/schemas/RoadmapSlot'
+            - type: 'null'
           description: |
             The next unlogged roadmap slot with `date >= today`, or `null`
             when all upcoming slots have corresponding sessions.
         weeklyStats:
-          $ref: "#/components/schemas/WeeklyStats"
+          $ref: '#/components/schemas/WeeklyStats'
         weekSummaryForNarrative:
-          $ref: "#/components/schemas/WeekSummaryForNarrative"
+          $ref: '#/components/schemas/WeekSummaryForNarrative'
         replanContext:
-          $ref: "#/components/schemas/ReplanContext"
+          $ref: '#/components/schemas/ReplanContext'
 
     RoadmapOutput:
       type: object
@@ -1459,7 +1458,7 @@ components:
               slots:
                 type: array
                 items:
-                  $ref: "#/components/schemas/RoadmapSlot"
+                  $ref: '#/components/schemas/RoadmapSlot'
                 description: Day-slots allocated within this week.
         warnings:
           type: array
@@ -1484,7 +1483,7 @@ components:
             Echo of the `pins` map from a regenerate request — confirms which slots
             were preserved.
           additionalProperties:
-            $ref: "#/components/schemas/Pin"
+            $ref: '#/components/schemas/Pin'
 
     # ── Error schemas ─────────────────────────────────────────────────────────
 
@@ -1508,15 +1507,15 @@ components:
                   oneOf:
                     - type: string
                     - type: integer
-                example: ["body", "sessions", 0, "plannedMinutes"]
+                example: ['body', 'sessions', 0, 'plannedMinutes']
               msg:
                 type: string
                 description: Human-readable description of the validation failure.
-                example: "Input should be a valid number"
+                example: 'Input should be a valid number'
               type:
                 type: string
                 description: Pydantic error type identifier.
-                example: "float_type"
+                example: 'float_type'
 
   responses:
     ValidationError:
@@ -1524,12 +1523,12 @@ components:
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/ValidationError"
+            $ref: '#/components/schemas/ValidationError'
           example:
             detail:
-              - loc: ["body", "today"]
-                msg: "Field required"
-                type: "missing"
-              - loc: ["body", "roadmap", "slots", 0, "plannedMinutes"]
-                msg: "Input should be a valid number"
-                type: "float_type"
+              - loc: ['body', 'today']
+                msg: 'Field required'
+                type: 'missing'
+              - loc: ['body', 'roadmap', 'slots', 0, 'plannedMinutes']
+                msg: 'Input should be a valid number'
+                type: 'float_type'

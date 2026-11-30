@@ -57,9 +57,7 @@ export interface ReviewViewModel {
   verdict: string
 }
 
-export function displayStatusOf(
-  latest: LocalAttemptRow | null,
-): QuestionDisplayStatus {
+export function displayStatusOf(latest: LocalAttemptRow | null): QuestionDisplayStatus {
   if (!latest) return 'pending'
   const grade = latest.grade ?? null
   if (!grade) return 'processing'
@@ -94,22 +92,14 @@ function familyBreakdown(groups: QuestionReviewGroup[]): FamilyStat[] {
 }
 
 function latestScores(groups: QuestionReviewGroup[]): number[] {
-  return groups.flatMap((group) =>
-    group.latest?.grade != null ? [group.latest.grade.score] : [],
-  )
+  return groups.flatMap((group) => (group.latest?.grade != null ? [group.latest.grade.score] : []))
 }
 
-function buildVerdict(
-  groups: QuestionReviewGroup[],
-  total: number,
-  graded: number,
-): string {
+function buildVerdict(groups: QuestionReviewGroup[], total: number, graded: number): string {
   if (total === 0) return 'Grading blocked · no questions scored'
   const scores = latestScores(groups)
   const mean =
-    scores.length > 0
-      ? scores.reduce((sum, score) => sum + score, 0) / scores.length
-      : null
+    scores.length > 0 ? scores.reduce((sum, score) => sum + score, 0) / scores.length : null
   const hasInFlight = groups.some(
     (group) => group.display === 'processing' || group.display === 'pending',
   )
@@ -125,10 +115,7 @@ function buildVerdict(
  * attempt rows (server-merged rows included — refreshAttempts adopts the
  * echoed answer, so restored rows mark "your pick" too).
  */
-export function buildReviewModel(
-  assessment: Assessment,
-  rows: LocalAttemptRow[],
-): ReviewViewModel {
+export function buildReviewModel(assessment: Assessment, rows: LocalAttemptRow[]): ReviewViewModel {
   const groups = assessment.questions.map((question) => groupFor(question, rows))
   const totalCount = groups.length
   const gradedCount = groups.filter((group) =>
@@ -160,9 +147,7 @@ export function buildReviewModel(
 export function deriveTimelineSeed(groups: QuestionReviewGroup[]): ReviewTimelineEntry[] {
   const rows = groups.flatMap((group) => group.attempts)
   if (rows.length === 0) return []
-  const startedAt = rows
-    .map((row) => row.submittedAt)
-    .sort((a, b) => a.localeCompare(b))[0]
+  const startedAt = rows.map((row) => row.submittedAt).sort((a, b) => a.localeCompare(b))[0]
   const grades = rows.flatMap((row) => (row.grade ? [row.grade] : []))
   const scores = latestScores(groups)
   const gradedLatest = groups.filter((group) => group.latest?.grade != null).length
@@ -184,11 +169,7 @@ export function deriveTimelineSeed(groups: QuestionReviewGroup[]): ReviewTimelin
       correctCount: groups.filter((group) => group.display === 'correct').length,
       totalCount: groups.filter((group) => group.latest != null).length,
       status:
-        gradedLatest === groups.length
-          ? 'graded'
-          : gradedLatest > 0
-            ? 'partial'
-            : 'processing',
+        gradedLatest === groups.length ? 'graded' : gradedLatest > 0 ? 'partial' : 'processing',
     },
   ]
 }

@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  buildEvidence,
-  projectionsEqual,
-  readFor,
-  selectHeadline,
-} from './feedbackModel'
+import { buildEvidence, projectionsEqual, readFor, selectHeadline } from './feedbackModel'
 import { staticFeedbackCopy } from './feedbackCopy'
 import type { FeedbackCopyInput, FeedbackState } from './types'
 import { masteryProjection } from '../../assessments/testing/fakeAssessmentClient'
@@ -85,7 +80,11 @@ describe('buildEvidence', () => {
       0.7,
     )
     expect(evidence).toHaveLength(1)
-    expect(evidence[0]).toMatchObject({ skillTag: 'Exam structure', observations: 15, read: 'clear' })
+    expect(evidence[0]).toMatchObject({
+      skillTag: 'Exam structure',
+      observations: 15,
+      read: 'clear',
+    })
   })
 })
 
@@ -113,14 +112,22 @@ describe('staticFeedbackCopy', () => {
 
   it('suggests a harder challenge when the band moves up', () => {
     const copy = staticFeedbackCopy(
-      copyInput('updated', [masteryProjection({ mastery: 0.95, n: 8 })], recommendation({ recommendedBand: 4 })),
+      copyInput(
+        'updated',
+        [masteryProjection({ mastery: 0.95, n: 8 })],
+        recommendation({ recommendedBand: 4 }),
+      ),
     )
     expect(copy.advisory).toMatch(/harder challenge/)
   })
 
   it('suggests a gentler step when the band moves down', () => {
     const copy = staticFeedbackCopy(
-      copyInput('updated', [masteryProjection({ mastery: 0.1, n: 8 })], recommendation({ recommendedBand: 2 })),
+      copyInput(
+        'updated',
+        [masteryProjection({ mastery: 0.1, n: 8 })],
+        recommendation({ recommendedBand: 2 }),
+      ),
     )
     expect(copy.advisory).toMatch(/gentler step/)
   })

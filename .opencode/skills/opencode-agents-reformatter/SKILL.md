@@ -16,6 +16,10 @@ Convert existing rule/guard markdown files into lean opencode-compatible format
 using **progressive disclosure**: fat content lives in `.opencode/rules/`, and
 `AGENTS.md` holds only lightweight `@path` references with trigger descriptions.
 
+**This repository overrides the path above.**
+Rules live in `.agents/rules/` (always loaded) and `.agents/rules/reference/` (on demand), indexed by `.agents/rules/README.agents.md`.
+Write there, not in `.opencode/rules/`, and update the index in the same change.
+
 ---
 
 ## Opencode Rules Primer

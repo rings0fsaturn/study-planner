@@ -39,7 +39,9 @@ function applyUpdate(
   return next
 }
 
-export function useMaterialLibrary(options: { includeArchived?: boolean } = {}): MaterialLibraryState {
+export function useMaterialLibrary(
+  options: { includeArchived?: boolean } = {},
+): MaterialLibraryState {
   const client: MaterialClientLike = useMaterialsClient()
   const [materials, setMaterials] = useState<MaterialRecord[] | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -92,7 +94,6 @@ export function useMaterialLibrary(options: { includeArchived?: boolean } = {}):
     error,
     live,
     reload,
-    setMaterials: (updater) =>
-      setMaterials((current) => (current ? updater(current) : current)),
+    setMaterials: (updater) => setMaterials((current) => (current ? updater(current) : current)),
   }
 }

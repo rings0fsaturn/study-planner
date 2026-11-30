@@ -11,9 +11,9 @@ export function useOnboardingNavigate() {
   const location = useLocation()
   return useCallback(
     (to: string, options?: NavigateOptions) => {
-      navigate(
+      void navigate(
         { pathname: to, search: location.search },
-        { state: location.state, ...options },
+        { state: location.state as unknown, ...options },
       )
     },
     [navigate, location.search, location.state],

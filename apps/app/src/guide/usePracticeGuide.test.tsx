@@ -182,8 +182,7 @@ describe('usePracticeGuide scoping', () => {
     const fake = new FakeGuideClient()
     fake.scriptStream([START, DELTA, DONE])
     const view = renderHook(
-      ({ qid }: { qid: string }) =>
-        usePracticeGuide({ questionId: qid, work: 'w', enabled: true }),
+      ({ qid }: { qid: string }) => usePracticeGuide({ questionId: qid, work: 'w', enabled: true }),
       { wrapper: wrapper(fake), initialProps: { qid: 'q1' } },
     )
     await act(async () => view.result.current.accept())

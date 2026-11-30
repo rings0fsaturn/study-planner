@@ -121,12 +121,27 @@ describe('BurnUpChart helpers', () => {
     })
 
     const full = buildProgressLabDateDomain(data, 'full', '2026-07-18', '2026-07-13', '2026-07-19')
-    const month = buildProgressLabDateDomain(data, 'month', '2026-07-18', '2026-07-13', '2026-07-19')
+    const month = buildProgressLabDateDomain(
+      data,
+      'month',
+      '2026-07-18',
+      '2026-07-13',
+      '2026-07-19',
+    )
     const week = buildProgressLabDateDomain(data, 'week', '2026-07-18', '2026-07-13', '2026-07-19')
 
-    expect(full.map((date) => date.toISOString().slice(0, 10))).toEqual(['2026-07-01', '2026-08-31'])
-    expect(month.map((date) => date.toISOString().slice(0, 10))).toEqual(['2026-07-11', '2026-08-09'])
-    expect(week.map((date) => date.toISOString().slice(0, 10))).toEqual(['2026-07-13', '2026-07-19'])
+    expect(full.map((date) => date.toISOString().slice(0, 10))).toEqual([
+      '2026-07-01',
+      '2026-08-31',
+    ])
+    expect(month.map((date) => date.toISOString().slice(0, 10))).toEqual([
+      '2026-07-11',
+      '2026-08-09',
+    ])
+    expect(week.map((date) => date.toISOString().slice(0, 10))).toEqual([
+      '2026-07-13',
+      '2026-07-19',
+    ])
   })
 
   it('extends only the full-plan domain past supplied finish dates', () => {
@@ -166,9 +181,18 @@ describe('BurnUpChart helpers', () => {
       finishes,
     )
 
-    expect(full.map((date) => date.toISOString().slice(0, 10))).toEqual(['2026-07-01', '2026-09-10'])
-    expect(month.map((date) => date.toISOString().slice(0, 10))).toEqual(['2026-07-11', '2026-08-09'])
-    expect(week.map((date) => date.toISOString().slice(0, 10))).toEqual(['2026-07-13', '2026-07-19'])
+    expect(full.map((date) => date.toISOString().slice(0, 10))).toEqual([
+      '2026-07-01',
+      '2026-09-10',
+    ])
+    expect(month.map((date) => date.toISOString().slice(0, 10))).toEqual([
+      '2026-07-11',
+      '2026-08-09',
+    ])
+    expect(week.map((date) => date.toISOString().slice(0, 10))).toEqual([
+      '2026-07-13',
+      '2026-07-19',
+    ])
   })
 
   it('stops planned and scenario trajectories at their supplied completion', () => {
@@ -176,18 +200,27 @@ describe('BurnUpChart helpers', () => {
       new Date('2026-07-01T00:00:00.000Z'),
       new Date('2026-07-15T00:00:00.000Z'),
     ]
-    const planned = clipPlannedPoints([
-      { date: '2026-07-01', minutes: 0 },
-      { date: '2026-07-05', minutes: 120 },
-      { date: '2026-07-10', minutes: 240 },
-      { date: '2026-07-12', minutes: 300 },
-    ], domain, 240)
-    const scenario = clipScenarioPoints([
-      { date: '2026-07-05', minutes: 90 },
-      { date: '2026-07-08', minutes: 180 },
-      { date: '2026-07-10', minutes: 260 },
-      { date: '2026-07-12', minutes: 300 },
-    ], domain, '2026-07-10', 240)
+    const planned = clipPlannedPoints(
+      [
+        { date: '2026-07-01', minutes: 0 },
+        { date: '2026-07-05', minutes: 120 },
+        { date: '2026-07-10', minutes: 240 },
+        { date: '2026-07-12', minutes: 300 },
+      ],
+      domain,
+      240,
+    )
+    const scenario = clipScenarioPoints(
+      [
+        { date: '2026-07-05', minutes: 90 },
+        { date: '2026-07-08', minutes: 180 },
+        { date: '2026-07-10', minutes: 260 },
+        { date: '2026-07-12', minutes: 300 },
+      ],
+      domain,
+      '2026-07-10',
+      240,
+    )
 
     expect(planned).toEqual([
       { date: '2026-07-01', minutes: 0 },
@@ -239,10 +272,9 @@ describe('BurnUpChart helpers', () => {
     expect(wide.filter((tick) => tick.isObserved)).toHaveLength(4)
     expect(wide.filter((tick) => tick.isObserved && tick.showLabel)).toHaveLength(4)
     expect(compact.filter((tick) => tick.isObserved)).toHaveLength(4)
-    expect(compact.filter((tick) => tick.isObserved && tick.showLabel).map((tick) => tick.dateISO)).toEqual([
-      '2026-07-01',
-      '2026-07-06',
-    ])
+    expect(
+      compact.filter((tick) => tick.isObserved && tick.showLabel).map((tick) => tick.dateISO),
+    ).toEqual(['2026-07-01', '2026-07-06'])
     expect(week.filter((tick) => tick.isObserved && tick.showLabel)).toHaveLength(4)
 
     const adjacentAnchorTicks = buildXAxisTicks(
@@ -349,7 +381,10 @@ describe('BurnUpPlot finish indicators', () => {
     const flagX = (flag: HTMLElement) => Number(flag.querySelector('circle')?.getAttribute('cx'))
     expect(flagX(plan)).toBeLessThan(flagX(forecast))
     expect(flagX(forecast)).toBeLessThan(flagX(scenario))
-    expect(screen.getByTestId('capacity-scenario-line')).toHaveAttribute('data-finish-date', '2026-07-16')
+    expect(screen.getByTestId('capacity-scenario-line')).toHaveAttribute(
+      'data-finish-date',
+      '2026-07-16',
+    )
   })
 
   it('hides goal and finish decorations when required values are missing or invalid', () => {
@@ -401,7 +436,9 @@ describe('BurnUpPlot finish indicators', () => {
     const hitArea = screen.getByTestId('crosshair-hit-area')
     const checkpoint = screen.getByTestId('checkpoint-2026-07-08')
     expect(hitArea).toHaveStyle({ pointerEvents: 'all' })
-    expect(hitArea.compareDocumentPosition(checkpoint) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(
+      hitArea.compareDocumentPosition(checkpoint) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
 
     fireEvent.mouseMove(hitArea, { clientX: 419, clientY: 150 })
 

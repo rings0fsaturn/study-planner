@@ -11,6 +11,8 @@ Before planning, editing, reviewing, or running project workflows:
 
 1. Read [`.work/STATUS.md`](.work/STATUS.md) for the current project state and active work.
 2. Read [`.agents/rules/README.agents.md`](.agents/rules/README.agents.md), then read every rule selected by its index for the task.
+   Rules directly in `.agents/rules/` are already in context.
+   Rules under `.agents/rules/reference/` are not: read the matching files by path.
 3. Read the relevant contract under [`.work/specs/`](.work/specs/) and the active task's `state.md` and `SCRATCHPAD.md` under [`.work/active/<task-id>/`](.work/active/).
 4. Inspect the live implementation and tests before relying on architecture summaries or prior-session notes.
 5. Check `git status --short`; parallel sessions share this checkout, so preserve unrelated changes and stage only the files this task changed.
@@ -23,6 +25,7 @@ If a rule or planning document conflicts with the code, verify the behavior and 
 Rules and skills for work in this checkout:
 
 - Rules: [`.agents/rules/`](.agents/rules/)
+  The files there are injected into every session; `reference/` is not, and those must be opened by path.
 - Project Local Skills: [`.agents/skills/`](.agents/skills/), [`.opencode/skills/`](.opencode/skills/)
 - Global Skills: [`~/.agents/skills/`](~/.agents/skills/)
 
@@ -169,31 +172,42 @@ pnpm dev:app
 pnpm dev:intelligence
 
 # Verification
-pnpm --filter app test --pool=forks  # full app suite; default pool flakes on 2 known WSL TZ tests
-uv run pytest # run from services/intelligence/; from the repo root it silently collects no tests
+pnpm verify --tier=commit            # what the pre-commit hook runs
+pnpm verify --tier=push              # adds the Intelligence service suite
+pnpm verify --tier=nightly           # coverage, mutation, golden parity, audits, e2e smoke
+pnpm lint                            # eslint . --max-warnings=0
 pnpm typecheck
-pnpm lint
+pnpm format                          # prettier --write .
+pnpm --filter app test --pool=forks  # app unit suite, no coverage
 pnpm test:e2e
 pnpm build
+uv run ruff check <paths>
+uv run ruff format --check <paths>
+uv run mypy packages/py-roadmap-engine/src
 ```
 
 Use the applicable runtime, Playwright, registry, Docker, and document rules before running sensitive workflows.
 Run the smallest relevant check first, then broaden verification in proportion to the change.
-No CI or git hook runs these checks yet: the agent is the guardrail, so run the scoped tests, `pnpm typecheck`, and `pnpm lint` before declaring a code change done.
+A pre-commit hook runs `pnpm verify --tier=commit` on every commit: formatting, lint, types, architecture conformance, the no-suppression check, and the unit suites.
+Run `pnpm verify --tier=push` before pushing, and `pnpm verify --tier=nightly` for coverage, mutation, golden parity, audits, and the e2e smoke.
+The tiers and their exact steps live in [`scripts/verify.mjs`](scripts/verify.mjs).
+Never pass a check by adding a suppression, skip, ignore, or focused test; `scripts/no-suppressions.mjs` fails on those. Fix the cause.
 For UI changes, verify the real browser flow at relevant desktop and mobile viewports and inspect the rendered result, console, and layout behavior.
 
 ## Stable Architecture Boundaries
 
-- Keep Supabase access behind the existing dependency-injected auth and sync boundaries.
-- Keep browser persistence local-first and isolated per signed-in user.
-- Treat the event log as the durable product history and preserve backward compatibility for existing events.
-- When a writer spreads a stored payload, write every derived optional field explicitly from the current call and delete it in the branch where it does not apply; a spread keeps stale values.
-- Keep roadmap and progress algorithms in their packages instead of duplicating them in page components.
-- Keep the React Router basename as a deployment concern and write application routes without the `/study` prefix.
-- Keep shared visual primitives in `packages/design-tokens/` and preserve the Marginalia design language.
-- Keep TypeScript and Python engine behavior aligned when a contract is implemented in both stacks.
+The stable boundaries and their reasons live in the rule files, so they have one home.
+Read the matching rule before changing one:
 
-Read the indexed rule files before changing any of these boundaries.
+| Boundary | Rule |
+|---|---|
+| Auth and Supabase access | [`20`](.agents/rules/20-auth-boundaries.agents.md) |
+| Local persistence and event history | [`30`](.agents/rules/30-eventstore-boundaries.agents.md) |
+| Sync, restore, and ownership | [`33`](.agents/rules/33-sync-boundaries.agents.md) |
+| Roadmap and progress engines | [`41`](.agents/rules/41-roadmap-engine.agents.md) |
+| Router basename | [`12`](.agents/rules/12-react-router-basename.agents.md) |
+| Shared visual primitives | [`reference/14`](.agents/rules/reference/14-design-token-package-exports.agents.md) |
+| Onboarding and booking | [`reference/40`](.agents/rules/reference/40-onboarding-flow.agents.md) |
 
 ## `.work/` Safety and Lifecycle
 

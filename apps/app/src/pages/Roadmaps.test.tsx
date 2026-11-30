@@ -24,17 +24,20 @@ vi.mock('../events/useEventStore', () => ({
 vi.mock('../sync/useSync', () => ({
   useSync: () => ({
     logEvent: mockState.logEvent,
-    syncState: { status: 'idle', lastSyncedAt: null, pendingCount: 0, lastError: null, initialRestorePending: false },
+    syncState: {
+      status: 'idle',
+      lastSyncedAt: null,
+      pendingCount: 0,
+      lastError: null,
+      initialRestorePending: false,
+    },
     forceSyncNow: vi.fn(),
   }),
 }))
 
 vi.mock('dexie-react-hooks', () => ({
-  useLiveQuery: (querier: () => unknown) => (
-    String(querier).includes('deriveRoadmapDraft')
-      ? mockState.draft
-      : mockState.events
-  ),
+  useLiveQuery: (querier: () => unknown) =>
+    String(querier).includes('deriveRoadmapDraft') ? mockState.draft : mockState.events,
 }))
 
 vi.mock('../roadmap/RoadmapCalendar', () => ({
@@ -93,7 +96,12 @@ function event(kind: string, payload: unknown, createdAt: string): Event {
 
 function LocationProbe() {
   const location = useLocation()
-  return <div data-testid="location">{location.pathname}{location.search}</div>
+  return (
+    <div data-testid="location">
+      {location.pathname}
+      {location.search}
+    </div>
+  )
 }
 
 function renderRoadmaps() {
@@ -170,9 +178,7 @@ describe('Roadmaps dashboard', () => {
   })
 
   it('enables Start plan when no roadmap is active', () => {
-    mockState.events = [
-      event('OnboardingCompleted', {}, '2026-05-01T00:00:00.000Z'),
-    ]
+    mockState.events = [event('OnboardingCompleted', {}, '2026-05-01T00:00:00.000Z')]
     mockState.draft = { title: 'Algorithms', stepReached: 3, stepLabel: 'Materials' }
 
     renderRoadmaps()
@@ -181,14 +187,15 @@ describe('Roadmaps dashboard', () => {
   })
 
   it('shows draft content only when a derived draft is present', () => {
-    mockState.events = [
-      event('OnboardingCompleted', {}, '2026-05-01T00:00:00.000Z'),
-    ]
+    mockState.events = [event('OnboardingCompleted', {}, '2026-05-01T00:00:00.000Z')]
     mockState.draft = null
 
     const { rerender } = renderRoadmaps()
     expect(screen.queryByTestId('roadmaps-draft-card')).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Plan your next roadmap' })).toHaveAttribute('href', '/onboarding?new=1')
+    expect(screen.getByRole('link', { name: 'Plan your next roadmap' })).toHaveAttribute(
+      'href',
+      '/onboarding?new=1',
+    )
 
     mockState.draft = { title: 'Algorithms', stepReached: 2, stepLabel: 'Hours' }
     rerender(
@@ -218,7 +225,10 @@ describe('Roadmaps dashboard', () => {
       expect(screen.getByTestId('roadmaps-close-prompt')).toBeInTheDocument()
     })
     expect(screen.getByText('Ready to start Algorithms?')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Start now' })).toHaveAttribute('href', '/onboarding/3?new=1')
+    expect(screen.getByRole('link', { name: 'Start now' })).toHaveAttribute(
+      'href',
+      '/onboarding/3?new=1',
+    )
     expect(mockState.logEvent).toHaveBeenCalledWith('RoadmapMarkedComplete', {
       roadmapCreatedAt: createdAt,
       resolvedAt: expect.any(String),
@@ -251,13 +261,20 @@ describe('Roadmaps dashboard', () => {
 
   it('shows an ended status and banner for an active roadmap past its deadline', () => {
     mockState.events = [
-      event('RoadmapCreated', roadmapPayload({ deadline: '2026-06-01' }), '2026-05-01T00:00:00.000Z'),
+      event(
+        'RoadmapCreated',
+        roadmapPayload({ deadline: '2026-06-01' }),
+        '2026-05-01T00:00:00.000Z',
+      ),
     ]
 
     renderRoadmaps()
 
     expect(screen.getByText('• Ended — needs review')).toBeInTheDocument()
     expect(screen.getByRole('status', { name: 'Roadmap ended' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Extend deadline' })).toHaveAttribute('href', '/replan?intent=extend')
+    expect(screen.getByRole('link', { name: 'Extend deadline' })).toHaveAttribute(
+      'href',
+      '/replan?intent=extend',
+    )
   })
 })

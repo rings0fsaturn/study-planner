@@ -54,7 +54,7 @@ def test_save_evidence_writes_json_and_markdown(tmp_path) -> None:
     import scripts.sidecar_e2e as module
     from scripts.sidecar_e2e import EVIDENCE_DIR as _REAL
 
-    module.EVIDENCE_DIR = tmp_path  # type: ignore[attr-defined]
+    module.EVIDENCE_DIR = tmp_path
     try:
         json_path, md_path = save_evidence(
             "20260817-120000",
@@ -64,7 +64,7 @@ def test_save_evidence_writes_json_and_markdown(tmp_path) -> None:
         assert json.loads(json_path.read_text())["health"]["dimensions"] == 768
         assert "## preflight" in md_path.read_text()
     finally:
-        module.EVIDENCE_DIR = _REAL  # type: ignore[attr-defined]
+        module.EVIDENCE_DIR = _REAL
 
 
 def test_cmd_sweep_parses_configs_and_aggregates(monkeypatch) -> None:
@@ -148,7 +148,7 @@ def test_material_payload_shape() -> None:
     assert payload["source"] == "sample.pdf"
     assert payload["ingestion_state"] == "pending"
     assert payload["ingestion_progress"] == 0
-    assert "content_version" in payload and payload["content_version"]
+    assert payload.get("content_version")
     assert "upload_complete_at" in payload
 
 

@@ -88,9 +88,7 @@ async function seedCache(projection: ReturnType<typeof masteryProjection>) {
   store.close()
 }
 
-async function seedSessions(
-  rows: Array<{ materialId: string; date: string }>,
-) {
+async function seedSessions(rows: Array<{ materialId: string; date: string }>) {
   const store = createEventStore(USER)
   for (const row of rows) {
     await store.append(
@@ -282,7 +280,9 @@ describe('RoadmapFeedbackSection', () => {
     await seedCache(masteryProjection({ materialId: 'mat-1', n: 4, mastery: 0.8 }))
     const client = new FakeAssessmentClient()
     client.scriptGetMastery([masteryProjection({ materialId: 'mat-1', n: 4, mastery: 0.8 })])
-    client.scriptGetLoopDecision(loopDecision({ verdict: 'suggest_replan', choice: 'suggest_replan' }))
+    client.scriptGetLoopDecision(
+      loopDecision({ verdict: 'suggest_replan', choice: 'suggest_replan' }),
+    )
     renderSection(client)
 
     await screen.findByText('Feedback refreshed')
@@ -327,7 +327,9 @@ describe('RoadmapFeedbackSection', () => {
     await seedCache(masteryProjection({ materialId: 'mat-1', n: 4, mastery: 0.8 }))
     const client = new FakeAssessmentClient()
     client.scriptGetMastery([masteryProjection({ materialId: 'mat-1', n: 4, mastery: 0.8 })])
-    client.scriptGetLoopDecision(loopDecision({ verdict: 'suggest_replan', choice: 'suggest_replan' }))
+    client.scriptGetLoopDecision(
+      loopDecision({ verdict: 'suggest_replan', choice: 'suggest_replan' }),
+    )
     renderSection(client)
 
     await screen.findByText('Feedback refreshed')

@@ -3,20 +3,20 @@
 // a "tutor leaning over your shoulder" reading. Conversational: one Socratic bubble at a
 // time, a "Go deeper" button to escalate, and a locked final gate before any worked answer.
 
-import { useEffect, useState } from 'react';
-import { EditorSurface } from './EditorSurface';
-import { KindChip, LadderDots } from './TierBits';
-import { triggerLabel } from './useHintEngine';
-import type { VariantProps } from './variant-props';
+import { useEffect, useState } from 'react'
+import { EditorSurface } from './EditorSurface'
+import { KindChip, LadderDots } from './TierBits'
+import { triggerLabel } from './useHintEngine'
+import type { VariantProps } from './variant-props'
 
-export const VARIANT_NAME = 'Anchored coach popover';
+export const VARIANT_NAME = 'Anchored coach popover'
 
 export function VariantC(props: VariantProps) {
-  const { example, engine } = props;
-  const isProse = example.id === 'written';
-  const open = engine.status !== 'idle';
-  const [activeLine, setActiveLine] = useState(example.defaultActiveLine);
-  useEffect(() => setActiveLine(example.defaultActiveLine), [example.id, example.defaultActiveLine]);
+  const { example, engine } = props
+  const isProse = example.id === 'written'
+  const open = engine.status !== 'idle'
+  const [activeLine, setActiveLine] = useState(example.defaultActiveLine)
+  useEffect(() => setActiveLine(example.defaultActiveLine), [example.id, example.defaultActiveLine])
 
   return (
     <div>
@@ -106,5 +106,5 @@ export function VariantC(props: VariantProps) {
         </div>
       )}
     </div>
-  );
+  )
 }

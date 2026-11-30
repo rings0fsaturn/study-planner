@@ -99,7 +99,7 @@ def _rate_count(target_sessions: int, target_rate: float, low: float, high: floa
     upper = int(np.floor(target_sessions * high))
     if upper < lower:
         upper = lower
-    count = int(round(target_sessions * target_rate))
+    count = round(target_sessions * target_rate)
     return max(lower, min(upper, count))
 
 

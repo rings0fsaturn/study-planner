@@ -46,9 +46,7 @@ def document_segments(extracted: ExtractedContent) -> list[TextSegment]:
     if extracted.segments:
         return list(extracted.segments)
     paragraphs = [
-        TextSegment(text=part.strip())
-        for part in extracted.text.split("\n\n")
-        if part.strip()
+        TextSegment(text=part.strip()) for part in extracted.text.split("\n\n") if part.strip()
     ]
     if len(paragraphs) > 1:
         return paragraphs

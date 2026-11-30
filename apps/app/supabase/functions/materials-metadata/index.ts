@@ -26,7 +26,10 @@ Deno.serve(async (req: Request) => {
     Deno.env.get('SUPABASE_ANON_KEY')!,
     { global: { headers: { Authorization: authHeader } } },
   )
-  const { data: { user }, error: authError } = await supabaseClient.auth.getUser()
+  const {
+    data: { user },
+    error: authError,
+  } = await supabaseClient.auth.getUser()
   if (authError || !user) {
     return Response.json(
       { type: 'error', message: 'Unauthorized' },

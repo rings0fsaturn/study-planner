@@ -11,7 +11,16 @@ import Dexie from 'dexie'
 import { EventStoreProvider } from '../../events/EventStoreProvider'
 import { AssessmentProvider } from '../../assessments/AssessmentProvider'
 import { AttemptTaker } from './AttemptTaker'
-import { FakeAssessmentClient, codingGrade, codingQuestion, predictionGrade, predictionQuestion, readyAssessment, writtenGrade, writtenQuestion } from '../../assessments/testing/fakeAssessmentClient'
+import {
+  FakeAssessmentClient,
+  codingGrade,
+  codingQuestion,
+  predictionGrade,
+  predictionQuestion,
+  readyAssessment,
+  writtenGrade,
+  writtenQuestion,
+} from '../../assessments/testing/fakeAssessmentClient'
 import type { AttemptRecord } from '../../assessments/types'
 
 vi.mock('../../lib/supabase', () => ({
@@ -52,14 +61,12 @@ describe('AttemptTaker', () => {
     scriptedGrades = new Map()
     client = new FakeAssessmentClient()
     // Submit: mint a server attemptId; record the clientAttemptId.
-    client.submitAssessmentAttempt.mockImplementation(
-      async (_assessmentId, questionId, input) => {
-        const attemptId = `att-${input.clientAttemptId}`
-        scriptedGrades.set(input.clientAttemptId, scriptedGrades.get('next') ?? gradeFor(1))
-        scriptedGrades.delete('next')
-        return { attemptId, questionId, status: 'queued', jobId: `job-${attemptId}` }
-      },
-    )
+    client.submitAssessmentAttempt.mockImplementation(async (_assessmentId, questionId, input) => {
+      const attemptId = `att-${input.clientAttemptId}`
+      scriptedGrades.set(input.clientAttemptId, scriptedGrades.get('next') ?? gradeFor(1))
+      scriptedGrades.delete('next')
+      return { attemptId, questionId, status: 'queued', jobId: `job-${attemptId}` }
+    })
     // Read: return graded records for every submitted clientAttemptId.
     client.listAssessmentAttempts.mockImplementation(async () => {
       const records: AttemptRecord[] = []
@@ -113,10 +120,9 @@ describe('AttemptTaker', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }))
     })
-    await waitFor(
-      () => expect(screen.getByText(/Score 1\.00/)).toBeInTheDocument(),
-      { timeout: 6000 },
-    )
+    await waitFor(() => expect(screen.getByText(/Score 1\.00/)).toBeInTheDocument(), {
+      timeout: 6000,
+    })
     expect(screen.getByText(/Strategic Planning: correct/)).toBeInTheDocument()
     expect(screen.getByText('Correct.')).toBeInTheDocument()
     expect(screen.getByText(/Attempt history \(1\)/)).toBeInTheDocument()
@@ -133,10 +139,9 @@ describe('AttemptTaker', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }))
     })
-    await waitFor(
-      () => expect(screen.getByText(/Score 0\.00/)).toBeInTheDocument(),
-      { timeout: 6000 },
-    )
+    await waitFor(() => expect(screen.getByText(/Score 0\.00/)).toBeInTheDocument(), {
+      timeout: 6000,
+    })
     expect(screen.getByText('Not correct.')).toBeInTheDocument()
   })
 })
@@ -224,12 +229,13 @@ describe('AttemptTaker written (#41)', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }))
     })
 
-    await waitFor(
-      () => expect(screen.getByText(/Score 0\.75 · correct/)).toBeInTheDocument(),
-      { timeout: 6000 },
-    )
+    await waitFor(() => expect(screen.getByText(/Score 0\.75 · correct/)).toBeInTheDocument(), {
+      timeout: 6000,
+    })
     // The written answer shape rides the wire; no objective keys are invented.
-    expect(writtenClient.submitAssessmentAttempt.mock.calls[0][2].answer).toEqual({ text: WRITTEN_TEXT })
+    expect(writtenClient.submitAssessmentAttempt.mock.calls[0][2].answer).toEqual({
+      text: WRITTEN_TEXT,
+    })
     // A written grade carries no publicFeedback, so the rubric explanation surfaces.
     expect(
       screen.getByText('You named both running estimates; the early-step mechanism is implied.'),
@@ -327,10 +333,9 @@ describe('AttemptTaker coding (#42)', () => {
     await screen.findByRole('textbox', { name: 'Your code' })
     fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }))
 
-    await waitFor(
-      () => expect(screen.getByText(/Grading in the sandbox/)).toBeInTheDocument(),
-      { timeout: 6000 },
-    )
+    await waitFor(() => expect(screen.getByText(/Grading in the sandbox/)).toBeInTheDocument(), {
+      timeout: 6000,
+    })
     const answer = codingClient.submitAssessmentAttempt.mock.calls[0][2].answer
     expect(answer).toMatchObject({ language: 'python' })
     expect(answer).toHaveProperty('source')

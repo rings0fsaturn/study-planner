@@ -42,7 +42,8 @@ export function summaryStats(reviewed: PracticeRunProblem[], total: number): Sum
     graded: graded.length,
     correct: graded.filter((problem) => problem.group?.latest?.grade?.correct).length,
     failed: failed.length,
-    meanScore: scores.length > 0 ? scores.reduce((sum, score) => sum + score, 0) / scores.length : null,
+    meanScore:
+      scores.length > 0 ? scores.reduce((sum, score) => sum + score, 0) / scores.length : null,
   }
 }
 

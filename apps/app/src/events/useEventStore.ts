@@ -1,9 +1,9 @@
-import { useEventStoreContext } from './EventStoreProvider';
+import { useEventStoreContext } from './EventStoreProvider'
 
 export function useEventStore() {
-  const { eventStore, ready } = useEventStoreContext();
+  const { eventStore, ready } = useEventStoreContext()
   if (!ready || !eventStore) {
-    throw new Error('useEventStore called without an active user session');
+    throw new Error('useEventStore called without an active user session')
   }
-  return eventStore;
+  return eventStore
 }

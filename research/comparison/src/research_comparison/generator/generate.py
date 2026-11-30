@@ -19,7 +19,11 @@ from research_comparison.generator.capacity import (
     sample_study_days,
 )
 from research_comparison.generator.effects import delta_deadline, phi_fatigue, trend_multiplier
-from research_comparison.generator.materials import Material, sample_chunk_minutes, sample_material_mix
+from research_comparison.generator.materials import (
+    Material,
+    sample_chunk_minutes,
+    sample_material_mix,
+)
 from research_comparison.generator.noise import apply_lognormal_ar1
 from research_comparison.generator.pace import latent_base
 from research_comparison.generator.reality import (
@@ -164,7 +168,7 @@ def _bounded_count(target_sessions: int, target_rate: float, low: float, high: f
     upper = int(np.floor(target_sessions * high))
     if upper < lower:
         upper = lower
-    count = int(round(target_sessions * target_rate))
+    count = round(target_sessions * target_rate)
     return max(lower, min(upper, count))
 
 
@@ -182,7 +186,9 @@ def _interruption_indices(
         INTERRUPTION_RATE_RANGE[1],
     )
     count = min(target_sessions, count)
-    return {int(value) for value in rng.choice(np.arange(target_sessions), size=count, replace=False)}
+    return {
+        int(value) for value in rng.choice(np.arange(target_sessions), size=count, replace=False)
+    }
 
 
 def _material_for_progress(
@@ -680,9 +686,10 @@ def generate_dataset(
 
     learners_path = dataset_dir / "learners.jsonl"
     sidecars_path = dataset_dir / "sidecars.jsonl"
-    with learners_path.open("w", encoding="utf-8") as learner_file, sidecars_path.open(
-        "w", encoding="utf-8"
-    ) as sidecar_file:
+    with (
+        learners_path.open("w", encoding="utf-8") as learner_file,
+        sidecars_path.open("w", encoding="utf-8") as sidecar_file,
+    ):
         learner_index = 0
         for seed in selected_seeds:
             for band in selected_bands:
@@ -730,9 +737,7 @@ def generate_dataset(
                             + "\n"
                         )
                         ground_truth = {
-                            key: value
-                            for key, value in asdict(truth).items()
-                            if value is not None
+                            key: value for key, value in asdict(truth).items() if value is not None
                         }
                         sidecar_file.write(
                             json.dumps(

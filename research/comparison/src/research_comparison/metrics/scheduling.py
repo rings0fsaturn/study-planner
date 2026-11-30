@@ -72,11 +72,7 @@ def winner_by_material_mix(rows: list[dict[str, Any]]) -> dict[str, dict[str, An
     ]
     for material_mix in sorted({row["material_mix"] for row in deployable_rows}):
         candidates = sorted(
-            {
-                row["candidate"]
-                for row in deployable_rows
-                if row["material_mix"] == material_mix
-            }
+            {row["candidate"] for row in deployable_rows if row["material_mix"] == material_mix}
         )
         scores: dict[str, dict[str, float]] = {}
         for candidate in candidates:

@@ -320,8 +320,7 @@ def reveal_guide(
     # D-05: the attempt must belong to *this* question, not merely to a sibling
     # question that shares the assessment.
     if not any(
-        str(row.get("id") or "") == attempt_id
-        and str(row.get("question_id") or "") == question_id
+        str(row.get("id") or "") == attempt_id and str(row.get("question_id") or "") == question_id
         for row in attempts
     ):
         return service_error(

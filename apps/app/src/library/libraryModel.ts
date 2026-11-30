@@ -14,10 +14,7 @@ import {
   PRACTICE_RUN_STARTED,
 } from '../events/EventStore'
 import type { LocalAttemptRow } from '../assessments/attemptFlow'
-import type {
-  Assessment,
-  AssessmentFormat,
-} from '../assessments/types'
+import type { Assessment, AssessmentFormat } from '../assessments/types'
 import type {
   AssessmentCreatedPayload,
   AssessmentDeletedPayload,
@@ -25,10 +22,7 @@ import type {
   PracticeRunStartedPayload,
 } from '../sync/types'
 import { buildReviewModel } from '../pages/assessments/review/reviewModel'
-import {
-  buildPracticeRunModel,
-  isGraded,
-} from '../pages/practice/practiceRunModel'
+import { buildPracticeRunModel, isGraded } from '../pages/practice/practiceRunModel'
 
 export interface AssessmentPointer {
   assessmentId: string
@@ -60,12 +54,7 @@ export interface AssessmentRow {
 }
 
 export type PracticeRunRowState =
-  | 'completed'
-  | 'abandoned'
-  | 'failed'
-  | 'generating'
-  | 'in-progress'
-  | 'unavailable'
+  'completed' | 'abandoned' | 'failed' | 'generating' | 'in-progress' | 'unavailable'
 
 export interface PracticeRunRow {
   runId: string
@@ -87,7 +76,12 @@ function payloadOf<T>(event: Event): T {
   return event.payload as unknown as T
 }
 
-function compareNewest(aCreatedAt: string, aId: number | undefined, bCreatedAt: string, bId: number | undefined): number {
+function compareNewest(
+  aCreatedAt: string,
+  aId: number | undefined,
+  bCreatedAt: string,
+  bId: number | undefined,
+): number {
   if (aCreatedAt !== bCreatedAt) return aCreatedAt < bCreatedAt ? 1 : -1
   return (bId ?? 0) - (aId ?? 0)
 }
@@ -129,7 +123,10 @@ export function listAssessmentPointers(
       createdAt: event.createdAt,
     }
     const previous = latest.get(candidate.assessmentId)
-    if (!previous || compareNewest(previous.pointer.createdAt, previous.eventId, candidate.createdAt, event.id) > 0) {
+    if (
+      !previous ||
+      compareNewest(previous.pointer.createdAt, previous.eventId, candidate.createdAt, event.id) > 0
+    ) {
       latest.set(candidate.assessmentId, { pointer: candidate, eventId: event.id })
     }
   }
@@ -154,7 +151,10 @@ export function listPracticeRunEntries(
   options?: { materialId?: string },
 ): PracticeRunEntry[] {
   const startedByRun = new Map<string, { started: PracticeRunStartedPayload; startedAt: string }>()
-  const finishedByRun = new Map<string, { finished: PracticeRunFinishedPayload; finishedAt: string }>()
+  const finishedByRun = new Map<
+    string,
+    { finished: PracticeRunFinishedPayload; finishedAt: string }
+  >()
   for (const event of events) {
     if (event.kind === PRACTICE_RUN_STARTED) {
       const payload = payloadOf<PracticeRunStartedPayload>(event)
@@ -177,7 +177,13 @@ export function listPracticeRunEntries(
     if (options?.materialId && !started.materialIds.includes(options.materialId)) continue
     entries.push({ started, finished: finishedByRun.get(runId)?.finished ?? null, startedAt })
   }
-  return entries.sort((a, b) => (a.startedAt < b.startedAt ? 1 : a.startedAt > b.startedAt ? -1 : a.started.runId.localeCompare(b.started.runId)))
+  return entries.sort((a, b) =>
+    a.startedAt < b.startedAt
+      ? 1
+      : a.startedAt > b.startedAt
+        ? -1
+        : a.started.runId.localeCompare(b.started.runId),
+  )
 }
 
 function familyOf(assessment: Assessment): AssessmentFormat | null {
@@ -254,8 +260,11 @@ export function buildAssessmentRow(input: {
     }
   }
   const review = buildReviewModel(assessment, attempts)
-  const scores = review.groups.flatMap((group) => (group.latest?.grade != null ? [group.latest.grade.score] : []))
-  const score = scores.length > 0 ? scores.reduce((sum, value) => sum + value, 0) / scores.length : null
+  const scores = review.groups.flatMap((group) =>
+    group.latest?.grade != null ? [group.latest.grade.score] : [],
+  )
+  const score =
+    scores.length > 0 ? scores.reduce((sum, value) => sum + value, 0) / scores.length : null
   return {
     ...shared,
     createdAt,
@@ -309,7 +318,11 @@ export function buildPracticeRunRow(input: {
   })
   if (ungradedFailed) {
     const envelope = assessments[ungradedFailed.number - 1]
-    return { ...base, state: 'failed', failedReason: envelope ? warningReasonOf(envelope.warnings) : null }
+    return {
+      ...base,
+      state: 'failed',
+      failedReason: envelope ? warningReasonOf(envelope.warnings) : null,
+    }
   }
   const ungradedOpen = model.problems.some((problem) => {
     if (isGraded(problem)) return false
@@ -338,14 +351,22 @@ export function orderAssessmentRows(rows: AssessmentRow[]): AssessmentRow[] {
 }
 
 /** Resume (in-progress + generating + unavailable) then history, newest first. */
-export function splitRunRows(rows: PracticeRunRow[]): { resume: PracticeRunRow[]; history: PracticeRunRow[] } {
+export function splitRunRows(rows: PracticeRunRow[]): {
+  resume: PracticeRunRow[]
+  history: PracticeRunRow[]
+} {
   const byNewest = (a: PracticeRunRow, b: PracticeRunRow) =>
     a.startedAt < b.startedAt ? 1 : a.startedAt > b.startedAt ? -1 : a.runId.localeCompare(b.runId)
   const resume = rows
-    .filter((row) => row.state === 'in-progress' || row.state === 'generating' || row.state === 'unavailable')
+    .filter(
+      (row) =>
+        row.state === 'in-progress' || row.state === 'generating' || row.state === 'unavailable',
+    )
     .sort(byNewest)
   const history = rows
-    .filter((row) => row.state === 'completed' || row.state === 'abandoned' || row.state === 'failed')
+    .filter(
+      (row) => row.state === 'completed' || row.state === 'abandoned' || row.state === 'failed',
+    )
     .sort(byNewest)
   return { resume, history }
 }

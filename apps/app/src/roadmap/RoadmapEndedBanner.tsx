@@ -22,7 +22,9 @@ export function RoadmapEndedBanner({
     <section className="roadmap-ended-banner" role="status" aria-label="Roadmap ended">
       <div className="roadmap-ended-copy">
         <div className="mono-caps">Plan ended</div>
-        <p>Your plan &apos;{entry.title}&apos; reached its end date on {endDate}.</p>
+        <p>
+          Your plan &apos;{entry.title}&apos; reached its end date on {endDate}.
+        </p>
       </div>
       <div className="roadmap-ended-actions">
         <button className="btn btn-secondary" type="button" onClick={onMarkComplete}>

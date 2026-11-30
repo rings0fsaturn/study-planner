@@ -9,7 +9,7 @@ export function RequireOnboarding({ children }: { children: ReactNode }) {
 
   if (events === undefined) return null
 
-  const hasCompleted = events.some(e => e.kind === 'OnboardingCompleted')
+  const hasCompleted = events.some((e) => e.kind === 'OnboardingCompleted')
   if (!hasCompleted) {
     return <Navigate to="/onboarding/1" replace />
   }

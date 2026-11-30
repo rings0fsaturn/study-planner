@@ -90,7 +90,7 @@ No Dexie schema change is needed: the plan reuses existing event kinds only (no 
 - Assessment/generation contract - `.agents/rules/42-assessment-and-practice-generation.agents.md`
 - Roadmap engine rules - `.agents/rules/41-roadmap-engine.agents.md`
 - Event/sync boundaries - `.agents/rules/30-eventstore-boundaries.agents.md`, `.agents/rules/33-sync-boundaries.agents.md`
-- Live-E2E authoring - `.agents/rules/16-live-e2e-authoring.agents.md`
+- Live-E2E authoring - `.agents/rules/reference/16-live-e2e-authoring.agents.md`
 - Logging/tracing (rule 17: no `console.*` in `apps/app/src` outside `lib/logger.ts`; `X-Request-ID` on every intelligence call)
 
 ## Decisions log
@@ -701,6 +701,6 @@ Delete the new files and `plan/evidence/` artifacts. Live histories stay intact 
 - Loop builders - `apps/app/src/roadmap/feedback/useLoopDecision.ts`
 - Event/sync payloads - `apps/app/src/sync/types.ts`, `apps/app/src/session/types.ts`, `apps/app/src/events/EventStore.ts`
 - Engines (read-only consumers) - `packages/progress/src/index.ts`, `packages/roadmap-engine/src/index.ts`
-- Test-login credential pattern (env-gated, never committed) - `.agents/rules/16-live-e2e-authoring.agents.md`
+- Test-login credential pattern (env-gated, never committed) - `.agents/rules/reference/16-live-e2e-authoring.agents.md`
 - Managed runtime + log join - `.agents/rules/10-runtime-and-e2e.agents.md`
 - Skill protocol source - `.agents/skills/write-implementation-plan/SKILL.md`

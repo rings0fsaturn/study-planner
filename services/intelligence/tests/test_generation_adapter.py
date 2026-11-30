@@ -472,9 +472,11 @@ def test_stream_400_effort_message_is_unsupported_request_no_retry(
     stream_fake._streams.append(
         _status_error(400, "reasoning effort not supported by this model tier")
     )
-    with caplog.at_level(logging.WARNING, logger="generation.openrouter"):
-        with pytest.raises(GenerationStreamError) as excinfo:
-            list(_client().stream_text([{"role": "user", "content": "hi"}]))
+    with (
+        caplog.at_level(logging.WARNING, logger="generation.openrouter"),
+        pytest.raises(GenerationStreamError) as excinfo,
+    ):
+        list(_client().stream_text([{"role": "user", "content": "hi"}]))
     assert excinfo.value.code == "unsupported_request"
     assert len(stream_fake.calls) == 1
     assert [r for r in caplog.records if "terminal 400" in r.getMessage()] == []
@@ -540,11 +542,11 @@ def test_stream_terminal_400_logs_provider_details(
     stream_fake._streams.append(
         _status_error(400, "Error code: 400 - Provider returned error", body=_provider_body())
     )
-    with caplog.at_level(logging.WARNING, logger="generation.openrouter"):
-        with pytest.raises(GenerationStreamError) as excinfo:
-            list(
-                _client().stream_text([{"role": "user", "content": "hi"}], correlation_id="corr-9")
-            )
+    with (
+        caplog.at_level(logging.WARNING, logger="generation.openrouter"),
+        pytest.raises(GenerationStreamError) as excinfo,
+    ):
+        list(_client().stream_text([{"role": "user", "content": "hi"}], correlation_id="corr-9"))
     assert excinfo.value.code == "provider_error"
     assert len(stream_fake.calls) == 2
     assert "Sail Research" in caplog.text

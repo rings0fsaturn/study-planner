@@ -14,17 +14,13 @@ export interface RegimeShiftResult {
   cusumState: { upper: number; lower: number }
 }
 
-export function runCUSUM(
-  paceRatios: number[],
-  referenceMean: number,
-  std: number,
-): CUSUMResult {
+export function runCUSUM(paceRatios: number[], referenceMean: number, std: number): CUSUMResult {
   const n = paceRatios.length
   if (n < 3) {
     return {
       breakpoints: [],
-      upperAccumulator: new Array(n).fill(0),
-      lowerAccumulator: new Array(n).fill(0),
+      upperAccumulator: new Array<number>(n).fill(0),
+      lowerAccumulator: new Array<number>(n).fill(0),
     }
   }
 
@@ -32,8 +28,8 @@ export function runCUSUM(
   const k = CUSUM_SLACK_FACTOR * effectiveStd
   const h = CUSUM_THRESHOLD_FACTOR * effectiveStd
 
-  const upperAccumulator: number[] = new Array(n)
-  const lowerAccumulator: number[] = new Array(n)
+  const upperAccumulator = new Array<number>(n)
+  const lowerAccumulator = new Array<number>(n)
   const breakpoints: number[] = []
 
   let currentRef = referenceMean
@@ -75,9 +71,7 @@ export function detectRegimeShifts(
     }
   }
 
-  const paceRatios = activeSessions.map(
-    (s) => s.activeMinutes! / calibrationDenominator(s)!,
-  )
+  const paceRatios = activeSessions.map((s) => s.activeMinutes! / calibrationDenominator(s)!)
 
   const mean = paceRatios.reduce((s, r) => s + r, 0) / paceRatios.length
   const sumSq = paceRatios.reduce((s, r) => s + (r - mean) ** 2, 0)
@@ -86,22 +80,15 @@ export function detectRegimeShifts(
   let referenceMean = posteriorMean
 
   // Handle recalibration resolutions
-  const lastResolution = resolutions.length > 0
-    ? resolutions[resolutions.length - 1]
-    : null
+  const lastResolution = resolutions.length > 0 ? resolutions[resolutions.length - 1] : null
 
   if (lastResolution) {
     if (lastResolution.resolution === 'acknowledged') {
       const resolvedTime = new Date(lastResolution.resolvedAt).getTime()
-      const sessionsAfter = activeSessions.filter(
-        (s) => new Date(s.date).getTime() > resolvedTime,
-      )
+      const sessionsAfter = activeSessions.filter((s) => new Date(s.date).getTime() > resolvedTime)
       if (sessionsAfter.length > 0) {
-        const afterRatios = sessionsAfter.map(
-          (s) => s.activeMinutes! / calibrationDenominator(s)!,
-        )
-        referenceMean =
-          afterRatios.reduce((s, r) => s + r, 0) / afterRatios.length
+        const afterRatios = sessionsAfter.map((s) => s.activeMinutes! / calibrationDenominator(s)!)
+        referenceMean = afterRatios.reduce((s, r) => s + r, 0) / afterRatios.length
       }
     }
   }
@@ -111,9 +98,8 @@ export function detectRegimeShifts(
   // Determine if prompt is needed:
   // prompt is needed if CUSUM is currently in alarm state (not just historical breakpoints)
   // and no unresolved resolution exists after the last breakpoint
-  const lastBreakpoint = result.breakpoints.length > 0
-    ? result.breakpoints[result.breakpoints.length - 1]
-    : null
+  const lastBreakpoint =
+    result.breakpoints.length > 0 ? result.breakpoints[result.breakpoints.length - 1] : null
 
   let promptNeeded = false
   if (lastBreakpoint !== null) {
@@ -121,11 +107,10 @@ export function detectRegimeShifts(
       promptNeeded = true
     } else {
       const resolvedTime = new Date(lastResolution.resolvedAt).getTime()
+      // breakpoints index into paceRatios, which has one entry per active session
       const breakpointSession = activeSessions[lastBreakpoint]
-      if (breakpointSession) {
-        const breakpointTime = new Date(breakpointSession.date).getTime()
-        promptNeeded = breakpointTime > resolvedTime
-      }
+      const breakpointTime = new Date(breakpointSession.date).getTime()
+      promptNeeded = breakpointTime > resolvedTime
     }
   }
 

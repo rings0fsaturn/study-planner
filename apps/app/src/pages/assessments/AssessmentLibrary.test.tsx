@@ -101,8 +101,14 @@ function renderLibrary(
           <AssessmentProvider client={assessments}>
             <Routes>
               <Route path="/assessments" element={<AssessmentLibrary />} />
-              <Route path="/assessments/:assessmentId" element={<div data-testid="assessment-detail" />} />
-              <Route path="/materials/:materialId/assessments/new" element={<div data-testid="new-run" />} />
+              <Route
+                path="/assessments/:assessmentId"
+                element={<div data-testid="assessment-detail" />}
+              />
+              <Route
+                path="/materials/:materialId/assessments/new"
+                element={<div data-testid="new-run" />}
+              />
               <Route path="/materials" element={<div data-testid="library-page" />} />
             </Routes>
           </AssessmentProvider>
@@ -120,7 +126,9 @@ function renderLibraryWithAccountSwitch(
     const [userId, setUserId] = useState(USER)
     return (
       <div>
-        <button type="button" onClick={() => setUserId(USER2)}>switch-user</button>
+        <button type="button" onClick={() => setUserId(USER2)}>
+          switch-user
+        </button>
         <EventStoreProvider userId={userId}>
           <MaterialsProvider client={materials}>
             <AssessmentProvider client={assessments}>
@@ -164,9 +172,13 @@ describe('AssessmentLibrary', () => {
   })
 
   it('renders ready cards with title, meta, tag, and score', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
+    ])
     const assessments = new FakeAssessmentClient()
-    assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockResolvedValue(
+      readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }),
+    )
     assessments.listAssessmentAttempts.mockResolvedValue([
       attemptRecord({
         assessmentId: 'a-1',
@@ -190,12 +202,17 @@ describe('AssessmentLibrary', () => {
   })
 
   it('paints cached rows with a refreshing indicator until revalidation lands', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
+    ])
     await seedCached([readyAssessment({ id: 'a-1', materialIds: ['mat-1'] })])
     const assessments = new FakeAssessmentClient()
     let release: ((assessment: Assessment) => void) | null = null
     assessments.getAssessment.mockImplementation(
-      () => new Promise<Assessment>((resolve) => { release = resolve }),
+      () =>
+        new Promise<Assessment>((resolve) => {
+          release = resolve
+        }),
     )
     assessments.listAssessmentAttempts.mockResolvedValue([])
     renderLibrary(assessments, new FakeMaterialClient([material('mat-1', 'OS')]))
@@ -208,7 +225,9 @@ describe('AssessmentLibrary', () => {
   })
 
   it('keeps the skeleton without a refreshing indicator when nothing is cached', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
+    ])
     const assessments = new FakeAssessmentClient()
     assessments.getAssessment.mockImplementation(() => new Promise<never>(() => {}))
     assessments.listAssessmentAttempts.mockResolvedValue([])
@@ -218,7 +237,9 @@ describe('AssessmentLibrary', () => {
   })
 
   it('shows a neutral title placeholder while titles are still loading', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
+    ])
     await seedCached([readyAssessment({ id: 'a-1', materialIds: ['mat-1'] })])
     const assessments = new FakeAssessmentClient()
     assessments.getAssessment.mockImplementation(() => new Promise<never>(() => {}))
@@ -240,7 +261,9 @@ describe('AssessmentLibrary', () => {
   })
 
   it('shows generating rows with dots, N of M ready, and a working retry', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-g', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-g', materialIds: ['mat-1'] } },
+    ])
     const assessments = new FakeAssessmentClient()
     assessments.getAssessment.mockResolvedValue(
       readyAssessment({
@@ -282,7 +305,9 @@ describe('AssessmentLibrary', () => {
   })
 
   it('shows failed rows with the server reason verbatim and a fresh-run link', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-f', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-f', materialIds: ['mat-1'] } },
+    ])
     const assessments = new FakeAssessmentClient()
     assessments.getAssessment.mockResolvedValue(
       readyAssessment({
@@ -303,7 +328,9 @@ describe('AssessmentLibrary', () => {
   })
 
   it('marks unreadable uncached rows unavailable with no action but a focusable card', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-x', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-x', materialIds: ['mat-1'] } },
+    ])
     const assessments = new FakeAssessmentClient()
     assessments.getAssessment.mockRejectedValue(new Error('offline'))
     assessments.listAssessmentAttempts.mockResolvedValue([])
@@ -324,21 +351,29 @@ describe('AssessmentLibrary', () => {
   })
 
   it('shows an error banner with a working retry when hydration fails', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
+    ])
     const assessments = new FakeAssessmentClient()
     assessments.getAssessment.mockRejectedValue(new Error('offline'))
     assessments.listAssessmentAttempts.mockResolvedValue([])
     renderLibrary(assessments, new FakeMaterialClient([material('mat-1', 'OS')]))
     expect(await screen.findByRole('alert')).toBeInTheDocument()
-    assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockResolvedValue(
+      readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }),
+    )
     fireEvent.click(screen.getByRole('button', { name: /Retry/i }))
     await waitFor(() => expect(screen.getByText('Ready')).toBeInTheDocument())
   })
 
   it('opens the shipped detail route from the card title link', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
+    ])
     const assessments = new FakeAssessmentClient()
-    assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockResolvedValue(
+      readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }),
+    )
     assessments.listAssessmentAttempts.mockResolvedValue([])
     renderLibrary(assessments, new FakeMaterialClient([material('mat-1', 'OS')]))
     const title = await screen.findByRole('link', { name: /OS/i })
@@ -383,7 +418,9 @@ describe('AssessmentLibrary delete flow', () => {
     renderLibrary(assessments, new FakeMaterialClient([material('mat-1', 'OS')]))
 
     expect(await screen.findAllByRole('button', { name: 'Delete OS assessment' })).toHaveLength(4)
-    expect(document.querySelectorAll('.library-card-deletable .library-card-delete')).toHaveLength(4)
+    expect(document.querySelectorAll('.library-card-deletable .library-card-delete')).toHaveLength(
+      4,
+    )
     expect(screen.getByText('Ready')).toBeInTheDocument()
     expect(screen.getByText('Generating')).toBeInTheDocument()
     expect(screen.getByText('Failed')).toBeInTheDocument()
@@ -391,9 +428,13 @@ describe('AssessmentLibrary delete flow', () => {
   })
 
   it('hides the corner X at rest and pins the hover/focus reveal contract in the stylesheet', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
+    ])
     const assessments = new FakeAssessmentClient()
-    assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockResolvedValue(
+      readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }),
+    )
     assessments.listAssessmentAttempts.mockResolvedValue([])
     renderLibrary(assessments, new FakeMaterialClient([material('mat-1', 'OS')]))
 
@@ -404,7 +445,10 @@ describe('AssessmentLibrary delete flow', () => {
     // the hidden-at-rest state is computed and the reveal is pinned on the
     // stylesheet selectors (PracticeCoach.test.tsx withRealStyles precedent).
     const style = document.createElement('style')
-    style.textContent = readFileSync(join(import.meta.dirname, '..', '..', 'library', 'library.css'), 'utf8')
+    style.textContent = readFileSync(
+      join(import.meta.dirname, '..', '..', 'library', 'library.css'),
+      'utf8',
+    )
     document.head.appendChild(style)
     try {
       expect(getComputedStyle(x).opacity).toBe('0')
@@ -417,9 +461,13 @@ describe('AssessmentLibrary delete flow', () => {
   })
 
   it('opens the confirm dialog from the X with the assessment named and focus on Cancel', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
+    ])
     const assessments = new FakeAssessmentClient()
-    assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockResolvedValue(
+      readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }),
+    )
     assessments.listAssessmentAttempts.mockResolvedValue([])
     renderLibrary(assessments, new FakeMaterialClient([material('mat-1', 'Operating Systems')]))
 
@@ -436,9 +484,13 @@ describe('AssessmentLibrary delete flow', () => {
   })
 
   it('cancels without calling the client and restores focus to the X', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
+    ])
     const assessments = new FakeAssessmentClient()
-    assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockResolvedValue(
+      readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }),
+    )
     assessments.listAssessmentAttempts.mockResolvedValue([])
     renderLibrary(assessments, new FakeMaterialClient([material('mat-1', 'OS')]))
 
@@ -455,10 +507,14 @@ describe('AssessmentLibrary delete flow', () => {
   })
 
   it('appends the tombstone, evicts the cached envelope, and drops the row on success', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
+    ])
     await seedCached([readyAssessment({ id: 'a-1', materialIds: ['mat-1'] })])
     const assessments = new FakeAssessmentClient()
-    assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockResolvedValue(
+      readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }),
+    )
     assessments.listAssessmentAttempts.mockResolvedValue([])
     assessments.scriptDelete(queuedJob({ jobId: 'job-del', kind: 'deletion', resultId: 'a-1' }))
     assessments.getJob.mockResolvedValue(
@@ -486,12 +542,20 @@ describe('AssessmentLibrary delete flow', () => {
   })
 
   it('keeps the card and renders the typed conflict error inline', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
+    ])
     const assessments = new FakeAssessmentClient()
-    assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockResolvedValue(
+      readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }),
+    )
     assessments.listAssessmentAttempts.mockResolvedValue([])
     assessments.scriptDelete(
-      new AssessmentServiceError('conflict', 'A deletion job is already open for this assessment.', false),
+      new AssessmentServiceError(
+        'conflict',
+        'A deletion job is already open for this assessment.',
+        false,
+      ),
     )
     renderLibrary(assessments, new FakeMaterialClient([material('mat-1', 'OS')]))
 
@@ -502,14 +566,20 @@ describe('AssessmentLibrary delete flow', () => {
     expect(alert).toHaveTextContent('A deletion job is already open for this assessment.')
     expect(assessments.deleteAssessment).toHaveBeenCalledTimes(1)
     expect(screen.getByRole('link', { name: 'OS' })).toBeInTheDocument()
-    expect(screen.getByRole('dialog', { name: 'Confirm delete this assessment?' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('dialog', { name: 'Confirm delete this assessment?' }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Delete assessment' })).toBeEnabled()
   })
 
   it('locks the confirm, cancel, and the card X while the job is in flight', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
+    ])
     const assessments = new FakeAssessmentClient()
-    assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockResolvedValue(
+      readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }),
+    )
     assessments.listAssessmentAttempts.mockResolvedValue([])
     assessments.scriptDelete(queuedJob({ jobId: 'job-slow', kind: 'deletion', resultId: 'a-1' }))
     assessments.getJob.mockImplementation(() => new Promise<AsyncJob>(() => {}))
@@ -531,7 +601,9 @@ describe('AssessmentLibrary delete flow', () => {
     fireEvent.click(x)
     fireEvent.click(confirm)
     expect(assessments.deleteAssessment).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('dialog', { name: 'Confirm delete this assessment?' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('dialog', { name: 'Confirm delete this assessment?' }),
+    ).toBeInTheDocument()
   })
 
   it('ignores a second card X while a delete job is in flight', async () => {
@@ -541,7 +613,10 @@ describe('AssessmentLibrary delete flow', () => {
     ])
     const assessments = new FakeAssessmentClient()
     assessments.getAssessment.mockImplementation(async (assessmentId: string) =>
-      readyAssessment({ id: assessmentId, materialIds: [assessmentId === 'a-2' ? 'mat-2' : 'mat-1'] }),
+      readyAssessment({
+        id: assessmentId,
+        materialIds: [assessmentId === 'a-2' ? 'mat-2' : 'mat-1'],
+      }),
     )
     assessments.listAssessmentAttempts.mockResolvedValue([])
     assessments.scriptDelete(queuedJob({ jobId: 'job-first', kind: 'deletion', resultId: 'a-1' }))
@@ -564,9 +639,13 @@ describe('AssessmentLibrary delete flow', () => {
   })
 
   it('surfaces a failed deletion job, keeps the card, and unlocks the dialog', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
+    ])
     const assessments = new FakeAssessmentClient()
-    assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockResolvedValue(
+      readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }),
+    )
     assessments.listAssessmentAttempts.mockResolvedValue([])
     assessments.scriptDelete(queuedJob({ jobId: 'job-fail', kind: 'deletion', resultId: 'a-1' }))
     assessments.getJob.mockResolvedValue(
@@ -596,9 +675,13 @@ describe('AssessmentLibrary delete flow', () => {
   })
 
   it('stops polling and unlocks the dialog on a non-retryable poll failure', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
+    ])
     const assessments = new FakeAssessmentClient()
-    assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockResolvedValue(
+      readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }),
+    )
     assessments.listAssessmentAttempts.mockResolvedValue([])
     assessments.scriptDelete(queuedJob({ jobId: 'job-lost', kind: 'deletion', resultId: 'a-1' }))
     assessments.getJob.mockRejectedValue(
@@ -617,9 +700,13 @@ describe('AssessmentLibrary delete flow', () => {
   })
 
   it('retries from an inline error and finalizes on the second confirm', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
+    ])
     const assessments = new FakeAssessmentClient()
-    assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockResolvedValue(
+      readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }),
+    )
     assessments.listAssessmentAttempts.mockResolvedValue([])
     assessments.scriptDelete(new AssessmentServiceError('service', 'temporary failure', true))
     renderLibrary(assessments, new FakeMaterialClient([material('mat-1', 'OS')]))
@@ -639,13 +726,19 @@ describe('AssessmentLibrary delete flow', () => {
   })
 
   it('keeps polling after a transient failure and settles on the next tick', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
+    ])
     const assessments = new FakeAssessmentClient()
-    assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockResolvedValue(
+      readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }),
+    )
     assessments.listAssessmentAttempts.mockResolvedValue([])
     assessments.scriptDelete(queuedJob({ jobId: 'job-net', kind: 'deletion', resultId: 'a-1' }))
     assessments.getJob
-      .mockRejectedValueOnce(new AssessmentServiceError('network', 'assessment request failed', true))
+      .mockRejectedValueOnce(
+        new AssessmentServiceError('network', 'assessment request failed', true),
+      )
       .mockResolvedValue(
         queuedJob({ jobId: 'job-net', kind: 'deletion', status: 'succeeded', resultId: 'a-1' }),
       )
@@ -666,9 +759,13 @@ describe('AssessmentLibrary delete flow', () => {
   }, 6000)
 
   it('never overlaps poll ticks: a slow getJob yields one request and one tombstone', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
+    ])
     const assessments = new FakeAssessmentClient()
-    assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockResolvedValue(
+      readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }),
+    )
     assessments.listAssessmentAttempts.mockResolvedValue([])
     assessments.scriptDelete(queuedJob({ jobId: 'job-overlap', kind: 'deletion', resultId: 'a-1' }))
     let release = () => {}
@@ -677,7 +774,12 @@ describe('AssessmentLibrary delete flow', () => {
     })
     assessments.getJob.mockImplementation(async () => {
       await gate
-      return queuedJob({ jobId: 'job-overlap', kind: 'deletion', status: 'succeeded', resultId: 'a-1' })
+      return queuedJob({
+        jobId: 'job-overlap',
+        kind: 'deletion',
+        status: 'succeeded',
+        resultId: 'a-1',
+      })
     })
     renderLibrary(assessments, new FakeMaterialClient([material('mat-1', 'OS')]))
 
@@ -696,9 +798,13 @@ describe('AssessmentLibrary delete flow', () => {
   }, 8000)
 
   it('finalizes an already-deleted assessment when the enqueue answers not_found', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
+    ])
     const assessments = new FakeAssessmentClient()
-    assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockResolvedValue(
+      readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }),
+    )
     assessments.listAssessmentAttempts.mockResolvedValue([])
     assessments.scriptDelete(new AssessmentServiceError('not_found', 'resource not found', false))
     renderLibrary(assessments, new FakeMaterialClient([material('mat-1', 'OS')]))
@@ -720,9 +826,13 @@ describe('AssessmentLibrary delete flow', () => {
   })
 
   it('keeps the dialog with honest copy when the local tombstone cannot be recorded', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
+    ])
     const assessments = new FakeAssessmentClient()
-    assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockResolvedValue(
+      readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }),
+    )
     assessments.listAssessmentAttempts.mockResolvedValue([])
     assessments.scriptDelete(queuedJob({ jobId: 'job-record', kind: 'deletion', resultId: 'a-1' }))
     assessments.getJob.mockResolvedValue(
@@ -747,11 +857,15 @@ describe('AssessmentLibrary delete flow', () => {
   })
 
   it('drops a delete enqueue that resolves after an account switch', async () => {
-    await seed([{ kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } }])
+    await seed([
+      { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
+    ])
     const assessments = new FakeAssessmentClient()
-    assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockResolvedValue(
+      readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }),
+    )
     assessments.listAssessmentAttempts.mockResolvedValue([])
-    let releaseDelete = (_job: AsyncJob) => {}
+    let releaseDelete: (job: AsyncJob) => void = () => {}
     assessments.deleteAssessment.mockImplementation(
       () =>
         new Promise<AsyncJob>((resolve) => {

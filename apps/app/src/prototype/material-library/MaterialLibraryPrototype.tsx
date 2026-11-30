@@ -20,13 +20,13 @@
 //   · Practice this = dedicated configuration page
 //   · empty states are context-aware (first material vs filtered-out)
 
-import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { formatShortDate as formatDate } from '../../lib/formatShortDate';
-import './material-library.css';
+import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { formatShortDate as formatDate } from '../../lib/formatShortDate'
+import './material-library.css'
 
-type IngestStatus = 'pending' | 'extracting' | 'chunking' | 'embedding' | 'ready' | 'failed';
-type SourceType = 'pdf' | 'url' | 'text' | 'youtube';
+type IngestStatus = 'pending' | 'extracting' | 'chunking' | 'embedding' | 'ready' | 'failed'
+type SourceType = 'pdf' | 'url' | 'text' | 'youtube'
 type ViewState =
   | 'library'
   | 'detail'
@@ -37,19 +37,19 @@ type ViewState =
   | 'stale'
   | 'referenced-delete'
   | 'picker'
-  | 'practice-this';
+  | 'practice-this'
 
 interface Material {
-  id: string;
-  title: string;
-  sourceType: SourceType;
-  status: IngestStatus;
-  statusDetail?: string;
-  estimatedMinutes: number;
-  archived: boolean;
-  stale: boolean;
-  referencedBy: string[];
-  createdAt: string;
+  id: string
+  title: string
+  sourceType: SourceType
+  status: IngestStatus
+  statusDetail?: string
+  estimatedMinutes: number
+  archived: boolean
+  stale: boolean
+  referencedBy: string[]
+  createdAt: string
 }
 
 const STATUS_LABELS: Record<IngestStatus, string> = {
@@ -59,7 +59,7 @@ const STATUS_LABELS: Record<IngestStatus, string> = {
   embedding: 'Embedding',
   ready: 'Ready',
   failed: 'Failed',
-};
+}
 
 const STATUS_INDEX: Record<IngestStatus, number> = {
   pending: 0,
@@ -68,21 +68,21 @@ const STATUS_INDEX: Record<IngestStatus, number> = {
   embedding: 3,
   ready: 4,
   failed: -1,
-};
+}
 
 const SOURCE_ICONS: Record<SourceType, string> = {
   pdf: 'PDF',
   url: 'URL',
   text: 'TXT',
   youtube: 'YT',
-};
+}
 
 const SOURCE_LABELS: Record<SourceType, string> = {
   pdf: 'PDF document',
   url: 'Web article',
   text: 'Plain text',
   youtube: 'YouTube video',
-};
+}
 
 const MOCK_MATERIALS: Material[] = [
   {
@@ -154,32 +154,32 @@ const MOCK_MATERIALS: Material[] = [
     referencedBy: ['Active roadmap', 'Quiz #3'],
     createdAt: '2026-07-20T16:00:00Z',
   },
-];
+]
 
 function statusPercent(status: IngestStatus): number {
-  if (status === 'failed') return 0;
-  const idx = STATUS_INDEX[status];
-  return Math.round((idx / 4) * 100);
+  if (status === 'failed') return 0
+  const idx = STATUS_INDEX[status]
+  return Math.round((idx / 4) * 100)
 }
 
 function statusTagClass(status: IngestStatus): string {
   switch (status) {
     case 'ready':
-      return 'tag-moss';
+      return 'tag-moss'
     case 'failed':
-      return 'tag-rust';
+      return 'tag-rust'
     case 'pending':
-      return '';
+      return ''
     default:
-      return 'tag-terracotta';
+      return 'tag-terracotta'
   }
 }
 
 function formatMinutes(mins: number): string {
-  if (mins < 60) return `${mins} min`;
-  const h = Math.floor(mins / 60);
-  const r = mins % 60;
-  return r === 0 ? `${h} hr` : `${h} hr ${r} min`;
+  if (mins < 60) return `${mins} min`
+  const h = Math.floor(mins / 60)
+  const r = mins % 60
+  return r === 0 ? `${h} hr` : `${h} hr ${r} min`
 }
 
 function StatusBadge({ status, detail }: { status: IngestStatus; detail?: string }) {
@@ -188,11 +188,11 @@ function StatusBadge({ status, detail }: { status: IngestStatus; detail?: string
       <span className={`tag tag-sm ${statusTagClass(status)}`}>{STATUS_LABELS[status]}</span>
       {detail && <span className="ml-status-detail">{detail}</span>}
     </span>
-  );
+  )
 }
 
 function ProgressBar({ status }: { status: IngestStatus }) {
-  const pct = statusPercent(status);
+  const pct = statusPercent(status)
   return (
     <div className="ml-progress" aria-label={`Ingestion progress ${pct}%`}>
       <div className="progress">
@@ -209,81 +209,83 @@ function ProgressBar({ status }: { status: IngestStatus }) {
         ))}
       </div>
     </div>
-  );
+  )
 }
 
 export default function MaterialLibraryPrototype() {
-  const [params, setParams] = useSearchParams();
-  const view: ViewState = (params.get('view') as ViewState) ?? 'library';
+  const [params, setParams] = useSearchParams()
+  const view: ViewState = (params.get('view') as ViewState) ?? 'library'
 
-  const [materials, setMaterials] = useState<Material[]>(MOCK_MATERIALS);
-  const [selectedId, setSelectedId] = useState<string | null>('m1');
-  const [pickerSelected, setPickerSelected] = useState<Set<string>>(new Set(['m1']));
-  const [createSource, setCreateSource] = useState<SourceType | null>(null);
-  const [showArchived, setShowArchived] = useState(false);
-  const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
-  const [replaceModeId, setReplaceModeId] = useState<string | null>(null);
+  const [materials, setMaterials] = useState<Material[]>(MOCK_MATERIALS)
+  const [selectedId, setSelectedId] = useState<string | null>('m1')
+  const [pickerSelected, setPickerSelected] = useState<Set<string>>(new Set(['m1']))
+  const [createSource, setCreateSource] = useState<SourceType | null>(null)
+  const [showArchived, setShowArchived] = useState(false)
+  const [menuOpenId, setMenuOpenId] = useState<string | null>(null)
+  const [replaceModeId, setReplaceModeId] = useState<string | null>(null)
 
   const selected = useMemo(
     () => materials.find((m) => m.id === selectedId) ?? materials[0],
     [materials, selectedId],
-  );
+  )
 
   const visibleMaterials = useMemo(
     () => materials.filter((m) => showArchived || !m.archived),
     [materials, showArchived],
-  );
+  )
 
   function setStatus(id: string, status: IngestStatus, detail?: string) {
     setMaterials((prev) =>
       prev.map((m) => (m.id === id ? { ...m, status, statusDetail: detail } : m)),
-    );
+    )
   }
 
   function toggleArchive(id: string) {
-    setMaterials((prev) => prev.map((m) => (m.id === id ? { ...m, archived: !m.archived } : m)));
+    setMaterials((prev) => prev.map((m) => (m.id === id ? { ...m, archived: !m.archived } : m)))
   }
 
   function deleteMaterial(id: string) {
-    setMaterials((prev) => prev.filter((m) => m.id !== id));
+    setMaterials((prev) => prev.filter((m) => m.id !== id))
   }
 
   function togglePicker(id: string) {
     setPickerSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
   }
 
   function retryMaterial(id: string) {
-    setStatus(id, 'extracting', 'Retrying extraction…');
-    window.setTimeout(() => setStatus(id, 'ready'), 1800);
+    setStatus(id, 'extracting', 'Retrying extraction…')
+    window.setTimeout(() => setStatus(id, 'ready'), 1800)
   }
 
   function go(state: ViewState, id?: string) {
-    if (id) setSelectedId(id);
-    if (state !== 'detail') setReplaceModeId(null);
-    const next = new URLSearchParams(params);
-    next.set('view', state);
-    setParams(next, { replace: true });
+    if (id) setSelectedId(id)
+    if (state !== 'detail') setReplaceModeId(null)
+    const next = new URLSearchParams(params)
+    next.set('view', state)
+    setParams(next, { replace: true })
   }
 
   function openReplace(id: string) {
-    setMenuOpenId(null);
-    setReplaceModeId(id);
-    go('detail', id);
+    setMenuOpenId(null)
+    setReplaceModeId(id)
+    go('detail', id)
   }
 
   function submitReplace(material: Material) {
     setMaterials((prev) =>
       prev.map((m) =>
-        m.id === material.id ? { ...m, status: 'pending', statusDetail: 'Replacement queued', stale: true } : m,
+        m.id === material.id
+          ? { ...m, status: 'pending', statusDetail: 'Replacement queued', stale: true }
+          : m,
       ),
-    );
-    setReplaceModeId(null);
-    go('library');
+    )
+    setReplaceModeId(null)
+    go('library')
   }
 
   function LibraryToolbar() {
@@ -298,7 +300,9 @@ export default function MaterialLibraryPrototype() {
             />
             <span>Show archived</span>
           </label>
-          <span className="ml-count">{visibleMaterials.length} material{visibleMaterials.length !== 1 ? 's' : ''}</span>
+          <span className="ml-count">
+            {visibleMaterials.length} material{visibleMaterials.length !== 1 ? 's' : ''}
+          </span>
         </div>
         <div className="ml-toolbar-actions">
           <button className="btn btn-secondary btn-sm" onClick={() => go('picker')}>
@@ -309,12 +313,12 @@ export default function MaterialLibraryPrototype() {
           </button>
         </div>
       </div>
-    );
+    )
   }
 
   function MaterialCard({ material }: { material: Material }) {
-    const ready = material.status === 'ready';
-    const menuOpen = menuOpenId === material.id;
+    const ready = material.status === 'ready'
+    const menuOpen = menuOpenId === material.id
     return (
       <div
         className={`material-row ml-card${material.stale ? ' is-stale' : ''}`}
@@ -323,21 +327,26 @@ export default function MaterialLibraryPrototype() {
         tabIndex={0}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            go('detail', material.id);
+            e.preventDefault()
+            go('detail', material.id)
           }
         }}
       >
-        <div className={`material-icon ${material.sourceType === 'youtube' ? 'yt' : material.sourceType === 'text' ? 'notes' : 'art'}`}>
+        <div
+          className={`material-icon ${material.sourceType === 'youtube' ? 'yt' : material.sourceType === 'text' ? 'notes' : 'art'}`}
+        >
           {SOURCE_ICONS[material.sourceType]}
         </div>
         <div className="material-body">
           <div className="material-title">
             {material.title}
-            {material.stale && <span className="ml-stale-dot" title="Dependent content may be stale" />}
+            {material.stale && (
+              <span className="ml-stale-dot" title="Dependent content may be stale" />
+            )}
           </div>
           <div className="material-meta">
-            {SOURCE_LABELS[material.sourceType]} · {formatMinutes(material.estimatedMinutes)} · added {formatDate(material.createdAt)}
+            {SOURCE_LABELS[material.sourceType]} · {formatMinutes(material.estimatedMinutes)} ·
+            added {formatDate(material.createdAt)}
             {material.archived && ' · archived'}
           </div>
           {!ready && (
@@ -352,8 +361,8 @@ export default function MaterialLibraryPrototype() {
             <button
               className="btn btn-secondary btn-sm"
               onClick={(e) => {
-                e.stopPropagation();
-                go('detail', material.id);
+                e.stopPropagation()
+                go('detail', material.id)
               }}
             >
               View
@@ -362,8 +371,8 @@ export default function MaterialLibraryPrototype() {
               <button
                 className="btn btn-accent btn-sm"
                 onClick={(e) => {
-                  e.stopPropagation();
-                  go('practice-this', material.id);
+                  e.stopPropagation()
+                  go('practice-this', material.id)
                 }}
               >
                 Practice this
@@ -373,21 +382,25 @@ export default function MaterialLibraryPrototype() {
               className="btn btn-ghost btn-sm ml-card-more"
               aria-label={`More actions for ${material.title}`}
               onClick={(e) => {
-                e.stopPropagation();
-                setMenuOpenId(menuOpen ? null : material.id);
+                e.stopPropagation()
+                setMenuOpenId(menuOpen ? null : material.id)
               }}
             >
               ⋯
             </button>
           </div>
           {menuOpen && (
-            <div className="ml-overflow-menu" role="menu" aria-label={`Actions for ${material.title}`}>
+            <div
+              className="ml-overflow-menu"
+              role="menu"
+              aria-label={`Actions for ${material.title}`}
+            >
               <button
                 role="menuitem"
                 onClick={(e) => {
-                  e.stopPropagation();
-                  toggleArchive(material.id);
-                  setMenuOpenId(null);
+                  e.stopPropagation()
+                  toggleArchive(material.id)
+                  setMenuOpenId(null)
                 }}
               >
                 {material.archived ? 'Restore' : 'Archive'}
@@ -395,8 +408,8 @@ export default function MaterialLibraryPrototype() {
               <button
                 role="menuitem"
                 onClick={(e) => {
-                  e.stopPropagation();
-                  openReplace(material.id);
+                  e.stopPropagation()
+                  openReplace(material.id)
                 }}
               >
                 Replace keep-ID
@@ -405,9 +418,9 @@ export default function MaterialLibraryPrototype() {
                 role="menuitem"
                 className="danger"
                 onClick={(e) => {
-                  e.stopPropagation();
-                  setMenuOpenId(null);
-                  go('referenced-delete', material.id);
+                  e.stopPropagation()
+                  setMenuOpenId(null)
+                  go('referenced-delete', material.id)
                 }}
               >
                 Delete
@@ -416,7 +429,7 @@ export default function MaterialLibraryPrototype() {
           )}
         </div>
       </div>
-    );
+    )
   }
 
   function LibraryGrid() {
@@ -426,14 +439,14 @@ export default function MaterialLibraryPrototype() {
           <div className="ml-empty">
             <h3 className="t-display-3">Your library is empty</h3>
             <p>
-              Add a PDF, web article, plain text, or YouTube video. Materials become reusable
-              across roadmaps, assessments, and practice.
+              Add a PDF, web article, plain text, or YouTube video. Materials become reusable across
+              roadmaps, assessments, and practice.
             </p>
             <button className="btn btn-accent" onClick={() => go('create')}>
               Add your first material
             </button>
           </div>
-        );
+        )
       }
       return (
         <div className="ml-empty">
@@ -443,7 +456,7 @@ export default function MaterialLibraryPrototype() {
             Show archived
           </button>
         </div>
-      );
+      )
     }
     return (
       <div className="ml-grid">
@@ -451,7 +464,7 @@ export default function MaterialLibraryPrototype() {
           <MaterialCard key={m.id} material={m} />
         ))}
       </div>
-    );
+    )
   }
 
   function LibraryView() {
@@ -460,23 +473,26 @@ export default function MaterialLibraryPrototype() {
         <LibraryToolbar />
         <LibraryGrid />
       </div>
-    );
+    )
   }
 
   function ReplaceForm({ material }: { material: Material }) {
-    const [source, setSource] = useState<SourceType | null>(null);
+    const [source, setSource] = useState<SourceType | null>(null)
     return (
       <div className="ml-replace-form">
         <div className="banner warning" style={{ marginBottom: '1rem' }}>
           <div className="banner-body">
             <div className="banner-title">Replacing keeps this material's identity</div>
             <div className="banner-desc">
-              Roadmap references and existing assessments keep pointing at it. Dependent content
-              is marked stale until you regenerate questions.
+              Roadmap references and existing assessments keep pointing at it. Dependent content is
+              marked stale until you regenerate questions.
             </div>
           </div>
         </div>
-        <p className="t-body-sm" style={{ color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>
+        <p
+          className="t-body-sm"
+          style={{ color: 'var(--text-secondary)', marginBottom: '0.75rem' }}
+        >
           New source for <strong>{material.title}</strong>
         </p>
         <div className="ml-source-grid ml-source-grid-sm">
@@ -497,9 +513,16 @@ export default function MaterialLibraryPrototype() {
                 {source === 'pdf' ? 'File' : source === 'youtube' ? 'YouTube URL' : 'URL or text'}
               </label>
               {source === 'text' ? (
-                <textarea className="field field-textarea" rows={6} placeholder="Paste new text here…" />
+                <textarea
+                  className="field field-textarea"
+                  rows={6}
+                  placeholder="Paste new text here…"
+                />
               ) : (
-                <input className="field" placeholder={source === 'pdf' ? 'Choose file…' : 'https://…'} />
+                <input
+                  className="field"
+                  placeholder={source === 'pdf' ? 'Choose file…' : 'https://…'}
+                />
               )}
             </div>
             <div className="ml-create-actions">
@@ -513,13 +536,13 @@ export default function MaterialLibraryPrototype() {
           </div>
         )}
       </div>
-    );
+    )
   }
 
   function DetailCard({ material }: { material: Material }) {
-    const ready = material.status === 'ready';
-    const processing = material.status !== 'ready' && material.status !== 'failed';
-    const replacing = replaceModeId === material.id;
+    const ready = material.status === 'ready'
+    const processing = material.status !== 'ready' && material.status !== 'failed'
+    const replacing = replaceModeId === material.id
     return (
       <div className="ml-detail">
         <button className="btn btn-ghost btn-sm ml-back" onClick={() => go('library')}>
@@ -620,18 +643,21 @@ export default function MaterialLibraryPrototype() {
               <button className="btn btn-secondary" onClick={() => toggleArchive(material.id)}>
                 {material.archived ? 'Restore' : 'Archive'}
               </button>
-              <button className="btn btn-ghost" onClick={() => go('referenced-delete', material.id)}>
+              <button
+                className="btn btn-ghost"
+                onClick={() => go('referenced-delete', material.id)}
+              >
                 Delete
               </button>
             </div>
           </>
         )}
       </div>
-    );
+    )
   }
 
   function DetailView() {
-    return selected ? <DetailCard material={selected} /> : null;
+    return selected ? <DetailCard material={selected} /> : null
   }
 
   function CreateView() {
@@ -644,8 +670,8 @@ export default function MaterialLibraryPrototype() {
           Add material
         </h2>
         <p className="t-body" style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>
-          Choose a source type. The file or text is uploaded to your private library and
-          processed server-side.
+          Choose a source type. The file or text is uploaded to your private library and processed
+          server-side.
         </p>
 
         <div className="ml-source-grid">
@@ -669,21 +695,32 @@ export default function MaterialLibraryPrototype() {
         {createSource && (
           <div className="ml-create-form">
             <div className="field-group" style={{ maxWidth: '100%' }}>
-              <label className="field-label">Title</label>
+              <span className="field-label">Title</span>
               <input className="field" placeholder="e.g. Raft consensus paper" />
             </div>
             <div className="field-group" style={{ maxWidth: '100%' }}>
               <label className="field-label">
-                {createSource === 'pdf' ? 'File' : createSource === 'youtube' ? 'YouTube URL' : 'URL or text'}
+                {createSource === 'pdf'
+                  ? 'File'
+                  : createSource === 'youtube'
+                    ? 'YouTube URL'
+                    : 'URL or text'}
               </label>
               {createSource === 'text' ? (
-                <textarea className="field field-textarea" rows={6} placeholder="Paste text here…" />
+                <textarea
+                  className="field field-textarea"
+                  rows={6}
+                  placeholder="Paste text here…"
+                />
               ) : (
-                <input className="field" placeholder={createSource === 'pdf' ? 'Choose file…' : 'https://…'} />
+                <input
+                  className="field"
+                  placeholder={createSource === 'pdf' ? 'Choose file…' : 'https://…'}
+                />
               )}
             </div>
             <div className="field-group" style={{ maxWidth: '240px' }}>
-              <label className="field-label">Estimated study time (minutes)</label>
+              <span className="field-label">Estimated study time (minutes)</span>
               <input className="field" type="number" defaultValue={60} />
             </div>
             <div className="ml-create-actions">
@@ -697,7 +734,7 @@ export default function MaterialLibraryPrototype() {
           </div>
         )}
       </div>
-    );
+    )
   }
 
   function ProgressView() {
@@ -722,7 +759,7 @@ export default function MaterialLibraryPrototype() {
           </div>
         </div>
       </div>
-    );
+    )
   }
 
   function FailedView() {
@@ -744,8 +781,7 @@ export default function MaterialLibraryPrototype() {
             <div className="banner-body">
               <div className="banner-title">Fetch timeout after 30 s</div>
               <div className="banner-desc">
-                The source server did not respond. Retry will resume from the last successful
-                step.
+                The source server did not respond. Retry will resume from the last successful step.
               </div>
             </div>
           </div>
@@ -762,11 +798,11 @@ export default function MaterialLibraryPrototype() {
           </div>
         </div>
       </div>
-    );
+    )
   }
 
   function ArchiveView() {
-    const archived = materials.filter((m) => m.archived);
+    const archived = materials.filter((m) => m.archived)
     return (
       <div className="ml-view">
         <button className="btn btn-ghost btn-sm ml-back" onClick={() => go('library')}>
@@ -800,7 +836,7 @@ export default function MaterialLibraryPrototype() {
           </div>
         )}
       </div>
-    );
+    )
   }
 
   function StaleView() {
@@ -837,12 +873,12 @@ export default function MaterialLibraryPrototype() {
           </div>
         </div>
       </div>
-    );
+    )
   }
 
   function DeleteView() {
-    const refs = selected?.referencedBy ?? [];
-    const hasRefs = refs.length > 0;
+    const refs = selected?.referencedBy ?? []
+    const hasRefs = refs.length > 0
     return (
       <div className="ml-view">
         <button className="btn btn-ghost btn-sm ml-back" onClick={() => go('detail', selected?.id)}>
@@ -866,7 +902,10 @@ export default function MaterialLibraryPrototype() {
                   <li key={ref}>{ref}</li>
                 ))}
               </ul>
-              <p className="t-body-sm" style={{ color: 'var(--text-secondary)', marginTop: '0.75rem' }}>
+              <p
+                className="t-body-sm"
+                style={{ color: 'var(--text-secondary)', marginTop: '0.75rem' }}
+              >
                 These references keep their records but can no longer generate new grounded
                 questions from this material.
               </p>
@@ -876,8 +915,8 @@ export default function MaterialLibraryPrototype() {
             <button
               className="btn btn-destructive"
               onClick={() => {
-                if (selected) deleteMaterial(selected.id);
-                go('library');
+                if (selected) deleteMaterial(selected.id)
+                go('library')
               }}
             >
               {hasRefs ? 'Delete anyway' : 'Delete material'}
@@ -893,13 +932,13 @@ export default function MaterialLibraryPrototype() {
           </div>
         </div>
       </div>
-    );
+    )
   }
 
   function PickerView() {
     const readyCount = Array.from(pickerSelected).filter(
       (id) => materials.find((m) => m.id === id)?.status === 'ready',
-    ).length;
+    ).length
     return (
       <div className="ml-picker">
         <div className="ml-picker-header">
@@ -922,7 +961,7 @@ export default function MaterialLibraryPrototype() {
           {materials
             .filter((m) => !m.archived)
             .map((m) => {
-              const ready = m.status === 'ready';
+              const ready = m.status === 'ready'
               return (
                 <label
                   key={m.id}
@@ -940,12 +979,16 @@ export default function MaterialLibraryPrototype() {
                     <div className="checkbox-title">{m.title}</div>
                     <div className="checkbox-desc">
                       {SOURCE_LABELS[m.sourceType]} ·{' '}
-                      {ready ? 'Ready for generation' : `Generation disabled · ${STATUS_LABELS[m.status]}`}
+                      {ready
+                        ? 'Ready for generation'
+                        : `Generation disabled · ${STATUS_LABELS[m.status]}`}
                     </div>
                   </div>
-                  {pickerSelected.has(m.id) && <span className="tag tag-sm tag-moss">Selected</span>}
+                  {pickerSelected.has(m.id) && (
+                    <span className="tag tag-sm tag-moss">Selected</span>
+                  )}
                 </label>
-              );
+              )
             })}
         </div>
 
@@ -961,8 +1004,10 @@ export default function MaterialLibraryPrototype() {
               className="btn btn-accent"
               disabled={pickerSelected.size === 0}
               onClick={() => {
-                alert(`Attached ${pickerSelected.size} material(s). In a real flow this would continue to assessment config.`);
-                go('library');
+                alert(
+                  `Attached ${pickerSelected.size} material(s). In a real flow this would continue to assessment config.`,
+                )
+                go('library')
               }}
             >
               Continue
@@ -970,7 +1015,7 @@ export default function MaterialLibraryPrototype() {
           </div>
         </div>
       </div>
-    );
+    )
   }
 
   function PracticeThisView() {
@@ -990,11 +1035,11 @@ export default function MaterialLibraryPrototype() {
           <div className="card-meta">Questions are drawn from this material only.</div>
           <div className="ml-practice-options">
             <div className="field-group" style={{ maxWidth: '200px' }}>
-              <label className="field-label">Number of questions</label>
+              <span className="field-label">Number of questions</span>
               <input className="field" type="number" defaultValue={5} min={1} max={20} />
             </div>
             <div className="field-group" style={{ maxWidth: '100%' }}>
-              <label className="field-label">Focus</label>
+              <span className="field-label">Focus</span>
               <div className="chip-row">
                 {['Written', 'Coding', 'Mixed'].map((label) => (
                   <button key={label} className={`chip${label === 'Mixed' ? ' selected' : ''}`}>
@@ -1004,7 +1049,7 @@ export default function MaterialLibraryPrototype() {
               </div>
             </div>
             <div className="field-group" style={{ maxWidth: '100%' }}>
-              <label className="field-label">Difficulty</label>
+              <span className="field-label">Difficulty</span>
               <div className="chip-row">
                 {['Adaptive', '1', '2', '3', '4', '5'].map((label) => (
                   <button key={label} className={`chip${label === 'Adaptive' ? ' selected' : ''}`}>
@@ -1022,7 +1067,7 @@ export default function MaterialLibraryPrototype() {
           </div>
         </div>
       </div>
-    );
+    )
   }
 
   const VIEW_TITLES: Record<ViewState, string> = {
@@ -1036,7 +1081,7 @@ export default function MaterialLibraryPrototype() {
     'referenced-delete': 'Delete',
     picker: 'Material picker',
     'practice-this': 'Practice this',
-  };
+  }
 
   return (
     <div className="ml-page">
@@ -1063,14 +1108,21 @@ export default function MaterialLibraryPrototype() {
         </div>
       </header>
 
-      {menuOpenId && <div className="ml-menu-catcher" onClick={() => setMenuOpenId(null)} />}
+      {menuOpenId && (
+        <div className="ml-menu-catcher" aria-hidden="true" onClick={() => setMenuOpenId(null)} />
+      )}
 
       <main className="ml-main">
         {view === 'picker' ? (
           <div className="ml-sheet-layer">
             <LibraryView />
             <div className="ml-sheet-backdrop" onClick={() => go('library')} aria-hidden="true" />
-            <section className="ml-sheet" role="dialog" aria-modal="true" aria-label="Choose materials">
+            <section
+              className="ml-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Choose materials"
+            >
               <PickerView />
             </section>
           </div>
@@ -1089,5 +1141,5 @@ export default function MaterialLibraryPrototype() {
         )}
       </main>
     </div>
-  );
+  )
 }

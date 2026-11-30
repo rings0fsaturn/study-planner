@@ -10,7 +10,15 @@ interface SwapFabProps {
 
 function SwapIcon() {
   return (
-    <svg className="swap-fab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className="swap-fab-icon"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M2 5h12M10 2l3 3-3 3" />
       <path d="M14 11H2M6 8l-3 3 3 3" />
     </svg>
@@ -19,7 +27,14 @@ function SwapIcon() {
 
 function CloseIcon() {
   return (
-    <svg className="swap-fab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+    <svg
+      className="swap-fab-icon"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    >
       <path d="M4 4l8 8M12 4l-8 8" />
     </svg>
   )
@@ -27,7 +42,15 @@ function CloseIcon() {
 
 function CheckIcon() {
   return (
-    <svg className="swap-fab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className="swap-fab-icon"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <polyline points="3 8 7 12 13 4" />
     </svg>
   )

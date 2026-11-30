@@ -67,7 +67,8 @@ describe('bktForward', () => {
     expect(masteryAfter).toHaveLength(3)
     expect(pCorrectBefore).toHaveLength(3)
     const expectedFirst =
-      (1 - DEFAULT_PARAMS.pSlip) * DEFAULT_PARAMS.pInit + DEFAULT_PARAMS.pGuess * (1 - DEFAULT_PARAMS.pInit)
+      (1 - DEFAULT_PARAMS.pSlip) * DEFAULT_PARAMS.pInit +
+      DEFAULT_PARAMS.pGuess * (1 - DEFAULT_PARAMS.pInit)
     expect(pCorrectBefore[0]).toBeCloseTo(expectedFirst, 12)
     expect(pCorrectBefore[1]).toBeGreaterThan(pCorrectBefore[0])
     expect(masteryAfter[0]).toBeGreaterThan(DEFAULT_PARAMS.pInit)

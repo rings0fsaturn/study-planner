@@ -41,7 +41,13 @@ vi.mock('../events/useEventStore', () => ({
 vi.mock('../sync/useSync', () => ({
   useSync: () => ({
     logEvent: mockState.logEvent,
-    syncState: { status: 'idle', lastSyncedAt: null, pendingCount: 0, lastError: null, initialRestorePending: false },
+    syncState: {
+      status: 'idle',
+      lastSyncedAt: null,
+      pendingCount: 0,
+      lastError: null,
+      initialRestorePending: false,
+    },
     forceSyncNow: vi.fn(),
   }),
 }))
@@ -153,10 +159,7 @@ function materialRecord(overrides: Partial<MaterialRecord>): MaterialRecord {
   }
 }
 
-function renderCalendar(
-  readOnly = false,
-  client = new FakeMaterialClient([]),
-) {
+function renderCalendar(readOnly = false, client = new FakeMaterialClient([])) {
   return render(
     <MemoryRouter>
       <MaterialsProvider client={client}>
@@ -199,24 +202,24 @@ describe('RoadmapCalendar booking interactions', () => {
     }
     renderCalendar()
 
-    expect(
-      (mockState.feedbackProps as { postureSource?: string }).postureSource,
-    ).toBe('real')
+    expect((mockState.feedbackProps as { postureSource?: string }).postureSource).toBe('real')
   })
 
   it('marks the loop posture source neutral when the projection is unknown', () => {
     renderCalendar()
 
-    expect(
-      (mockState.feedbackProps as { postureSource?: string }).postureSource,
-    ).toBe('neutral')
+    expect((mockState.feedbackProps as { postureSource?: string }).postureSource).toBe('neutral')
   })
 
   it('renders booking statuses instead of slot statuses', () => {
     renderCalendar()
 
-    expect(screen.getByRole('button', { name: /Booked: Distributed Systems, 1h/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Booked: Session · pick at start, 45m/ })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /Booked: Distributed Systems, 1h/ }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /Booked: Session · pick at start, 45m/ }),
+    ).toBeInTheDocument()
     expect(screen.getByLabelText('Projected finish')).toHaveTextContent('estimate')
   })
 
@@ -224,7 +227,7 @@ describe('RoadmapCalendar booking interactions', () => {
     renderCalendar()
     openBookingEditor()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Change material' }))
+    fireEvent.click(screen.getByRole('button', { name: /Change material/ }))
     fireEvent.click(
       within(screen.getByRole('dialog', { name: 'Edit booking' })).getByRole('button', {
         name: /Operating Systems/,
@@ -277,12 +280,15 @@ describe('RoadmapCalendar booking interactions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add session' }))
 
     await waitFor(() => {
-      expect(mockState.logEvent).toHaveBeenCalledWith('SessionBooked', expect.objectContaining({
-        roadmapCreatedAt: '2026-05-01T09:00:00.000Z',
-        date: expect.stringMatching(/^2099-06-/),
-        estimatedDuration: 45,
-        materialId: 'mat-2',
-      }))
+      expect(mockState.logEvent).toHaveBeenCalledWith(
+        'SessionBooked',
+        expect.objectContaining({
+          roadmapCreatedAt: '2026-05-01T09:00:00.000Z',
+          date: expect.stringMatching(/^2099-06-/),
+          estimatedDuration: 45,
+          materialId: 'mat-2',
+        }),
+      )
     })
   })
 
@@ -292,7 +298,9 @@ describe('RoadmapCalendar booking interactions', () => {
 
     const emptyDay = container.querySelector('[data-date="2099-06-01"]')
     expect(emptyDay).not.toBeNull()
-    fireEvent.click(within(emptyDay as HTMLElement).getByRole('button', { name: 'Open 2099-06-01 day options' }))
+    fireEvent.click(
+      within(emptyDay as HTMLElement).getByRole('button', { name: 'Open 2099-06-01 day options' }),
+    )
 
     expect(screen.getByRole('dialog', { name: 'Roadmap day sheet' })).toBeInTheDocument()
     await waitFor(() => {
@@ -309,11 +317,14 @@ describe('RoadmapCalendar booking interactions', () => {
     fireEvent.click(within(addDialog).getByRole('button', { name: 'Add session' }))
 
     await waitFor(() => {
-      expect(mockState.logEvent).toHaveBeenCalledWith('SessionBooked', expect.objectContaining({
-        roadmapCreatedAt: '2026-05-01T09:00:00.000Z',
-        date: '2099-06-01',
-        estimatedDuration: 60,
-      }))
+      expect(mockState.logEvent).toHaveBeenCalledWith(
+        'SessionBooked',
+        expect.objectContaining({
+          roadmapCreatedAt: '2026-05-01T09:00:00.000Z',
+          date: '2099-06-01',
+          estimatedDuration: 60,
+        }),
+      )
     })
   })
 
@@ -323,7 +334,9 @@ describe('RoadmapCalendar booking interactions', () => {
 
     const emptyDay = container.querySelector('[data-date="2099-06-01"]')
     expect(emptyDay).not.toBeNull()
-    fireEvent.click(within(emptyDay as HTMLElement).getByRole('button', { name: 'Open 2099-06-01 day options' }))
+    fireEvent.click(
+      within(emptyDay as HTMLElement).getByRole('button', { name: 'Open 2099-06-01 day options' }),
+    )
 
     expect(screen.getByRole('dialog', { name: 'Roadmap day sheet' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '+ Add session' })).not.toBeInTheDocument()
@@ -333,12 +346,20 @@ describe('RoadmapCalendar booking interactions', () => {
     const { container } = renderCalendar()
 
     expect(screen.getByText('Study day')).toBeInTheDocument()
-    expect(screen.getByRole('columnheader', { name: 'Mon' })).toHaveClass('roadmap-weekday-studyday')
-    expect(screen.getByRole('columnheader', { name: 'Tue' })).not.toHaveClass('roadmap-weekday-studyday')
+    expect(screen.getByRole('columnheader', { name: 'Mon' })).toHaveClass(
+      'roadmap-weekday-studyday',
+    )
+    expect(screen.getByRole('columnheader', { name: 'Tue' })).not.toHaveClass(
+      'roadmap-weekday-studyday',
+    )
 
     expect(container.querySelector('[data-date="2099-06-01"]')).toHaveClass('roadmap-day-studyday')
-    expect(container.querySelector('[data-date="2099-06-02"]')).not.toHaveClass('roadmap-day-studyday')
-    expect(container.querySelector('[data-date="2099-07-01"]')).not.toHaveClass('roadmap-day-studyday')
+    expect(container.querySelector('[data-date="2099-06-02"]')).not.toHaveClass(
+      'roadmap-day-studyday',
+    )
+    expect(container.querySelector('[data-date="2099-07-01"]')).not.toHaveClass(
+      'roadmap-day-studyday',
+    )
   })
 
   it('marks material progress without emitting SessionLogged', async () => {
@@ -352,12 +373,15 @@ describe('RoadmapCalendar booking interactions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save progress' }))
 
     await waitFor(() => {
-      expect(mockState.logEvent).toHaveBeenCalledWith('MaterialProgressMarked', expect.objectContaining({
-        roadmapCreatedAt: '2026-05-01T09:00:00.000Z',
-        materialId: 'mat-1',
-        materialPosition: { kind: 'percent', value: 50 },
-        source: 'directory',
-      }))
+      expect(mockState.logEvent).toHaveBeenCalledWith(
+        'MaterialProgressMarked',
+        expect.objectContaining({
+          roadmapCreatedAt: '2026-05-01T09:00:00.000Z',
+          materialId: 'mat-1',
+          materialPosition: { kind: 'percent', value: 50 },
+          source: 'directory',
+        }),
+      )
     })
     expect(mockState.logEvent).not.toHaveBeenCalledWith('SessionLogged', expect.anything())
   })
@@ -453,14 +477,17 @@ describe('RoadmapCalendar booking interactions', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Continue' }))
 
     await waitFor(() => {
-      expect(mockState.logEvent).toHaveBeenCalledWith('MaterialAttached', expect.objectContaining({
-        roadmapCreatedAt: '2026-05-01T09:00:00.000Z',
-        materialId: 'mat-lib',
-        title: 'Raft paper',
-        kind: 'article',
-        role: 'practice',
-        estimatedDuration: 90,
-      }))
+      expect(mockState.logEvent).toHaveBeenCalledWith(
+        'MaterialAttached',
+        expect.objectContaining({
+          roadmapCreatedAt: '2026-05-01T09:00:00.000Z',
+          materialId: 'mat-lib',
+          title: 'Raft paper',
+          kind: 'article',
+          role: 'practice',
+          estimatedDuration: 90,
+        }),
+      )
     })
   })
 
@@ -564,9 +591,7 @@ describe('RoadmapCalendar booking interactions', () => {
     const picker = screen.getByRole('dialog', { name: 'Choose material' })
     expect(within(picker).getByText('No material · pick at start')).toBeInTheDocument()
 
-    fireEvent.click(
-      within(picker).getByRole('button', { name: 'Add a material to this roadmap' }),
-    )
+    fireEvent.click(within(picker).getByRole('button', { name: 'Add a material to this roadmap' }))
 
     expect(screen.queryByRole('dialog', { name: 'Add session' })).not.toBeInTheDocument()
     const attachPicker = await screen.findByRole('dialog', {
@@ -577,11 +602,7 @@ describe('RoadmapCalendar booking interactions', () => {
 
   it('opens the attach picker from a booking that has no material', async () => {
     mockState.events = [
-      event(
-        'RoadmapCreated',
-        roadmapPayload({ materialIds: [] }),
-        '2026-05-01T09:00:00.000Z',
-      ),
+      event('RoadmapCreated', roadmapPayload({ materialIds: [] }), '2026-05-01T09:00:00.000Z'),
       event(
         'SessionBooked',
         {
@@ -597,7 +618,7 @@ describe('RoadmapCalendar booking interactions', () => {
     renderCalendar(false, client)
 
     fireEvent.click(screen.getByRole('button', { name: /Session · pick at start/ }))
-    fireEvent.click(screen.getByRole('button', { name: 'Change material' }))
+    fireEvent.click(screen.getByRole('button', { name: /Attach material/ }))
     fireEvent.click(
       within(screen.getByRole('dialog', { name: 'Choose material' })).getByRole('button', {
         name: 'Add a material to this roadmap',

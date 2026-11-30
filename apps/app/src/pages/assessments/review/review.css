@@ -4,16 +4,6 @@
 /* PROTOTYPE — throwaway styles for wayfinder #34 (Assessment Review + Feedback UX).
    Uses Marginalia design tokens (loaded app-wide). Delete with the prototype. */
 
-
-
-
-
-
-
-
-
-
-
 /* ---- Variant shells ---- */
 .ar-variant-shell {
   max-width: var(--container-wide);
@@ -154,9 +144,10 @@
   cursor: pointer;
   font-family: var(--font-body);
   font-size: 0.8rem;
-  transition: border-color var(--duration-2) var(--ease-out),
-              background var(--duration-2) var(--ease-out),
-              color var(--duration-2) var(--ease-out);
+  transition:
+    border-color var(--duration-2) var(--ease-out),
+    background var(--duration-2) var(--ease-out),
+    color var(--duration-2) var(--ease-out);
 }
 
 .ar-navtab:hover {
@@ -187,12 +178,22 @@
   opacity: 0.7;
 }
 
-.ar-navtab.is-correct .ar-status-icon { color: var(--moss); }
-.ar-navtab.is-incorrect .ar-status-icon { color: var(--rust); }
-.ar-navtab.is-partial .ar-status-icon { color: var(--terracotta); }
+.ar-navtab.is-correct .ar-status-icon {
+  color: var(--moss);
+}
+.ar-navtab.is-incorrect .ar-status-icon {
+  color: var(--rust);
+}
+.ar-navtab.is-partial .ar-status-icon {
+  color: var(--terracotta);
+}
 .ar-navtab.is-processing .ar-status-icon,
-.ar-navtab.is-pending .ar-status-icon { color: var(--ink-faint); }
-.ar-navtab.is-active .ar-status-icon { color: var(--paper); }
+.ar-navtab.is-pending .ar-status-icon {
+  color: var(--ink-faint);
+}
+.ar-navtab.is-active .ar-status-icon {
+  color: var(--paper);
+}
 
 .ar-status-icon {
   display: inline-block;
@@ -266,8 +267,13 @@
 }
 
 @keyframes ar-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 
 /* ---- Empty (failed) ---- */
@@ -281,10 +287,15 @@
   color: var(--text-secondary);
 }
 
-
 @keyframes ar-fade-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ---- Phase 3: stale-grounding banner ---- */
@@ -331,7 +342,6 @@
   color: var(--text-primary);
   line-height: 1.5;
 }
-
 
 /* Objective: options with the learner's pick marked */
 .ar-options {
@@ -547,8 +557,6 @@
 
 /* ---- Responsive ---- */
 @media (max-width: 1023px) {
-
-
   .ar-variant-b {
     grid-template-columns: 1fr;
   }

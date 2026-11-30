@@ -17,9 +17,7 @@
     "materialId": "mat-code-001",
     "score": 0.7,
     "correct": true,
-    "perSkill": [
-      { "skillTag": "algorithms", "score": 0.7, "correct": true }
-    ],
+    "perSkill": [{ "skillTag": "algorithms", "score": 0.7, "correct": true }],
     "explanation": "Passed 7/10 hidden tests. Failed: large-n timeout.",
     "grader": "judge0",
     "gradedAt": "2026-09-16T10:16:02Z",

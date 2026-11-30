@@ -22,7 +22,7 @@ def make_material(kind: str = "manual", source: str = "body text") -> Material:
         id="mat-1",
         owner_id="user-1",
         title="A material",
-        kind=kind,  # type: ignore[arg-type]
+        kind=kind,
         source=source,
         ingestion_state="pending",
         content_version="v1",
@@ -161,9 +161,7 @@ def test_stores_a_viewer_copy_only_when_the_pdf_needed_repair() -> None:
     assert storage.objects["user-1/mat-1/view-v1.pdf"] == b"%PDF-1.4 repaired"
 
     storage = InMemoryStorage()
-    worker, repo, queue, storage = make_worker(
-        storage=storage, pdf_reader=ViewerPdfReader(None)
-    )
+    worker, repo, queue, storage = make_worker(storage=storage, pdf_reader=ViewerPdfReader(None))
     material = make_material(kind="file", source="book.pdf")
     storage.objects["user-1/mat-1/book.pdf"] = b"%PDF-1.4 uploaded"
     seed_and_enqueue(repo, queue, material)
@@ -174,9 +172,7 @@ def test_stores_a_viewer_copy_only_when_the_pdf_needed_repair() -> None:
 
 def test_extract_derives_the_code_bearing_signal() -> None:
     worker, repo, queue, _ = make_worker()
-    material = make_material(
-        source="theory text\n```python\nprint(1)\n```\nmore text"
-    )
+    material = make_material(source="theory text\n```python\nprint(1)\n```\nmore text")
     seed_and_enqueue(repo, queue, material)
     worker.run_once(EXTRACT_QUEUE)
 
@@ -234,8 +230,7 @@ def test_max_in_flight_can_be_raised() -> None:
     worker.run_once(EXTRACT_QUEUE)
     assert not queue.queues.get(EXTRACT_QUEUE)
     assert all(
-        repo.materials[f"mat-{index}"]["ingestion_state"] == "chunking"
-        for index in range(3)
+        repo.materials[f"mat-{index}"]["ingestion_state"] == "chunking" for index in range(3)
     )
 
 
@@ -290,7 +285,7 @@ def test_contentless_manual_material_is_terminal() -> None:
 
 
 def test_file_material_with_missing_object_fails_validation() -> None:
-    worker, repo, queue, storage = make_worker()
+    worker, repo, queue, _storage = make_worker()
     material = make_material(kind="file", source="paper.pdf")
     job_id = seed_and_enqueue(repo, queue, material)
     # No object uploaded: the worker must reject without creating chunks.
@@ -388,7 +383,7 @@ def test_partial_embedding_never_publishes_ready() -> None:
     # Simulate a crash between embedding and publishing: one chunk lost its
     # vector. Publishing must resume embedding, never flip ready.
     missing_chunk = next(iter(repo.chunks.values()))
-    repo.update_chunk_embedding(missing_chunk["id"], None)  # type: ignore[arg-type]
+    repo.update_chunk_embedding(missing_chunk["id"], None)
     worker.run_once(PUBLISH_QUEUE)  # publish detects the gap -> re-enqueues embed
 
     assert repo.materials["mat-1"]["ingestion_state"] == "embedding"
@@ -598,10 +593,7 @@ def test_embedding_splits_batches_by_token_budget() -> None:
     total_texts = sum(len(texts) for texts in embedder.call_texts)
     assert total_texts == len(repo.chunks)
     assert len(embedder.call_texts) >= 2
-    assert all(
-        sum(len(text.split()) for text in texts) <= 450
-        for texts in embedder.call_texts
-    )
+    assert all(sum(len(text.split()) for text in texts) <= 450 for texts in embedder.call_texts)
 
     worker.run_once(PUBLISH_QUEUE)
     assert repo.materials["mat-1"]["ingestion_state"] == "ready"
@@ -784,9 +776,7 @@ def make_worker_with_telemetry(
     batch_size: int = 2,
     **kwargs,
 ):
-    worker, repo, queue, storage = make_worker(
-        embedder=embedder, batch_size=batch_size, **kwargs
-    )
+    worker, repo, queue, storage = make_worker(embedder=embedder, batch_size=batch_size, **kwargs)
     telemetry = telemetry or FakeTelemetrySink()
     worker.telemetry = telemetry
     return worker, repo, queue, storage, telemetry
@@ -844,9 +834,7 @@ def test_embed_batch_telemetry_reports_tokens_per_provider_call() -> None:
         client=client,
         token_counter=lambda text: len(text.split()),
     )
-    worker, repo, queue, _, telemetry = make_worker_with_telemetry(
-        embedder=embedder, batch_size=2
-    )
+    worker, repo, queue, _, telemetry = make_worker_with_telemetry(embedder=embedder, batch_size=2)
     material = make_material(source="word " * 900)
     seed_and_enqueue(repo, queue, material)
     run_pipeline(worker, queue)
@@ -862,7 +850,7 @@ def test_embed_batch_telemetry_reports_tokens_per_provider_call() -> None:
         assert record.texts_count > 0
     # The stage aggregate carries the same total token count. The total is
     # >= the source word count because carried overlap tails are re-embedded.
-    aggregate = [r for r in telemetry.records if r.stage == "embed"][0]
+    aggregate = next(r for r in telemetry.records if r.stage == "embed")
     assert aggregate.input_tokens == sum(r.input_tokens for r in batch_records)
     assert sum(r.input_tokens for r in batch_records) >= 900
 
@@ -905,7 +893,7 @@ def test_telemetry_sink_failure_never_fails_the_stage() -> None:
         def emit(self, records: list) -> None:
             raise RuntimeError("telemetry db down")
 
-    worker, repo, queue, storage = make_worker()
+    worker, repo, queue, _storage = make_worker()
     worker.telemetry = ExplodingSink()
     material = make_material()
     job_id = seed_and_enqueue(repo, queue, material)
@@ -1114,9 +1102,7 @@ def test_embed_writes_embedding_provider_and_reports_sidecar_model() -> None:
         client=client,
         token_counter=lambda text: len(text.split()),
     )
-    worker, repo, queue, _, telemetry = make_worker_with_telemetry(
-        embedder=embedder, batch_size=2
-    )
+    worker, repo, queue, _, telemetry = make_worker_with_telemetry(embedder=embedder, batch_size=2)
     material = make_material(source="one two three four five six seven eight nine ten")
     seed_and_enqueue(repo, queue, material)
     run_pipeline(worker, queue)

@@ -11,173 +11,1117 @@ paths:
     post:
       operationId: createMaterial
       security: [{ bearerAuth: [] }]
-      parameters: [{ $ref: '#/components/parameters/RequestId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/MaterialCreate' } } } }
-      responses: { '202': { description: Accepted, content: { application/json: { schema: { $ref: '#/components/schemas/AsyncJob' } } } }, '400': { $ref: '#/components/responses/BadRequest' }, '401': { $ref: '#/components/responses/Unauthorized' }, '409': { $ref: '#/components/responses/Conflict' }, '429': { $ref: '#/components/responses/Quota' } }
+      parameters:
+        [
+          { $ref: '#/components/parameters/RequestId' },
+          { $ref: '#/components/parameters/IdempotencyKey' },
+        ]
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/MaterialCreate' } } },
+        }
+      responses:
+        {
+          '202':
+            {
+              description: Accepted,
+              content: { application/json: { schema: { $ref: '#/components/schemas/AsyncJob' } } },
+            },
+          '400': { $ref: '#/components/responses/BadRequest' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '409': { $ref: '#/components/responses/Conflict' },
+          '429': { $ref: '#/components/responses/Quota' },
+        }
   /v1/materials/{materialId}/ingestion:
     get:
       operationId: getIngestionStatus
       security: [{ bearerAuth: [] }]
-      parameters: [{ $ref: '#/components/parameters/RequestId' }, { $ref: '#/components/parameters/MaterialId' }]
-      responses: { '200': { description: Ingestion status, content: { application/json: { schema: { $ref: '#/components/schemas/IngestionStatus' } } } }, '401': { $ref: '#/components/responses/Unauthorized' }, '404': { $ref: '#/components/responses/NotFound' } }
+      parameters:
+        [
+          { $ref: '#/components/parameters/RequestId' },
+          { $ref: '#/components/parameters/MaterialId' },
+        ]
+      responses:
+        {
+          '200':
+            {
+              description: Ingestion status,
+              content:
+                { application/json: { schema: { $ref: '#/components/schemas/IngestionStatus' } } },
+            },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '404': { $ref: '#/components/responses/NotFound' },
+        }
   /v1/materials/{materialId}/content:
     get:
       operationId: getMaterialContentPreview
       security: [{ bearerAuth: [] }]
-      parameters: [{ $ref: '#/components/parameters/RequestId' }, { $ref: '#/components/parameters/MaterialId' }]
-      responses: { '200': { description: Partial extracted content preview, content: { application/json: { schema: { $ref: '#/components/schemas/MaterialContentPreview' } } } }, '401': { $ref: '#/components/responses/Unauthorized' }, '404': { $ref: '#/components/responses/NotFound' } }
+      parameters:
+        [
+          { $ref: '#/components/parameters/RequestId' },
+          { $ref: '#/components/parameters/MaterialId' },
+        ]
+      responses:
+        {
+          '200':
+            {
+              description: Partial extracted content preview,
+              content:
+                {
+                  application/json:
+                    { schema: { $ref: '#/components/schemas/MaterialContentPreview' } },
+                },
+            },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '404': { $ref: '#/components/responses/NotFound' },
+        }
   /v1/assessments/generate:
     post:
       operationId: generateAssessment
       security: [{ bearerAuth: [] }]
-      parameters: [{ $ref: '#/components/parameters/RequestId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/GenerationRequest' } } } }
-      responses: { '202': { description: Accepted, content: { application/json: { schema: { $ref: '#/components/schemas/AsyncJob' } } } }, '400': { $ref: '#/components/responses/BadRequest' }, '401': { $ref: '#/components/responses/Unauthorized' }, '409': { $ref: '#/components/responses/Conflict' }, '429': { $ref: '#/components/responses/Quota' } }
+      parameters:
+        [
+          { $ref: '#/components/parameters/RequestId' },
+          { $ref: '#/components/parameters/IdempotencyKey' },
+        ]
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/GenerationRequest' } } },
+        }
+      responses:
+        {
+          '202':
+            {
+              description: Accepted,
+              content: { application/json: { schema: { $ref: '#/components/schemas/AsyncJob' } } },
+            },
+          '400': { $ref: '#/components/responses/BadRequest' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '409': { $ref: '#/components/responses/Conflict' },
+          '429': { $ref: '#/components/responses/Quota' },
+        }
   /v1/assessments/{assessmentId}:
     get:
       operationId: getAssessment
       security: [{ bearerAuth: [] }]
-      parameters: [{ $ref: '#/components/parameters/RequestId' }, { $ref: '#/components/parameters/AssessmentId' }]
-      responses: { '200': { description: Redacted assessment, content: { application/json: { schema: { $ref: '#/components/schemas/Assessment' } } } }, '401': { $ref: '#/components/responses/Unauthorized' }, '404': { $ref: '#/components/responses/NotFound' } }
+      parameters:
+        [
+          { $ref: '#/components/parameters/RequestId' },
+          { $ref: '#/components/parameters/AssessmentId' },
+        ]
+      responses:
+        {
+          '200':
+            {
+              description: Redacted assessment,
+              content:
+                { application/json: { schema: { $ref: '#/components/schemas/Assessment' } } },
+            },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '404': { $ref: '#/components/responses/NotFound' },
+        }
   /v1/assessments/{assessmentId}/regenerate:
     post:
       operationId: regenerateAssessment
       security: [{ bearerAuth: [] }]
-      parameters: [{ $ref: '#/components/parameters/RequestId' }, { $ref: '#/components/parameters/AssessmentId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
-      responses: { '202': { description: Accepted, content: { application/json: { schema: { $ref: '#/components/schemas/AsyncJob' } } } }, '400': { $ref: '#/components/responses/BadRequest' }, '401': { $ref: '#/components/responses/Unauthorized' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' } }
+      parameters:
+        [
+          { $ref: '#/components/parameters/RequestId' },
+          { $ref: '#/components/parameters/AssessmentId' },
+          { $ref: '#/components/parameters/IdempotencyKey' },
+        ]
+      responses:
+        {
+          '202':
+            {
+              description: Accepted,
+              content: { application/json: { schema: { $ref: '#/components/schemas/AsyncJob' } } },
+            },
+          '400': { $ref: '#/components/responses/BadRequest' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '404': { $ref: '#/components/responses/NotFound' },
+          '409': { $ref: '#/components/responses/Conflict' },
+        }
   /v1/assessments/{assessmentId}/delete:
     post:
       operationId: deleteAssessment
       security: [{ bearerAuth: [] }]
-      parameters: [{ $ref: '#/components/parameters/RequestId' }, { $ref: '#/components/parameters/AssessmentId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
-      responses: { '202': { description: Accepted; an owner-scoped deletion job, content: { application/json: { schema: { $ref: '#/components/schemas/AsyncJob' } } } }, '401': { $ref: '#/components/responses/Unauthorized' }, '404': { $ref: '#/components/responses/NotFound' }, '409': { $ref: '#/components/responses/Conflict' } }
+      parameters:
+        [
+          { $ref: '#/components/parameters/RequestId' },
+          { $ref: '#/components/parameters/AssessmentId' },
+          { $ref: '#/components/parameters/IdempotencyKey' },
+        ]
+      responses:
+        {
+          '202':
+            {
+              description: Accepted; an owner-scoped deletion job,
+              content: { application/json: { schema: { $ref: '#/components/schemas/AsyncJob' } } },
+            },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '404': { $ref: '#/components/responses/NotFound' },
+          '409': { $ref: '#/components/responses/Conflict' },
+        }
   /v1/practice-runs:
     post:
       operationId: createPracticeRun
       security: [{ bearerAuth: [] }]
-      parameters: [{ $ref: '#/components/parameters/RequestId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/PracticeRunCreate' } } } }
-      responses: { '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/PracticeRun' } } } }, '400': { $ref: '#/components/responses/BadRequest' }, '401': { $ref: '#/components/responses/Unauthorized' } }
+      parameters:
+        [
+          { $ref: '#/components/parameters/RequestId' },
+          { $ref: '#/components/parameters/IdempotencyKey' },
+        ]
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/PracticeRunCreate' } } },
+        }
+      responses:
+        {
+          '201':
+            {
+              description: Created,
+              content:
+                { application/json: { schema: { $ref: '#/components/schemas/PracticeRun' } } },
+            },
+          '400': { $ref: '#/components/responses/BadRequest' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+        }
   /v1/practice-runs/{runId}/attempts:
     post:
       operationId: submitAttempt
       security: [{ bearerAuth: [] }]
-      parameters: [{ $ref: '#/components/parameters/RequestId' }, { $ref: '#/components/parameters/RunId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AttemptSubmit' } } } }
-      responses: { '202': { description: Accepted, content: { application/json: { schema: { $ref: '#/components/schemas/AsyncJob' } } } }, '400': { $ref: '#/components/responses/BadRequest' }, '401': { $ref: '#/components/responses/Unauthorized' }, '409': { $ref: '#/components/responses/Conflict' } }
+      parameters:
+        [
+          { $ref: '#/components/parameters/RequestId' },
+          { $ref: '#/components/parameters/RunId' },
+          { $ref: '#/components/parameters/IdempotencyKey' },
+        ]
+      requestBody:
+        {
+          required: true,
+          content: { application/json: { schema: { $ref: '#/components/schemas/AttemptSubmit' } } },
+        }
+      responses:
+        {
+          '202':
+            {
+              description: Accepted,
+              content: { application/json: { schema: { $ref: '#/components/schemas/AsyncJob' } } },
+            },
+          '400': { $ref: '#/components/responses/BadRequest' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '409': { $ref: '#/components/responses/Conflict' },
+        }
   /v1/attempts/{attemptId}/grade:
     post:
       operationId: gradeAttempt
       security: [{ bearerAuth: [] }]
-      parameters: [{ $ref: '#/components/parameters/RequestId' }, { $ref: '#/components/parameters/AttemptId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
-      responses: { '202': { description: Accepted, content: { application/json: { schema: { $ref: '#/components/schemas/AsyncJob' } } } }, '401': { $ref: '#/components/responses/Unauthorized' }, '404': { $ref: '#/components/responses/NotFound' } }
+      parameters:
+        [
+          { $ref: '#/components/parameters/RequestId' },
+          { $ref: '#/components/parameters/AttemptId' },
+          { $ref: '#/components/parameters/IdempotencyKey' },
+        ]
+      responses:
+        {
+          '202':
+            {
+              description: Accepted,
+              content: { application/json: { schema: { $ref: '#/components/schemas/AsyncJob' } } },
+            },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '404': { $ref: '#/components/responses/NotFound' },
+        }
   /v1/assessments/{assessmentId}/questions/{questionId}/attempts:
     post:
       operationId: submitAssessmentAttempt
       security: [{ bearerAuth: [] }]
-      parameters: [{ $ref: '#/components/parameters/RequestId' }, { $ref: '#/components/parameters/IdempotencyKey' }, { $ref: '#/components/parameters/AssessmentId' }, { $ref: '#/components/parameters/QuestionId' }]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AttemptSubmit' } } } }
-      responses: { '201': { description: Attempt recorded and queued for grading, content: { application/json: { schema: { $ref: '#/components/schemas/AttemptCreated' } } } }, '200': { description: Idempotent replay of an existing clientAttemptId, content: { application/json: { schema: { $ref: '#/components/schemas/AttemptCreated' } } } }, '400': { $ref: '#/components/responses/BadRequest' }, '401': { $ref: '#/components/responses/Unauthorized' }, '404': { $ref: '#/components/responses/NotFound' } }
+      parameters:
+        [
+          { $ref: '#/components/parameters/RequestId' },
+          { $ref: '#/components/parameters/IdempotencyKey' },
+          { $ref: '#/components/parameters/AssessmentId' },
+          { $ref: '#/components/parameters/QuestionId' },
+        ]
+      requestBody:
+        {
+          required: true,
+          content: { application/json: { schema: { $ref: '#/components/schemas/AttemptSubmit' } } },
+        }
+      responses:
+        {
+          '201':
+            {
+              description: Attempt recorded and queued for grading,
+              content:
+                { application/json: { schema: { $ref: '#/components/schemas/AttemptCreated' } } },
+            },
+          '200':
+            {
+              description: Idempotent replay of an existing clientAttemptId,
+              content:
+                { application/json: { schema: { $ref: '#/components/schemas/AttemptCreated' } } },
+            },
+          '400': { $ref: '#/components/responses/BadRequest' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '404': { $ref: '#/components/responses/NotFound' },
+        }
   /v1/assessments/{assessmentId}/attempts:
     get:
       operationId: listAssessmentAttempts
       security: [{ bearerAuth: [] }]
-      parameters: [{ $ref: '#/components/parameters/RequestId' }, { $ref: '#/components/parameters/AssessmentId' }]
-      responses: { '200': { description: Owner attempts for the assessment; grade present only when graded, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/AttemptRecord' } } } } }, '401': { $ref: '#/components/responses/Unauthorized' }, '404': { $ref: '#/components/responses/NotFound' } }
+      parameters:
+        [
+          { $ref: '#/components/parameters/RequestId' },
+          { $ref: '#/components/parameters/AssessmentId' },
+        ]
+      responses:
+        {
+          '200':
+            {
+              description: Owner attempts for the assessment; grade present only when graded,
+              content:
+                {
+                  application/json:
+                    {
+                      schema:
+                        { type: array, items: { $ref: '#/components/schemas/AttemptRecord' } },
+                    },
+                },
+            },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '404': { $ref: '#/components/responses/NotFound' },
+        }
   /v1/jobs/{jobId}:
     get:
       operationId: getJob
       security: [{ bearerAuth: [] }]
-      parameters: [{ $ref: '#/components/parameters/RequestId' }, { $ref: '#/components/parameters/JobId' }]
-      responses: { '200': { description: Owner-scoped asynchronous job status and public result, content: { application/json: { schema: { $ref: '#/components/schemas/AsyncJob' } } } }, '401': { $ref: '#/components/responses/Unauthorized' }, '404': { $ref: '#/components/responses/NotFound' } }
+      parameters:
+        [{ $ref: '#/components/parameters/RequestId' }, { $ref: '#/components/parameters/JobId' }]
+      responses:
+        {
+          '200':
+            {
+              description: Owner-scoped asynchronous job status and public result,
+              content: { application/json: { schema: { $ref: '#/components/schemas/AsyncJob' } } },
+            },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '404': { $ref: '#/components/responses/NotFound' },
+        }
   /v1/mastery:
     get:
       operationId: getMastery
       security: [{ bearerAuth: [] }]
-      parameters: [{ $ref: '#/components/parameters/RequestId' }, { in: query, name: materialId, schema: { $ref: '#/components/schemas/Id' } }, { in: query, name: skillTag, schema: { type: string } }]
-      responses: { '200': { description: Rebuildable mastery projection, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/MasteryProjection' } } } } }, '401': { $ref: '#/components/responses/Unauthorized' } }
+      parameters:
+        [
+          { $ref: '#/components/parameters/RequestId' },
+          { in: query, name: materialId, schema: { $ref: '#/components/schemas/Id' } },
+          { in: query, name: skillTag, schema: { type: string } },
+        ]
+      responses:
+        {
+          '200':
+            {
+              description: Rebuildable mastery projection,
+              content:
+                {
+                  application/json:
+                    {
+                      schema:
+                        { type: array, items: { $ref: '#/components/schemas/MasteryProjection' } },
+                    },
+                },
+            },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+        }
   /v1/mastery/recommendations:
     get:
       operationId: getMasteryRecommendations
       security: [{ bearerAuth: [] }]
-      parameters: [{ $ref: '#/components/parameters/RequestId' }, { in: query, name: materialId, schema: { $ref: '#/components/schemas/Id' } }, { in: query, name: skillTag, schema: { type: string } }, { in: query, name: currentBand, schema: { $ref: '#/components/schemas/DifficultyBand' } }]
-      responses: { '200': { description: One-band adaptive recommendation per (material, skill); currentBand defaults to the mid band and the cold start never moves the band, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/AdaptiveRecommendation' } } } } }, '401': { $ref: '#/components/responses/Unauthorized' } }
+      parameters:
+        [
+          { $ref: '#/components/parameters/RequestId' },
+          { in: query, name: materialId, schema: { $ref: '#/components/schemas/Id' } },
+          { in: query, name: skillTag, schema: { type: string } },
+          { in: query, name: currentBand, schema: { $ref: '#/components/schemas/DifficultyBand' } },
+        ]
+      responses:
+        {
+          '200':
+            {
+              description: One-band adaptive recommendation per (material,
+              skill); currentBand defaults to the mid band and the cold start never moves the band,
+              content:
+                {
+                  application/json:
+                    {
+                      schema:
+                        {
+                          type: array,
+                          items: { $ref: '#/components/schemas/AdaptiveRecommendation' },
+                        },
+                    },
+                },
+            },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+        }
   /v1/guide/stream:
     post:
       operationId: streamGuide
       security: [{ bearerAuth: [] }]
-      parameters: [{ $ref: '#/components/parameters/RequestId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/GuideRequest' } } } }
-      responses: { '200': { description: SSE stream; each data value is a HintFrame, content: { text/event-stream: { schema: { $ref: '#/components/schemas/HintFrame' } } } }, '400': { $ref: '#/components/responses/BadRequest' }, '401': { $ref: '#/components/responses/Unauthorized' }, '429': { $ref: '#/components/responses/Quota' } }
+      parameters:
+        [
+          { $ref: '#/components/parameters/RequestId' },
+          { $ref: '#/components/parameters/IdempotencyKey' },
+        ]
+      requestBody:
+        {
+          required: true,
+          content: { application/json: { schema: { $ref: '#/components/schemas/GuideRequest' } } },
+        }
+      responses:
+        {
+          '200':
+            {
+              description: SSE stream; each data value is a HintFrame,
+              content:
+                { text/event-stream: { schema: { $ref: '#/components/schemas/HintFrame' } } },
+            },
+          '400': { $ref: '#/components/responses/BadRequest' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '429': { $ref: '#/components/responses/Quota' },
+        }
   /v1/guide/reveal:
     post:
       operationId: revealGuide
       security: [{ bearerAuth: [] }]
-      parameters: [{ $ref: '#/components/parameters/RequestId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/RevealRequest' } } } }
-      responses: { '200': { description: Gated acknowledgement only; no hidden content, content: { application/json: { schema: { $ref: '#/components/schemas/RevealResponse' } } } }, '403': { $ref: '#/components/responses/Forbidden' }, '401': { $ref: '#/components/responses/Unauthorized' } }
+      parameters:
+        [
+          { $ref: '#/components/parameters/RequestId' },
+          { $ref: '#/components/parameters/IdempotencyKey' },
+        ]
+      requestBody:
+        {
+          required: true,
+          content: { application/json: { schema: { $ref: '#/components/schemas/RevealRequest' } } },
+        }
+      responses:
+        {
+          '200':
+            {
+              description: Gated acknowledgement only; no hidden content,
+              content:
+                { application/json: { schema: { $ref: '#/components/schemas/RevealResponse' } } },
+            },
+          '403': { $ref: '#/components/responses/Forbidden' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+        }
   /v1/roadmap/feedback:
     post:
       operationId: submitRoadmapFeedback
       security: [{ bearerAuth: [] }]
-      parameters: [{ $ref: '#/components/parameters/RequestId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/RoadmapFeedback' } } } }
-      responses: { '202': { description: Accepted advisory signal, content: { application/json: { schema: { $ref: '#/components/schemas/AsyncJob' } } } }, '400': { $ref: '#/components/responses/BadRequest' }, '401': { $ref: '#/components/responses/Unauthorized' } }
+      parameters:
+        [
+          { $ref: '#/components/parameters/RequestId' },
+          { $ref: '#/components/parameters/IdempotencyKey' },
+        ]
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/RoadmapFeedback' } } },
+        }
+      responses:
+        {
+          '202':
+            {
+              description: Accepted advisory signal,
+              content: { application/json: { schema: { $ref: '#/components/schemas/AsyncJob' } } },
+            },
+          '400': { $ref: '#/components/responses/BadRequest' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+        }
 components:
   securitySchemes:
-    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT, description: Supabase access token; sub is the ownership key. }
+    bearerAuth:
+      {
+        type: http,
+        scheme: bearer,
+        bearerFormat: JWT,
+        description: Supabase access token; sub is the ownership key.,
+      }
   parameters:
-    RequestId: { in: header, name: X-Request-ID, required: true, schema: { $ref: '#/components/schemas/Id' } }
-    IdempotencyKey: { in: header, name: Idempotency-Key, required: true, schema: { type: string, minLength: 16, maxLength: 128 } }
-    MaterialId: { in: path, name: materialId, required: true, schema: { $ref: '#/components/schemas/Id' } }
-    AssessmentId: { in: path, name: assessmentId, required: true, schema: { $ref: '#/components/schemas/Id' } }
+    RequestId:
+      {
+        in: header,
+        name: X-Request-ID,
+        required: true,
+        schema: { $ref: '#/components/schemas/Id' },
+      }
+    IdempotencyKey:
+      {
+        in: header,
+        name: Idempotency-Key,
+        required: true,
+        schema: { type: string, minLength: 16, maxLength: 128 },
+      }
+    MaterialId:
+      { in: path, name: materialId, required: true, schema: { $ref: '#/components/schemas/Id' } }
+    AssessmentId:
+      { in: path, name: assessmentId, required: true, schema: { $ref: '#/components/schemas/Id' } }
     RunId: { in: path, name: runId, required: true, schema: { $ref: '#/components/schemas/Id' } }
-    AttemptId: { in: path, name: attemptId, required: true, schema: { $ref: '#/components/schemas/Id' } }
-    QuestionId: { in: path, name: questionId, required: true, schema: { $ref: '#/components/schemas/Id' } }
+    AttemptId:
+      { in: path, name: attemptId, required: true, schema: { $ref: '#/components/schemas/Id' } }
+    QuestionId:
+      { in: path, name: questionId, required: true, schema: { $ref: '#/components/schemas/Id' } }
     JobId: { in: path, name: jobId, required: true, schema: { $ref: '#/components/schemas/Id' } }
   responses:
-    BadRequest: { description: Invalid request, content: { application/json: { schema: { $ref: '#/components/schemas/ServiceError' } } } }
-    Unauthorized: { description: Missing or invalid JWT, content: { application/json: { schema: { $ref: '#/components/schemas/ServiceError' } } } }
-    Forbidden: { description: Ownership or reveal gate denied, content: { application/json: { schema: { $ref: '#/components/schemas/ServiceError' } } } }
-    NotFound: { description: Object not found in owner scope, content: { application/json: { schema: { $ref: '#/components/schemas/ServiceError' } } } }
-    Conflict: { description: Idempotency or state conflict, content: { application/json: { schema: { $ref: '#/components/schemas/ServiceError' } } } }
-    Quota: { description: Provider or user quota exhausted, content: { application/json: { schema: { $ref: '#/components/schemas/ServiceError' } } } }
+    BadRequest:
+      {
+        description: Invalid request,
+        content: { application/json: { schema: { $ref: '#/components/schemas/ServiceError' } } },
+      }
+    Unauthorized:
+      {
+        description: Missing or invalid JWT,
+        content: { application/json: { schema: { $ref: '#/components/schemas/ServiceError' } } },
+      }
+    Forbidden:
+      {
+        description: Ownership or reveal gate denied,
+        content: { application/json: { schema: { $ref: '#/components/schemas/ServiceError' } } },
+      }
+    NotFound:
+      {
+        description: Object not found in owner scope,
+        content: { application/json: { schema: { $ref: '#/components/schemas/ServiceError' } } },
+      }
+    Conflict:
+      {
+        description: Idempotency or state conflict,
+        content: { application/json: { schema: { $ref: '#/components/schemas/ServiceError' } } },
+      }
+    Quota:
+      {
+        description: Provider or user quota exhausted,
+        content: { application/json: { schema: { $ref: '#/components/schemas/ServiceError' } } },
+      }
   schemas:
     Id: { type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$' }
     Timestamp: { type: string, format: date-time }
     DifficultyBand: { type: integer, minimum: 1, maximum: 5 }
-    MaterialCreate: { type: object, additionalProperties: false, required: [clientId, kind, title, source], properties: { clientId: { $ref: '#/components/schemas/Id' }, kind: { type: string, enum: [manual, url, youtube, file] }, title: { type: string, minLength: 1, maxLength: 300 }, source: { type: string, minLength: 1 }, roadmapId: { $ref: '#/components/schemas/Id' } } }
-    Material: { type: object, additionalProperties: false, required: [id, ownerId, title, kind, ingestionState, createdAt], properties: { id: { $ref: '#/components/schemas/Id' }, ownerId: { $ref: '#/components/schemas/Id' }, title: { type: string }, kind: { type: string, enum: [manual, url, youtube, file] }, ingestionState: { type: string, enum: [pending, extracting, chunking, embedding, ready, failed] }, chunkCount: { type: integer, minimum: 0 }, groundingVersion: { type: string }, uploadCompleteAt: { type: string, format: date-time }, createdAt: { $ref: '#/components/schemas/Timestamp' }, updatedAt: { $ref: '#/components/schemas/Timestamp' } } }
-    IngestionStatus: { type: object, additionalProperties: false, required: [materialId, state, progress, updatedAt], properties: { materialId: { $ref: '#/components/schemas/Id' }, state: { type: string }, progress: { type: number, minimum: 0, maximum: 1 }, attempt: { type: integer, minimum: 1 }, retryable: { type: boolean }, error: { $ref: '#/components/schemas/ServiceError' }, updatedAt: { $ref: '#/components/schemas/Timestamp' } } }
-    MaterialContentPreview: { type: object, additionalProperties: false, required: [materialId, state, updatedAt], properties: { materialId: { $ref: '#/components/schemas/Id' }, state: { type: string }, previewText: { type: string, maxLength: 10000 }, chunkCount: { type: integer, minimum: 0 }, ready: { type: boolean }, updatedAt: { $ref: '#/components/schemas/Timestamp' } } }
-    AssessmentRecipe: { type: object, additionalProperties: false, required: [formats, questionCount], properties: { formats: { type: array, minItems: 1, items: { type: string, enum: [objective, written, coding] } }, questionCount: { type: integer, minimum: 1, maximum: 100 }, difficulty: { $ref: '#/components/schemas/DifficultyBand' }, skillTags: { type: array, items: { type: string } }, scope: { $ref: '#/components/schemas/AssessmentScope' } } }
-    AssessmentScope: { type: object, additionalProperties: false, required: [pageStart, pageEnd], properties: { pageStart: { description: First PDF page of the chosen range (the numbering the material viewer shows)., type: integer, minimum: 1 }, pageEnd: { description: Last PDF page of the chosen range; must not exceed the material's pageCount., type: integer, minimum: 1 }, sectionLabel: { description: The outline row's title when the learner picked a chapter; it is the retrieval steer for the scope., type: string, minLength: 1 } } }
-    GenerationRequest: { type: object, additionalProperties: false, required: [clientId, materialIds, recipe, correlationId], properties: { clientId: { $ref: '#/components/schemas/Id' }, materialIds: { type: array, minItems: 1, items: { $ref: '#/components/schemas/Id' } }, recipe: { $ref: '#/components/schemas/AssessmentRecipe' }, correlationId: { $ref: '#/components/schemas/Id' }, masterySnapshotVersion: { type: string }, masterySnapshot: { $ref: '#/components/schemas/MasterySnapshot' } } }
-    Question: { type: object, additionalProperties: false, required: [id, assessmentId, materialId, format, prompt, skillTags, authoredDifficulty], properties: { id: { $ref: '#/components/schemas/Id' }, assessmentId: { $ref: '#/components/schemas/Id' }, materialId: { $ref: '#/components/schemas/Id' }, format: { type: string }, subtype: { description: Written questions carry short_answer or long_form; coding questions carry one of the four coding subtypes. Absent for objective questions., type: string, enum: [short_answer, long_form, implement_fn, debug, output_prediction, complete_code] }, prompt: { type: string }, options: { type: array, items: { type: string } }, skillTags: { type: array, minItems: 1, items: { type: string } }, authoredDifficulty: { $ref: '#/components/schemas/DifficultyBand' }, citations: { type: array, items: { $ref: '#/components/schemas/Citation' } }, language: { description: Coding questions only; the submission language. Day 1 is python; other languages arrive with their sandbox packs., type: string, enum: [python] }, starterCode: { description: Coding questions only; the authored starter code shown in the editor. Absent for pre-coding rows., type: string, maxLength: 100000 }, visibleTests: { description: Coding questions only; learner-visible test cases the advisory runner may execute. Hidden tests never appear here (they live server-side in answer_block)., type: array, items: { $ref: '#/components/schemas/VisibleTestCase' } } } }
-    Assessment: { type: object, additionalProperties: false, required: [id, ownerId, materialIds, status, questions, createdAt], properties: { id: { $ref: '#/components/schemas/Id' }, ownerId: { $ref: '#/components/schemas/Id' }, materialIds: { type: array, minItems: 1, items: { $ref: '#/components/schemas/Id' } }, status: { type: string, enum: [generating, ready, partial, failed] }, questions: { type: array, items: { $ref: '#/components/schemas/Question' } }, recipe: { description: The recipe this assessment was requested with; echoed so a generation retry can re-request the same family and band. Absent when the stored row has no recipe., $ref: '#/components/schemas/AssessmentRecipe' }, warnings: { type: array, items: { $ref: '#/components/schemas/Warning' } }, groundingStale: { type: boolean }, createdAt: { $ref: '#/components/schemas/Timestamp' } } }
-    PracticeRunCreate: { type: object, additionalProperties: false, required: [clientId, mode, questionIds, correlationId], properties: { clientId: { $ref: '#/components/schemas/Id' }, mode: { type: string, enum: [written, coding, mixed] }, questionIds: { type: array, minItems: 1, items: { $ref: '#/components/schemas/Id' } }, materialIds: { type: array, items: { $ref: '#/components/schemas/Id' } }, correlationId: { $ref: '#/components/schemas/Id' } } }
-    PracticeRun: { type: object, additionalProperties: false, required: [id, ownerId, mode, status, problemCount, createdAt], properties: { id: { $ref: '#/components/schemas/Id' }, ownerId: { $ref: '#/components/schemas/Id' }, mode: { type: string }, status: { type: string }, problemCount: { type: integer, minimum: 1 }, materialIds: { type: array, items: { $ref: '#/components/schemas/Id' } }, createdAt: { $ref: '#/components/schemas/Timestamp' } } }
-    AttemptSubmit: { type: object, additionalProperties: false, required: [clientAttemptId, questionId, answer, submittedAt, correlationId], properties: { clientAttemptId: { $ref: '#/components/schemas/Id' }, questionId: { $ref: '#/components/schemas/Id' }, answer: {}, submittedAt: { $ref: '#/components/schemas/Timestamp' }, elapsedSeconds: { type: integer, minimum: 0 }, correlationId: { $ref: '#/components/schemas/Id' } } }
-    ObjectiveAnswer: { description: Learner's answer for an objective question; shape depends on the question format. The answer is learner input, never the key. One of index (mcq) / indices (multi_select) / flag (true_false) / value (cloze, numeric)., type: object, additionalProperties: false, properties: { index: { type: integer, minimum: 0 }, indices: { type: array, minItems: 1, items: { type: integer, minimum: 0 } }, flag: { type: boolean }, value: { type: string, maxLength: 500 } } }
-    WrittenAnswer: { description: Learner's free-text answer for a written question, short_answer or long_form. Learner input, never the key; graded server-side against authored criteria. Echoed back on the owner-scoped attempts read route., type: object, additionalProperties: false, required: [text], properties: { text: { type: string, minLength: 1, maxLength: 20000 } } }
-    AttemptCreated: { type: object, additionalProperties: false, required: [attemptId, questionId, status, jobId], properties: { attemptId: { $ref: '#/components/schemas/Id' }, questionId: { $ref: '#/components/schemas/Id' }, status: { type: string, enum: [queued, graded, failed] }, jobId: { $ref: '#/components/schemas/Id' } } }
-    AttemptRecord: { type: object, additionalProperties: false, required: [attemptId, clientAttemptId, questionId, assessmentId, submittedAt, status], properties: { attemptId: { $ref: '#/components/schemas/Id' }, clientAttemptId: { $ref: '#/components/schemas/Id' }, questionId: { $ref: '#/components/schemas/Id' }, assessmentId: { $ref: '#/components/schemas/Id' }, submittedAt: { $ref: '#/components/schemas/Timestamp' }, status: { type: string, enum: [queued, graded, failed] }, elapsedSeconds: { type: integer, minimum: 0 }, answer: { description: The learner's own answer echoed on this owner-scoped read route only. Objective answers are indexed selections; written answers are free text; coding answers are a language plus source and sandbox configuration., oneOf: [{ $ref: '#/components/schemas/ObjectiveAnswer' }, { $ref: '#/components/schemas/WrittenAnswer' }, { $ref: '#/components/schemas/CodingAnswer' }] }, grade: { oneOf: [{ $ref: '#/components/schemas/QuestionGraded' }, { type: 'null' }] } } }
-    CodingAnswer: { description: Learner's answer for a coding question. The source is learner input, never the key; hidden tests and the reference solution stay server-side. Day 1 accepts python only; the full language list arrives with each sandbox pack., type: object, additionalProperties: false, required: [language, source, config], properties: { language: { type: string, enum: [python] }, source: { type: string, minLength: 1, maxLength: 100000 }, config: { description: Per-submission sandbox caps the learner may request within the authored limits., type: object, additionalProperties: false, required: [stdin, timeLimitMs, memoryLimitMb], properties: { stdin: { type: string, maxLength: 20000 }, timeLimitMs: { type: integer, minimum: 100, maximum: 30000 }, memoryLimitMb: { type: integer, minimum: 16, maximum: 1024 } } } } }
-    VisibleTestCase: { description: One learner-visible test case of a coding question. Carries only what the advisory runner needs; hidden tests are never visible., type: object, additionalProperties: false, required: [name, stdin, expectedOutput], properties: { name: { type: string, minLength: 1, maxLength: 200 }, stdin: { type: string, maxLength: 20000 }, expectedOutput: { type: string, maxLength: 20000 } } }
-    TestCaseResult: { description: One public per-test verdict of a coding grade. Hidden tests are named `Hidden test N` and carry no content., type: object, additionalProperties: false, required: [name, passed, visible], properties: { name: { type: string, minLength: 1 }, passed: { type: boolean }, visible: { type: boolean } } }
-    QuestionGraded: { type: object, additionalProperties: false, required: [attemptId, questionId, materialId, score, correct, gradedAt, grader], properties: { attemptId: { $ref: '#/components/schemas/Id' }, questionId: { $ref: '#/components/schemas/Id' }, materialId: { $ref: '#/components/schemas/Id' }, score: { type: number, minimum: 0, maximum: 1 }, correct: { type: boolean }, perSkill: { type: array, items: { $ref: '#/components/schemas/PerSkillObservation' } }, explanation: { type: string }, grader: { type: string, enum: [objective, llm_rubric, judge0] }, modelVersion: { type: string }, gradedAt: { $ref: '#/components/schemas/Timestamp' }, rubricBreakdown: { description: Public per-criterion outcome of written grading, present only for grader llm_rubric. The authored rubric and reference answer stay server-side., type: array, items: { $ref: '#/components/schemas/RubricCriterionResult' } }, testCases: { description: Public per-test verdicts of coding grading; present only for grader judge0. Hidden tests are named `Hidden test N` with passed/visible flags and carry no content., type: array, items: { $ref: '#/components/schemas/TestCaseResult' } } } }
-    RubricCriterionResult: { description: One learner-facing criterion outcome. Carries the criterion label and the awarded weight/score only; the authored expectation text and any reference answer are server-only., type: object, additionalProperties: false, required: [criterion, weight, score, met], properties: { criterion: { type: string, minLength: 1 }, weight: { type: number, minimum: 0, maximum: 1 }, score: { type: number, minimum: 0, maximum: 1 }, met: { type: boolean }, feedback: { type: string } } }
-    PerSkillObservation: { type: object, additionalProperties: false, required: [skillTag, score, correct], properties: { skillTag: { type: string }, score: { type: number, minimum: 0, maximum: 1 }, correct: { type: boolean }, confidence: { type: number, minimum: 0, maximum: 1 } } }
-    MasteryProjection: { type: object, additionalProperties: false, required: [materialId, skillTag, mastery, uncertainty, confidence, n, modelVersion], properties: { materialId: { $ref: '#/components/schemas/Id' }, skillTag: { type: string }, mastery: { type: number, minimum: 0, maximum: 1 }, uncertainty: { type: number, minimum: 0, maximum: 1 }, confidence: { type: number, minimum: 0, maximum: 1 }, n: { type: integer, minimum: 0 }, recentTrend: { type: number }, modelVersion: { type: string } } }
-    MasterySnapshot: { description: Client-supplied per-skill mastery snapshot for generation; the server never stores mastery, so the client computes p and the blueprint reads it here, type: object, additionalProperties: false, required: [version, entries], properties: { version: { type: string }, entries: { type: array, minItems: 0, items: { $ref: '#/components/schemas/MasterySnapshotEntry' } } } }
-    MasterySnapshotEntry: { type: object, additionalProperties: false, required: [materialId, skillTag, mastery], properties: { materialId: { $ref: '#/components/schemas/Id' }, skillTag: { type: string }, mastery: { type: number, minimum: 0, maximum: 1 } } }
-    AdaptiveRecommendation: { type: object, additionalProperties: false, required: [materialId, skillTag, currentBand, recommendedBand, targetExpectedCorrectness, modelVersion], properties: { materialId: { $ref: '#/components/schemas/Id' }, skillTag: { type: string }, currentBand: { $ref: '#/components/schemas/DifficultyBand' }, recommendedBand: { $ref: '#/components/schemas/DifficultyBand' }, targetExpectedCorrectness: { type: number, minimum: 0, maximum: 1 }, modelVersion: { type: string } } }
-    GuideRequest: { type: object, additionalProperties: false, required: [questionId, learnerWork, tier, correlationId], properties: { questionId: { $ref: '#/components/schemas/Id' }, learnerWork: { type: string, maxLength: 20000 }, activeLine: { type: integer, minimum: 1 }, tier: { type: string, enum: [nudge, concept, strategy, worked_step] }, correlationId: { $ref: '#/components/schemas/Id' }, materialIds: { type: array, items: { $ref: '#/components/schemas/Id' } } } }
+    MaterialCreate:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [clientId, kind, title, source],
+        properties:
+          {
+            clientId: { $ref: '#/components/schemas/Id' },
+            kind: { type: string, enum: [manual, url, youtube, file] },
+            title: { type: string, minLength: 1, maxLength: 300 },
+            source: { type: string, minLength: 1 },
+            roadmapId: { $ref: '#/components/schemas/Id' },
+          },
+      }
+    Material:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [id, ownerId, title, kind, ingestionState, createdAt],
+        properties:
+          {
+            id: { $ref: '#/components/schemas/Id' },
+            ownerId: { $ref: '#/components/schemas/Id' },
+            title: { type: string },
+            kind: { type: string, enum: [manual, url, youtube, file] },
+            ingestionState:
+              { type: string, enum: [pending, extracting, chunking, embedding, ready, failed] },
+            chunkCount: { type: integer, minimum: 0 },
+            groundingVersion: { type: string },
+            uploadCompleteAt: { type: string, format: date-time },
+            createdAt: { $ref: '#/components/schemas/Timestamp' },
+            updatedAt: { $ref: '#/components/schemas/Timestamp' },
+          },
+      }
+    IngestionStatus:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [materialId, state, progress, updatedAt],
+        properties:
+          {
+            materialId: { $ref: '#/components/schemas/Id' },
+            state: { type: string },
+            progress: { type: number, minimum: 0, maximum: 1 },
+            attempt: { type: integer, minimum: 1 },
+            retryable: { type: boolean },
+            error: { $ref: '#/components/schemas/ServiceError' },
+            updatedAt: { $ref: '#/components/schemas/Timestamp' },
+          },
+      }
+    MaterialContentPreview:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [materialId, state, updatedAt],
+        properties:
+          {
+            materialId: { $ref: '#/components/schemas/Id' },
+            state: { type: string },
+            previewText: { type: string, maxLength: 10000 },
+            chunkCount: { type: integer, minimum: 0 },
+            ready: { type: boolean },
+            updatedAt: { $ref: '#/components/schemas/Timestamp' },
+          },
+      }
+    AssessmentRecipe:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [formats, questionCount],
+        properties:
+          {
+            formats:
+              {
+                type: array,
+                minItems: 1,
+                items: { type: string, enum: [objective, written, coding] },
+              },
+            questionCount: { type: integer, minimum: 1, maximum: 100 },
+            difficulty: { $ref: '#/components/schemas/DifficultyBand' },
+            skillTags: { type: array, items: { type: string } },
+            scope: { $ref: '#/components/schemas/AssessmentScope' },
+          },
+      }
+    AssessmentScope:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [pageStart, pageEnd],
+        properties:
+          {
+            pageStart:
+              {
+                description: First PDF page of the chosen range (the numbering the material viewer shows).,
+                type: integer,
+                minimum: 1,
+              },
+            pageEnd:
+              {
+                description: Last PDF page of the chosen range; must not exceed the material's pageCount.,
+                type: integer,
+                minimum: 1,
+              },
+            sectionLabel:
+              {
+                description: The outline row's title when the learner picked a chapter; it is the retrieval steer for the scope.,
+                type: string,
+                minLength: 1,
+              },
+          },
+      }
+    GenerationRequest:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [clientId, materialIds, recipe, correlationId],
+        properties:
+          {
+            clientId: { $ref: '#/components/schemas/Id' },
+            materialIds: { type: array, minItems: 1, items: { $ref: '#/components/schemas/Id' } },
+            recipe: { $ref: '#/components/schemas/AssessmentRecipe' },
+            correlationId: { $ref: '#/components/schemas/Id' },
+            masterySnapshotVersion: { type: string },
+            masterySnapshot: { $ref: '#/components/schemas/MasterySnapshot' },
+          },
+      }
+    Question:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [id, assessmentId, materialId, format, prompt, skillTags, authoredDifficulty],
+        properties:
+          {
+            id: { $ref: '#/components/schemas/Id' },
+            assessmentId: { $ref: '#/components/schemas/Id' },
+            materialId: { $ref: '#/components/schemas/Id' },
+            format: { type: string },
+            subtype:
+              {
+                description: Written questions carry short_answer or long_form; coding questions carry one of the four coding subtypes. Absent for objective questions.,
+                type: string,
+                enum:
+                  [short_answer, long_form, implement_fn, debug, output_prediction, complete_code],
+              },
+            prompt: { type: string },
+            options: { type: array, items: { type: string } },
+            skillTags: { type: array, minItems: 1, items: { type: string } },
+            authoredDifficulty: { $ref: '#/components/schemas/DifficultyBand' },
+            citations: { type: array, items: { $ref: '#/components/schemas/Citation' } },
+            language:
+              {
+                description: Coding questions only; the submission language. Day 1 is python; other languages arrive with their sandbox packs.,
+                type: string,
+                enum: [python],
+              },
+            starterCode:
+              {
+                description: Coding questions only; the authored starter code shown in the editor. Absent for pre-coding rows.,
+                type: string,
+                maxLength: 100000,
+              },
+            visibleTests:
+              {
+                description: Coding questions only; learner-visible test cases the advisory runner may execute. Hidden tests never appear here (they live server-side in answer_block).,
+                type: array,
+                items: { $ref: '#/components/schemas/VisibleTestCase' },
+              },
+          },
+      }
+    Assessment:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [id, ownerId, materialIds, status, questions, createdAt],
+        properties:
+          {
+            id: { $ref: '#/components/schemas/Id' },
+            ownerId: { $ref: '#/components/schemas/Id' },
+            materialIds: { type: array, minItems: 1, items: { $ref: '#/components/schemas/Id' } },
+            status: { type: string, enum: [generating, ready, partial, failed] },
+            questions: { type: array, items: { $ref: '#/components/schemas/Question' } },
+            recipe:
+              {
+                description: The recipe this assessment was requested with; echoed so a generation retry can re-request the same family and band. Absent when the stored row has no recipe.,
+                $ref: '#/components/schemas/AssessmentRecipe',
+              },
+            warnings: { type: array, items: { $ref: '#/components/schemas/Warning' } },
+            groundingStale: { type: boolean },
+            createdAt: { $ref: '#/components/schemas/Timestamp' },
+          },
+      }
+    PracticeRunCreate:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [clientId, mode, questionIds, correlationId],
+        properties:
+          {
+            clientId: { $ref: '#/components/schemas/Id' },
+            mode: { type: string, enum: [written, coding, mixed] },
+            questionIds: { type: array, minItems: 1, items: { $ref: '#/components/schemas/Id' } },
+            materialIds: { type: array, items: { $ref: '#/components/schemas/Id' } },
+            correlationId: { $ref: '#/components/schemas/Id' },
+          },
+      }
+    PracticeRun:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [id, ownerId, mode, status, problemCount, createdAt],
+        properties:
+          {
+            id: { $ref: '#/components/schemas/Id' },
+            ownerId: { $ref: '#/components/schemas/Id' },
+            mode: { type: string },
+            status: { type: string },
+            problemCount: { type: integer, minimum: 1 },
+            materialIds: { type: array, items: { $ref: '#/components/schemas/Id' } },
+            createdAt: { $ref: '#/components/schemas/Timestamp' },
+          },
+      }
+    AttemptSubmit:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [clientAttemptId, questionId, answer, submittedAt, correlationId],
+        properties:
+          {
+            clientAttemptId: { $ref: '#/components/schemas/Id' },
+            questionId: { $ref: '#/components/schemas/Id' },
+            answer: {},
+            submittedAt: { $ref: '#/components/schemas/Timestamp' },
+            elapsedSeconds: { type: integer, minimum: 0 },
+            correlationId: { $ref: '#/components/schemas/Id' },
+          },
+      }
+    ObjectiveAnswer:
+      {
+        description: Learner's answer for an objective question; shape depends on the question format. The answer is learner input,
+        never the key. One of index (mcq) / indices (multi_select) / flag (true_false) / value (cloze,
+        numeric).,
+        type: object,
+        additionalProperties: false,
+        properties:
+          {
+            index: { type: integer, minimum: 0 },
+            indices: { type: array, minItems: 1, items: { type: integer, minimum: 0 } },
+            flag: { type: boolean },
+            value: { type: string, maxLength: 500 },
+          },
+      }
+    WrittenAnswer:
+      {
+        description: Learner's free-text answer for a written question,
+        short_answer or long_form. Learner input,
+        never the key; graded server-side against authored criteria. Echoed back on the owner-scoped attempts read route.,
+        type: object,
+        additionalProperties: false,
+        required: [text],
+        properties: { text: { type: string, minLength: 1, maxLength: 20000 } },
+      }
+    AttemptCreated:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [attemptId, questionId, status, jobId],
+        properties:
+          {
+            attemptId: { $ref: '#/components/schemas/Id' },
+            questionId: { $ref: '#/components/schemas/Id' },
+            status: { type: string, enum: [queued, graded, failed] },
+            jobId: { $ref: '#/components/schemas/Id' },
+          },
+      }
+    AttemptRecord:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [attemptId, clientAttemptId, questionId, assessmentId, submittedAt, status],
+        properties:
+          {
+            attemptId: { $ref: '#/components/schemas/Id' },
+            clientAttemptId: { $ref: '#/components/schemas/Id' },
+            questionId: { $ref: '#/components/schemas/Id' },
+            assessmentId: { $ref: '#/components/schemas/Id' },
+            submittedAt: { $ref: '#/components/schemas/Timestamp' },
+            status: { type: string, enum: [queued, graded, failed] },
+            elapsedSeconds: { type: integer, minimum: 0 },
+            answer:
+              {
+                description: The learner's own answer echoed on this owner-scoped read route only. Objective answers are indexed selections; written answers are free text; coding answers are a language plus source and sandbox configuration.,
+                oneOf:
+                  [
+                    { $ref: '#/components/schemas/ObjectiveAnswer' },
+                    { $ref: '#/components/schemas/WrittenAnswer' },
+                    { $ref: '#/components/schemas/CodingAnswer' },
+                  ],
+              },
+            grade: { oneOf: [{ $ref: '#/components/schemas/QuestionGraded' }, { type: 'null' }] },
+          },
+      }
+    CodingAnswer:
+      {
+        description: Learner's answer for a coding question. The source is learner input,
+        never the key; hidden tests and the reference solution stay server-side. Day 1 accepts python only; the full language list arrives with each sandbox pack.,
+        type: object,
+        additionalProperties: false,
+        required: [language, source, config],
+        properties:
+          {
+            language: { type: string, enum: [python] },
+            source: { type: string, minLength: 1, maxLength: 100000 },
+            config:
+              {
+                description: Per-submission sandbox caps the learner may request within the authored limits.,
+                type: object,
+                additionalProperties: false,
+                required: [stdin, timeLimitMs, memoryLimitMb],
+                properties:
+                  {
+                    stdin: { type: string, maxLength: 20000 },
+                    timeLimitMs: { type: integer, minimum: 100, maximum: 30000 },
+                    memoryLimitMb: { type: integer, minimum: 16, maximum: 1024 },
+                  },
+              },
+          },
+      }
+    VisibleTestCase:
+      {
+        description: One learner-visible test case of a coding question. Carries only what the advisory runner needs; hidden tests are never visible.,
+        type: object,
+        additionalProperties: false,
+        required: [name, stdin, expectedOutput],
+        properties:
+          {
+            name: { type: string, minLength: 1, maxLength: 200 },
+            stdin: { type: string, maxLength: 20000 },
+            expectedOutput: { type: string, maxLength: 20000 },
+          },
+      }
+    TestCaseResult:
+      {
+        description: One public per-test verdict of a coding grade. Hidden tests are named `Hidden test N` and carry no content.,
+        type: object,
+        additionalProperties: false,
+        required: [name, passed, visible],
+        properties:
+          {
+            name: { type: string, minLength: 1 },
+            passed: { type: boolean },
+            visible: { type: boolean },
+          },
+      }
+    QuestionGraded:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [attemptId, questionId, materialId, score, correct, gradedAt, grader],
+        properties:
+          {
+            attemptId: { $ref: '#/components/schemas/Id' },
+            questionId: { $ref: '#/components/schemas/Id' },
+            materialId: { $ref: '#/components/schemas/Id' },
+            score: { type: number, minimum: 0, maximum: 1 },
+            correct: { type: boolean },
+            perSkill: { type: array, items: { $ref: '#/components/schemas/PerSkillObservation' } },
+            explanation: { type: string },
+            grader: { type: string, enum: [objective, llm_rubric, judge0] },
+            modelVersion: { type: string },
+            gradedAt: { $ref: '#/components/schemas/Timestamp' },
+            rubricBreakdown:
+              {
+                description: Public per-criterion outcome of written grading,
+                present only for grader llm_rubric. The authored rubric and reference answer stay server-side.,
+                type: array,
+                items: { $ref: '#/components/schemas/RubricCriterionResult' },
+              },
+            testCases:
+              {
+                description: Public per-test verdicts of coding grading; present only for grader judge0. Hidden tests are named `Hidden test N` with passed/visible flags and carry no content.,
+                type: array,
+                items: { $ref: '#/components/schemas/TestCaseResult' },
+              },
+          },
+      }
+    RubricCriterionResult:
+      {
+        description: One learner-facing criterion outcome. Carries the criterion label and the awarded weight/score only; the authored expectation text and any reference answer are server-only.,
+        type: object,
+        additionalProperties: false,
+        required: [criterion, weight, score, met],
+        properties:
+          {
+            criterion: { type: string, minLength: 1 },
+            weight: { type: number, minimum: 0, maximum: 1 },
+            score: { type: number, minimum: 0, maximum: 1 },
+            met: { type: boolean },
+            feedback: { type: string },
+          },
+      }
+    PerSkillObservation:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [skillTag, score, correct],
+        properties:
+          {
+            skillTag: { type: string },
+            score: { type: number, minimum: 0, maximum: 1 },
+            correct: { type: boolean },
+            confidence: { type: number, minimum: 0, maximum: 1 },
+          },
+      }
+    MasteryProjection:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [materialId, skillTag, mastery, uncertainty, confidence, n, modelVersion],
+        properties:
+          {
+            materialId: { $ref: '#/components/schemas/Id' },
+            skillTag: { type: string },
+            mastery: { type: number, minimum: 0, maximum: 1 },
+            uncertainty: { type: number, minimum: 0, maximum: 1 },
+            confidence: { type: number, minimum: 0, maximum: 1 },
+            n: { type: integer, minimum: 0 },
+            recentTrend: { type: number },
+            modelVersion: { type: string },
+          },
+      }
+    MasterySnapshot:
+      {
+        description: Client-supplied per-skill mastery snapshot for generation; the server never stores mastery,
+        so the client computes p and the blueprint reads it here,
+        type: object,
+        additionalProperties: false,
+        required: [version, entries],
+        properties:
+          {
+            version: { type: string },
+            entries:
+              {
+                type: array,
+                minItems: 0,
+                items: { $ref: '#/components/schemas/MasterySnapshotEntry' },
+              },
+          },
+      }
+    MasterySnapshotEntry:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [materialId, skillTag, mastery],
+        properties:
+          {
+            materialId: { $ref: '#/components/schemas/Id' },
+            skillTag: { type: string },
+            mastery: { type: number, minimum: 0, maximum: 1 },
+          },
+      }
+    AdaptiveRecommendation:
+      {
+        type: object,
+        additionalProperties: false,
+        required:
+          [
+            materialId,
+            skillTag,
+            currentBand,
+            recommendedBand,
+            targetExpectedCorrectness,
+            modelVersion,
+          ],
+        properties:
+          {
+            materialId: { $ref: '#/components/schemas/Id' },
+            skillTag: { type: string },
+            currentBand: { $ref: '#/components/schemas/DifficultyBand' },
+            recommendedBand: { $ref: '#/components/schemas/DifficultyBand' },
+            targetExpectedCorrectness: { type: number, minimum: 0, maximum: 1 },
+            modelVersion: { type: string },
+          },
+      }
+    GuideRequest:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [questionId, learnerWork, tier, correlationId],
+        properties:
+          {
+            questionId: { $ref: '#/components/schemas/Id' },
+            learnerWork: { type: string, maxLength: 20000 },
+            activeLine: { type: integer, minimum: 1 },
+            tier: { type: string, enum: [nudge, concept, strategy, worked_step] },
+            correlationId: { $ref: '#/components/schemas/Id' },
+            materialIds: { type: array, items: { $ref: '#/components/schemas/Id' } },
+          },
+      }
     HintFrame: { $ref: './provider/guide-hint-frame.schema.json' }
-    RevealRequest: { type: object, additionalProperties: false, required: [questionId, attemptId, confirmation, correlationId], properties: { questionId: { $ref: '#/components/schemas/Id' }, attemptId: { $ref: '#/components/schemas/Id' }, confirmation: { const: true }, correlationId: { $ref: '#/components/schemas/Id' } } }
+    RevealRequest:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [questionId, attemptId, confirmation, correlationId],
+        properties:
+          {
+            questionId: { $ref: '#/components/schemas/Id' },
+            attemptId: { $ref: '#/components/schemas/Id' },
+            confirmation: { const: true },
+            correlationId: { $ref: '#/components/schemas/Id' },
+          },
+      }
     RevealResponse: { $ref: './provider/gated-reveal-response.schema.json' }
-    RoadmapFeedback: { type: object, additionalProperties: false, required: [roadmapId, signal, correlationId], properties: { roadmapId: { $ref: '#/components/schemas/Id' }, signal: { type: string }, correlationId: { $ref: '#/components/schemas/Id' }, context: { type: object } } }
-    Citation: { type: object, additionalProperties: false, required: [chunkId, materialId, quote], properties: { chunkId: { $ref: '#/components/schemas/Id' }, materialId: { $ref: '#/components/schemas/Id' }, quote: { type: string, minLength: 1, maxLength: 2000 }, startSeconds: { type: number, minimum: 0 } } }
-    Warning: { type: object, additionalProperties: false, required: [code, message], properties: { code: { type: string }, message: { type: string }, questionId: { $ref: '#/components/schemas/Id' } } }
-    AsyncJob: { type: object, additionalProperties: false, required: [jobId, kind, status, ownerId, correlationId, createdAt], properties: { jobId: { $ref: '#/components/schemas/Id' }, kind: { type: string, enum: [ingestion, generation, grading, roadmap_feedback, deletion] }, status: { type: string, enum: [queued, running, succeeded, partial, failed, cancelled] }, ownerId: { $ref: '#/components/schemas/Id' }, correlationId: { $ref: '#/components/schemas/Id' }, resultId: { $ref: '#/components/schemas/Id' }, result: {}, error: { $ref: '#/components/schemas/ServiceError' }, createdAt: { $ref: '#/components/schemas/Timestamp' }, completedAt: { $ref: '#/components/schemas/Timestamp' } } }
-    ServiceError: { type: object, additionalProperties: false, required: [code, message, requestId, retryable], properties: { code: { type: string, enum: [invalid_request, unauthorized, forbidden, not_found, conflict, safety_block, quota_exhausted, rate_limited, provider_credentials, provider_unavailable, provider_timeout, unsupported_request, malformed_output, validation_failed, internal_error] }, message: { type: string }, requestId: { $ref: '#/components/schemas/Id' }, correlationId: { $ref: '#/components/schemas/Id' }, retryable: { type: boolean }, retryAfterSeconds: { type: integer, minimum: 1 } } }
+    RoadmapFeedback:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [roadmapId, signal, correlationId],
+        properties:
+          {
+            roadmapId: { $ref: '#/components/schemas/Id' },
+            signal: { type: string },
+            correlationId: { $ref: '#/components/schemas/Id' },
+            context: { type: object },
+          },
+      }
+    Citation:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [chunkId, materialId, quote],
+        properties:
+          {
+            chunkId: { $ref: '#/components/schemas/Id' },
+            materialId: { $ref: '#/components/schemas/Id' },
+            quote: { type: string, minLength: 1, maxLength: 2000 },
+            startSeconds: { type: number, minimum: 0 },
+          },
+      }
+    Warning:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [code, message],
+        properties:
+          {
+            code: { type: string },
+            message: { type: string },
+            questionId: { $ref: '#/components/schemas/Id' },
+          },
+      }
+    AsyncJob:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [jobId, kind, status, ownerId, correlationId, createdAt],
+        properties:
+          {
+            jobId: { $ref: '#/components/schemas/Id' },
+            kind:
+              { type: string, enum: [ingestion, generation, grading, roadmap_feedback, deletion] },
+            status:
+              { type: string, enum: [queued, running, succeeded, partial, failed, cancelled] },
+            ownerId: { $ref: '#/components/schemas/Id' },
+            correlationId: { $ref: '#/components/schemas/Id' },
+            resultId: { $ref: '#/components/schemas/Id' },
+            result: {},
+            error: { $ref: '#/components/schemas/ServiceError' },
+            createdAt: { $ref: '#/components/schemas/Timestamp' },
+            completedAt: { $ref: '#/components/schemas/Timestamp' },
+          },
+      }
+    ServiceError:
+      {
+        type: object,
+        additionalProperties: false,
+        required: [code, message, requestId, retryable],
+        properties:
+          {
+            code:
+              {
+                type: string,
+                enum:
+                  [
+                    invalid_request,
+                    unauthorized,
+                    forbidden,
+                    not_found,
+                    conflict,
+                    safety_block,
+                    quota_exhausted,
+                    rate_limited,
+                    provider_credentials,
+                    provider_unavailable,
+                    provider_timeout,
+                    unsupported_request,
+                    malformed_output,
+                    validation_failed,
+                    internal_error,
+                  ],
+              },
+            message: { type: string },
+            requestId: { $ref: '#/components/schemas/Id' },
+            correlationId: { $ref: '#/components/schemas/Id' },
+            retryable: { type: boolean },
+            retryAfterSeconds: { type: integer, minimum: 1 },
+          },
+      }

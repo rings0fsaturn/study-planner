@@ -22,7 +22,7 @@ The check covers five sub-questions: does TinyTeX resolve per the rule glob, do 
 
 ## Methodology
 
-- Read `.agents/rules/60-latex-report-build.agents.md` in full (37 lines) and followed it exactly: per-host glob resolution (rule lines 18-19), PATH-prepended build (rule lines 23-25), final-log judgement (rule line 29), `latexmk -C` cleanup (rule line 37), no install without asking (rule lines 12-16 plus the task hard constraints).
+- Read `.agents/rules/reference/60-latex-report-build.agents.md` in full (37 lines) and followed it exactly: per-host glob resolution (rule lines 18-19), PATH-prepended build (rule lines 23-25), final-log judgement (rule line 29), `latexmk -C` cleanup (rule line 37), no install without asking (rule lines 12-16 plus the task hard constraints).
 - Resolved the TinyTeX bin dir with the rule glob before any version check.
 - Ran `--version` probes for all three binaries through the PATH-prepended env.
 - Staged a full-asset copy (not a minimal fallback) in `/tmp/phase2-toolchain-smoke/` and ran the rule build command verbatim there; the failure is package-level, so no minimal fallback was needed.
@@ -147,11 +147,11 @@ git status --short -- college/
 
 ## References
 
-- `.agents/rules/60-latex-report-build.agents.md:11-16` - TinyTeX outside PATH; user-local install command (not needed, install present).
-- `.agents/rules/60-latex-report-build.agents.md:18-19` - Per-host glob resolution; Linux `$HOME/.TinyTeX/bin/*` hit.
-- `.agents/rules/60-latex-report-build.agents.md:23-25` - PATH-prepended `latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex` (run verbatim in `/tmp`).
-- `.agents/rules/60-latex-report-build.agents.md:29` - Judge warnings from the final log (`main.log:80-86,102` carry the verdict).
-- `.agents/rules/60-latex-report-build.agents.md:37` - `latexmk -C` cleanup (run in `/tmp`, verified).
+- `.agents/rules/reference/60-latex-report-build.agents.md:11-16` - TinyTeX outside PATH; user-local install command (not needed, install present).
+- `.agents/rules/reference/60-latex-report-build.agents.md:18-19` - Per-host glob resolution; Linux `$HOME/.TinyTeX/bin/*` hit.
+- `.agents/rules/reference/60-latex-report-build.agents.md:23-25` - PATH-prepended `latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex` (run verbatim in `/tmp`).
+- `.agents/rules/reference/60-latex-report-build.agents.md:29` - Judge warnings from the final log (`main.log:80-86,102` carry the verdict).
+- `.agents/rules/reference/60-latex-report-build.agents.md:37` - `latexmk -C` cleanup (run in `/tmp`, verified).
 - `college/mydeliverables/Phase-2-report/phase1-report/main.tex:1-26` - Preamble package list probed (177-line file, read-only).
 - `college/mydeliverables/Phase-2-report/phase1-report/main.tex:101-107` - Chapter `\input` list staged to `/tmp`.
 - `/tmp/phase2-toolchain-smoke/main.log:80` - `! LaTeX Error: File 'enumitem.sty' not found` (fatal, first failure).

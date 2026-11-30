@@ -1,7 +1,13 @@
 import { type ReactNode, useCallback } from 'react'
-import { DragDropProvider, DragOverlay, type DragEndEvent, type DragStartEvent, PointerSensor } from '@dnd-kit/react'
+import {
+  DragDropProvider,
+  DragOverlay,
+  type DragEndEvent,
+  type DragStartEvent,
+  PointerSensor,
+} from '@dnd-kit/react'
 import type { SlotKey } from './useSwapStateMachine'
-import { formatMinutes } from './SchedulePreview'
+import { formatMinutes } from './formatMinutes'
 
 interface SlotInfo {
   dayOfWeek: string
@@ -27,7 +33,14 @@ function parseSlotKey(id: string): SlotKey | null {
   return { weekIndex, dayOfWeek: parts[1] }
 }
 
-export function SwapDndContext({ isDesktop, onStartDrag, onDrop, onCancelDrag, slotLookup, children }: SwapDndContextProps) {
+export function SwapDndContext({
+  isDesktop,
+  onStartDrag,
+  onDrop,
+  onCancelDrag,
+  slotLookup,
+  children,
+}: SwapDndContextProps) {
   if (!isDesktop) return <>{children}</>
 
   return (
@@ -49,26 +62,32 @@ function SwapDndContextInner({
   slotLookup,
   children,
 }: Omit<SwapDndContextProps, 'isDesktop'>) {
-  const handleDragStart = useCallback((event: DragStartEvent) => {
-    const id = event.operation.source?.id
-    if (!id) return
-    const key = parseSlotKey(String(id))
-    if (key) onStartDrag(key)
-  }, [onStartDrag])
+  const handleDragStart = useCallback(
+    (event: DragStartEvent) => {
+      const id = event.operation.source?.id
+      if (!id) return
+      const key = parseSlotKey(String(id))
+      if (key) onStartDrag(key)
+    },
+    [onStartDrag],
+  )
 
-  const handleDragEnd = useCallback((event: DragEndEvent) => {
-    const targetId = event.operation.target?.id
-    if (!targetId) {
-      onCancelDrag()
-      return
-    }
-    const key = parseSlotKey(String(targetId))
-    if (key) {
-      onDrop(key)
-    } else {
-      onCancelDrag()
-    }
-  }, [onDrop, onCancelDrag])
+  const handleDragEnd = useCallback(
+    (event: DragEndEvent) => {
+      const targetId = event.operation.target?.id
+      if (!targetId) {
+        onCancelDrag()
+        return
+      }
+      const key = parseSlotKey(String(targetId))
+      if (key) {
+        onDrop(key)
+      } else {
+        onCancelDrag()
+      }
+    },
+    [onDrop, onCancelDrag],
+  )
 
   return (
     <DragDropProvider
@@ -88,7 +107,7 @@ function SwapDndContextInner({
               <span className="sched-title">
                 {info.candidateMaterialIds.length === 0
                   ? 'Rest day'
-                  : info.sessionTitle ?? 'Session'}
+                  : (info.sessionTitle ?? 'Session')}
               </span>
               {info.plannedMinutes > 0 && (
                 <span className="sched-dur">{formatMinutes(info.plannedMinutes)}</span>

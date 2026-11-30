@@ -149,7 +149,7 @@ def _override_client():
 
 def _use_jev(answers: dict) -> FakeJev:
     fake = FakeJev(answers)
-    loop_module._jev_client = fake  # type: ignore[assignment]
+    loop_module._jev_client = fake
     return fake
 
 
@@ -298,7 +298,7 @@ def test_unowned_material_id_rejected(_override_client):
 
 
 def test_jev_failure_maps_to_typed_error():
-    loop_module._jev_client = FailingJev(JevError("quota_failure", "slow", True, "r1"))  # type: ignore[assignment]
+    loop_module._jev_client = FailingJev(JevError("quota_failure", "slow", True, "r1"))
     response = _post(_body())
     assert response.status_code == 500
     payload = response.json()

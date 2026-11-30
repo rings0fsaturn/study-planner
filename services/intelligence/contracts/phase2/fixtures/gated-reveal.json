@@ -1,1 +1,6 @@
-{"questionId":"question-1","attemptId":"attempt-1","gateSatisfied":true,"explanation":"The gated reveal was recorded; answer material remains server-only."}
+{
+  "questionId": "question-1",
+  "attemptId": "attempt-1",
+  "gateSatisfied": true,
+  "explanation": "The gated reveal was recorded; answer material remains server-only."
+}

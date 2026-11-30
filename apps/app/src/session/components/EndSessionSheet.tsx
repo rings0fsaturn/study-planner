@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react';
-import type { ActiveSessionRecord, MaterialPosition } from '../types';
+import { useEffect, useState } from 'react'
+import type { ActiveSessionRecord, MaterialPosition } from '../types'
 
 export interface EndSessionSheetProps {
-  record: ActiveSessionRecord;
-  unusual: boolean;
-  onUnusualChange: (value: boolean) => void;
-  onComplete: (position: MaterialPosition) => void | Promise<void>;
-  onInterrupt: (position: MaterialPosition) => void | Promise<void>;
-  onCancel: () => void;
+  record: ActiveSessionRecord
+  unusual: boolean
+  onUnusualChange: (value: boolean) => void
+  onComplete: (position: MaterialPosition) => void | Promise<void>
+  onInterrupt: (position: MaterialPosition) => void | Promise<void>
+  onCancel: () => void
 }
 
 export function EndSessionSheet({
@@ -20,33 +20,39 @@ export function EndSessionSheet({
 }: EndSessionSheetProps) {
   // D18: YouTube/playlist position is captured automatically (read-only) from
   // video progress; only non-YouTube materials use the manual preset/slider.
-  const totalVideos = record.videos?.length ?? 0;
-  const isYouTubeAuto = record.kind === 'youtube' && totalVideos > 0;
-  const videosCompleted = Math.max(0, Math.min(totalVideos, record.currentVideoIndex ?? 0));
+  const totalVideos = record.videos?.length ?? 0
+  const isYouTubeAuto = record.kind === 'youtube' && totalVideos > 0
+  const videosCompleted = Math.max(0, Math.min(totalVideos, record.currentVideoIndex ?? 0))
 
-  const startPercent = record.materialStartPosition?.kind === 'percent'
-    ? Math.round(record.materialStartPosition.value)
-    : 0;
-  const [position, setPosition] = useState(Math.max(0, Math.min(100, startPercent || 50)));
+  const startPercent =
+    record.materialStartPosition?.kind === 'percent'
+      ? Math.round(record.materialStartPosition.value)
+      : 0
+  const [position, setPosition] = useState(Math.max(0, Math.min(100, startPercent || 50)))
   const [finished, setFinished] = useState(
     isYouTubeAuto ? videosCompleted >= totalVideos : position >= 100,
-  );
+  )
 
   useEffect(() => {
-    if (!isYouTubeAuto) setFinished(position >= 100);
-  }, [position, isYouTubeAuto]);
+    if (!isYouTubeAuto) setFinished(position >= 100)
+  }, [position, isYouTubeAuto])
 
   const materialPosition: MaterialPosition = isYouTubeAuto
     ? { kind: 'videos', value: finished ? totalVideos : videosCompleted, ofTotal: totalVideos }
-    : { kind: 'percent', value: finished ? 100 : position, ofTotal: 100 };
+    : { kind: 'percent', value: finished ? 100 : position, ofTotal: 100 }
 
   const handleLog = async () => {
-    if (finished) await onComplete(materialPosition);
-    else await onInterrupt(materialPosition);
-  };
+    if (finished) await onComplete(materialPosition)
+    else await onInterrupt(materialPosition)
+  }
 
   return (
-    <div className="modal-overlay session-end-overlay" role="dialog" aria-modal="true" aria-label="End session">
+    <div
+      className="modal-overlay session-end-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="End session"
+    >
       <div className="modal-card session-end-sheet">
         <div className="modal-eyebrow">End session</div>
         <div className="modal-title">{record.sessionTitle}</div>
@@ -84,7 +90,9 @@ export function EndSessionSheet({
                 value={position}
                 onChange={(event) => setPosition(Number(event.target.value))}
               />
-              <span className="field-helper">{finished ? 'Finished' : `${position}% complete`}</span>
+              <span className="field-helper">
+                {finished ? 'Finished' : `${position}% complete`}
+              </span>
             </label>
           </>
         )}
@@ -118,10 +126,14 @@ export function EndSessionSheet({
         </button>
 
         <div className="session-picker-actions">
-          <button className="btn btn-secondary btn-sm" onClick={onCancel}>Cancel</button>
-          <button className="btn btn-accent btn-sm" onClick={() => void handleLog()}>Log session</button>
+          <button className="btn btn-secondary btn-sm" onClick={onCancel}>
+            Cancel
+          </button>
+          <button className="btn btn-accent btn-sm" onClick={() => void handleLog()}>
+            Log session
+          </button>
         </div>
       </div>
     </div>
-  );
+  )
 }

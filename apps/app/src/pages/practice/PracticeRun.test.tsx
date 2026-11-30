@@ -147,7 +147,10 @@ function renderRun(
             <GuideProvider client={guide}>
               <Routes>
                 <Route path="/materials/:materialId/practice/:runId" element={<PracticeRun />} />
-                <Route path="/materials/:materialId" element={<div data-testid="material-page" />} />
+                <Route
+                  path="/materials/:materialId"
+                  element={<div data-testid="material-page" />}
+                />
               </Routes>
             </GuideProvider>
           </AssessmentProvider>
@@ -169,30 +172,28 @@ function scriptSubmitting(
     if (!record) throw new Error(`no assessment ${id}`)
     return record
   })
-  client.submitAssessmentAttempt.mockImplementation(
-    async (assessmentId, questionId, input) => {
-      if (failures > 0) {
-        failures -= 1
-        throw new Error('offline')
-      }
-      const attemptId = `att-${input.clientAttemptId}`
-      const record = attemptRecord({
-        attemptId,
-        clientAttemptId: input.clientAttemptId,
-        questionId,
-        assessmentId,
-        answer: input.answer ?? {},
-        status: 'graded',
-        grade: { ...grade(questionId), attemptId },
-      })
-      const list = serverRecords.get(assessmentId) ?? []
-      serverRecords.set(
-        assessmentId,
-        list.filter((entry) => entry.clientAttemptId !== input.clientAttemptId).concat(record),
-      )
-      return { attemptId, questionId, status: 'queued' as const, jobId: `job-${attemptId}` }
-    },
-  )
+  client.submitAssessmentAttempt.mockImplementation(async (assessmentId, questionId, input) => {
+    if (failures > 0) {
+      failures -= 1
+      throw new Error('offline')
+    }
+    const attemptId = `att-${input.clientAttemptId}`
+    const record = attemptRecord({
+      attemptId,
+      clientAttemptId: input.clientAttemptId,
+      questionId,
+      assessmentId,
+      answer: input.answer ?? {},
+      status: 'graded',
+      grade: { ...grade(questionId), attemptId },
+    })
+    const list = serverRecords.get(assessmentId) ?? []
+    serverRecords.set(
+      assessmentId,
+      list.filter((entry) => entry.clientAttemptId !== input.clientAttemptId).concat(record),
+    )
+    return { attemptId, questionId, status: 'queued' as const, jobId: `job-${attemptId}` }
+  })
   client.listAssessmentAttempts.mockImplementation(async (assessmentId) => {
     return serverRecords.get(assessmentId) ?? []
   })
@@ -255,7 +256,9 @@ describe('PracticeRun', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }))
 
-    expect(await screen.findByText('Prompt for q2', undefined, { timeout: 6000 })).toBeInTheDocument()
+    expect(
+      await screen.findByText('Prompt for q2', undefined, { timeout: 6000 }),
+    ).toBeInTheDocument()
     expect(screen.getByText('1 of 2 done')).toBeInTheDocument()
   })
 
@@ -500,9 +503,7 @@ describe('PracticeRun', () => {
       screen.getByText('1 of 1 problems graded · 1 correct · mean score 1.00'),
     ).toBeInTheDocument()
     const store = createEventStore(USER)
-    const finished = (await store.getAll()).filter(
-      (event) => event.kind === PRACTICE_RUN_FINISHED,
-    )
+    const finished = (await store.getAll()).filter((event) => event.kind === PRACTICE_RUN_FINISHED)
     store.close()
     expect(finished).toHaveLength(1)
     expect(finished[0].payload).toEqual({ runId: 'run-1', outcome: 'completed' })
@@ -595,9 +596,7 @@ describe('PracticeRun', () => {
 
     expect(await screen.findByText(/Run abandoned/)).toBeInTheDocument()
     const store = createEventStore(USER)
-    const finished = (await store.getAll()).filter(
-      (event) => event.kind === PRACTICE_RUN_FINISHED,
-    )
+    const finished = (await store.getAll()).filter((event) => event.kind === PRACTICE_RUN_FINISHED)
     store.close()
     expect(finished).toHaveLength(1)
     expect(finished[0].payload).toEqual({ runId: 'run-1', outcome: 'abandoned' })

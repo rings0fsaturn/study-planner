@@ -28,8 +28,7 @@ def _survival_text(
     matches = [
         comparison
         for comparison in correction.get("comparisons", [])
-        if comparison.get("candidate") == candidate
-        and token in str(comparison.get("cell", ""))
+        if comparison.get("candidate") == candidate and token in str(comparison.get("cell", ""))
     ]
     if not matches:
         return "--"
@@ -54,8 +53,7 @@ def render_calibration_winners_table(
         delta = _ci_text((paired or {}).get(band, {}).get(winner))
         survives = _survival_text(correction, token=f"band={band}|", candidate=winner)
         lines.append(
-            f"{_tex(band)} & {_tex(winner)} & {row['mean_error']:.4f} & "
-            f"{delta} & {survives} \\\\"
+            f"{_tex(band)} & {_tex(winner)} & {row['mean_error']:.4f} & {delta} & {survives} \\\\"
         )
     lines.extend([r"\bottomrule", r"\end{tabular}", ""])
     return "\n".join(lines)

@@ -34,10 +34,7 @@ function material(overrides: Partial<MaterialRecord>): MaterialRecord {
   }
 }
 
-function renderPicker(
-  client: FakeMaterialClient,
-  props: Partial<MaterialPickerProps> = {},
-) {
+function renderPicker(client: FakeMaterialClient, props: Partial<MaterialPickerProps> = {}) {
   const onClose = vi.fn()
   const onContinue = vi.fn()
   render(
@@ -236,8 +233,12 @@ describe('MaterialPicker plan controls', () => {
 
     const dialog = await screen.findByRole('dialog', { name: /Choose materials for planning/i })
     fireEvent.click(within(dialog).getByRole('checkbox', { name: /OSTEP/ }))
-    fireEvent.change(within(dialog).getByLabelText('Minutes for OSTEP'), { target: { value: '90' } })
-    fireEvent.change(within(dialog).getByLabelText('Role for OSTEP'), { target: { value: 'practice' } })
+    fireEvent.change(within(dialog).getByLabelText('Minutes for OSTEP'), {
+      target: { value: '90' },
+    })
+    fireEvent.change(within(dialog).getByLabelText('Role for OSTEP'), {
+      target: { value: 'practice' },
+    })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Continue' }))
 
     expect(onContinue).toHaveBeenCalledWith(

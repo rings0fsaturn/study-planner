@@ -1,32 +1,32 @@
-import type { ReactNode } from 'react';
-import type { YearStreakCell } from '@study-tracker/progress';
+import type { ReactNode } from 'react'
+import type { YearStreakCell } from '@study-tracker/progress'
 
 interface StreakCalendarProps {
-  cells: YearStreakCell[];
-  current: number;
-  longest: number;
+  cells: YearStreakCell[]
+  current: number
+  longest: number
   /** Optional action rendered at the right of the calendar header. */
-  headerAction?: ReactNode;
+  headerAction?: ReactNode
 }
 
 function monthLabel(isoMonth: string): string {
   return new Date(`${isoMonth}-01T12:00:00Z`).toLocaleDateString('en-US', {
     month: 'short',
-  });
+  })
 }
 
 export function StreakCalendar({ cells, current, longest, headerAction }: StreakCalendarProps) {
-  const weeks = cells.length / 7;
-  const daysStudied = cells.filter((c) => c.level > 0).length;
+  const weeks = cells.length / 7
+  const daysStudied = cells.filter((c) => c.level > 0).length
 
-  const monthSpans: { label: string; start: number; end: number }[] = [];
+  const monthSpans: { label: string; start: number; end: number }[] = []
   for (let w = 0; w < weeks; w++) {
-    const label = cells[w * 7].date.slice(0, 7);
-    const last = monthSpans[monthSpans.length - 1];
+    const label = cells[w * 7].date.slice(0, 7)
+    const last = monthSpans[monthSpans.length - 1]
     if (last && last.label === label) {
-      last.end = w + 1;
+      last.end = w + 1
     } else {
-      monthSpans.push({ label, start: w, end: w + 1 });
+      monthSpans.push({ label, start: w, end: w + 1 })
     }
   }
 
@@ -93,5 +93,5 @@ export function StreakCalendar({ cells, current, longest, headerAction }: Streak
         <span>more</span>
       </div>
     </div>
-  );
+  )
 }

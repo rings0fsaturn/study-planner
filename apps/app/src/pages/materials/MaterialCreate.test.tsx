@@ -8,7 +8,6 @@ vi.mock('../../lib/supabase', () => ({
   supabase: { auth: { getSession: vi.fn() } },
 }))
 
-
 function renderCreate(client: FakeMaterialClient) {
   return render(
     <MemoryRouter initialEntries={['/materials/new']}>
@@ -45,7 +44,9 @@ describe('MaterialCreate', () => {
     fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Raft paper' } })
     fireEvent.click(screen.getByRole('button', { name: 'Add and process' }))
 
-    expect(await screen.findByText('A source is required for this material type.')).toBeInTheDocument()
+    expect(
+      await screen.findByText('A source is required for this material type.'),
+    ).toBeInTheDocument()
     expect(client.materials).toHaveLength(0)
   })
 

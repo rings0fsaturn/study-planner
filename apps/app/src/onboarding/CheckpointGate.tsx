@@ -7,13 +7,16 @@ interface CheckpointGateProps {
   children: ReactNode
 }
 
-const STEP_PREREQS: Record<number, (state: ReturnType<typeof useOnboarding>['state']) => boolean> = {
-  1: () => true,
-  2: (s) => s.deadline !== null,
-  3: (s) => s.selectedStudyDays.length > 0 && s.weeklyHours > 0
-      && s.weekdayHours + s.weekendHours === s.weeklyHours,
-  4: (s) => s.materials.length >= 1,
-}
+const STEP_PREREQS: Record<number, (state: ReturnType<typeof useOnboarding>['state']) => boolean> =
+  {
+    1: () => true,
+    2: (s) => s.deadline !== null,
+    3: (s) =>
+      s.selectedStudyDays.length > 0 &&
+      s.weeklyHours > 0 &&
+      s.weekdayHours + s.weekendHours === s.weeklyHours,
+    4: (s) => s.materials.length >= 1,
+  }
 
 export function CheckpointGate({ step, children }: CheckpointGateProps) {
   const { state, ready } = useOnboarding()
@@ -33,7 +36,7 @@ export function CheckpointGate({ step, children }: CheckpointGateProps) {
     return (
       <Navigate
         to={{ pathname: `/onboarding/${earliestIncomplete}`, search: location.search }}
-        state={location.state}
+        state={location.state as unknown}
         replace
       />
     )

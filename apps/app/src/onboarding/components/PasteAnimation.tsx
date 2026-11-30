@@ -8,7 +8,16 @@ interface PasteAnimationProps {
 
 const PAPER_SVG = (
   <svg width="20" height="24" viewBox="0 0 20 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect x="1" y="1" width="18" height="22" rx="2" stroke="currentColor" strokeWidth="1.5" fill="var(--surface-card)" />
+    <rect
+      x="1"
+      y="1"
+      width="18"
+      height="22"
+      rx="2"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      fill="var(--surface-card)"
+    />
     <line x1="5" y1="7" x2="15" y2="7" stroke="currentColor" strokeWidth="1" opacity="0.4" />
     <line x1="5" y1="11" x2="13" y2="11" stroke="currentColor" strokeWidth="1" opacity="0.4" />
     <line x1="5" y1="15" x2="11" y2="15" stroke="currentColor" strokeWidth="1" opacity="0.4" />
@@ -42,7 +51,14 @@ export function PasteAnimation({ triggerKey, pastedUrl }: PasteAnimationProps) {
 
   return (
     <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-      <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: 'var(--radius-md)' }}>
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          overflow: 'hidden',
+          borderRadius: 'var(--radius-md)',
+        }}
+      >
         <AnimatePresence>
           {(phase === 'visible' || phase === 'sliding') && (
             <motion.div

@@ -43,18 +43,26 @@ describe('deriveRoadmapEndedState', () => {
   })
 
   it('returns ended for an active plan with a past deadline', () => {
-    const state = deriveRoadmapEndedState([
-      event('RoadmapCreated', roadmapPayload(), '2026-05-01T00:00:00.000Z'),
-    ], '2026-06-02')
+    const state = deriveRoadmapEndedState(
+      [event('RoadmapCreated', roadmapPayload(), '2026-05-01T00:00:00.000Z')],
+      '2026-06-02',
+    )
 
     expect(state.ended).toBe(true)
     expect(state.entry?.title).toBe('Algorithms')
   })
 
   it('returns not ended for an active plan with a future deadline', () => {
-    const state = deriveRoadmapEndedState([
-      event('RoadmapCreated', roadmapPayload({ deadline: '2026-06-10' }), '2026-05-01T00:00:00.000Z'),
-    ], '2026-06-02')
+    const state = deriveRoadmapEndedState(
+      [
+        event(
+          'RoadmapCreated',
+          roadmapPayload({ deadline: '2026-06-10' }),
+          '2026-05-01T00:00:00.000Z',
+        ),
+      ],
+      '2026-06-02',
+    )
 
     expect(state.ended).toBe(false)
     expect(state.entry?.title).toBe('Algorithms')
@@ -62,14 +70,17 @@ describe('deriveRoadmapEndedState', () => {
 
   it('returns not ended for a completed plan with a past deadline', () => {
     const roadmapCreatedAt = '2026-05-01T00:00:00.000Z'
-    const state = deriveRoadmapEndedState([
-      event('RoadmapCreated', roadmapPayload(), roadmapCreatedAt),
-      event(
-        'RoadmapMarkedComplete',
-        { roadmapCreatedAt, resolvedAt: '2026-06-02T00:00:00.000Z' },
-        '2026-06-02T00:00:00.000Z',
-      ),
-    ], '2026-06-03')
+    const state = deriveRoadmapEndedState(
+      [
+        event('RoadmapCreated', roadmapPayload(), roadmapCreatedAt),
+        event(
+          'RoadmapMarkedComplete',
+          { roadmapCreatedAt, resolvedAt: '2026-06-02T00:00:00.000Z' },
+          '2026-06-02T00:00:00.000Z',
+        ),
+      ],
+      '2026-06-03',
+    )
 
     expect(state.ended).toBe(false)
     expect(state.entry).toBeNull()
@@ -77,7 +88,11 @@ describe('deriveRoadmapEndedState', () => {
 
   it('useRoadmapEndedState returns the active ended entry from live events', () => {
     hookState.events = [
-      event('RoadmapCreated', roadmapPayload({ deadline: '2026-06-01' }), '2026-05-01T00:00:00.000Z'),
+      event(
+        'RoadmapCreated',
+        roadmapPayload({ deadline: '2026-06-01' }),
+        '2026-05-01T00:00:00.000Z',
+      ),
     ]
 
     const { result } = renderHook(() => useRoadmapEndedState())

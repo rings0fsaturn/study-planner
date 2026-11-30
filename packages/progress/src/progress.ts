@@ -30,10 +30,7 @@ function getISOWeekStart(dateStr: string): string {
 function buildPlannedCumulative(slots: RoadmapSlot[]): CumulativePoint[] {
   const dailyPlanned = new Map<string, number>()
   for (const slot of slots) {
-    dailyPlanned.set(
-      slot.date,
-      (dailyPlanned.get(slot.date) ?? 0) + slot.plannedMinutes,
-    )
+    dailyPlanned.set(slot.date, (dailyPlanned.get(slot.date) ?? 0) + slot.plannedMinutes)
   }
 
   const sortedDates = [...dailyPlanned.keys()].sort()
@@ -51,13 +48,18 @@ function hasCapacityFields(roadmap: RoadmapInput): roadmap is RoadmapInput & {
   weekdayHours: number
   weekendHours: number
 } {
-  return Array.isArray(roadmap.selectedStudyDays) &&
+  return (
+    Array.isArray(roadmap.selectedStudyDays) &&
     roadmap.selectedStudyDays.length > 0 &&
     typeof roadmap.weekdayHours === 'number' &&
     typeof roadmap.weekendHours === 'number'
+  )
 }
 
-function capacityForStudyDay(day: string, roadmap: { weekdayHours: number; weekendHours: number }): number {
+function capacityForStudyDay(
+  day: string,
+  roadmap: { weekdayHours: number; weekendHours: number },
+): number {
   const hours = day === 'Sat' || day === 'Sun' ? roadmap.weekendHours : roadmap.weekdayHours
   return Math.round(Math.max(0, hours) * 60)
 }
@@ -81,10 +83,7 @@ function buildPlannedCumulativeFromCapacity(roadmap: RoadmapInput): CumulativePo
 function buildActualCumulative(sessions: SessionEvent[]): CumulativePoint[] {
   const dailyActual = new Map<string, number>()
   for (const session of sessions) {
-    dailyActual.set(
-      session.date,
-      (dailyActual.get(session.date) ?? 0) + session.duration,
-    )
+    dailyActual.set(session.date, (dailyActual.get(session.date) ?? 0) + session.duration)
   }
 
   const sortedDates = [...dailyActual.keys()].sort()
@@ -120,10 +119,7 @@ function findUpNext(
   today: string,
 ): RoadmapSlot | null {
   const sessionDates = new Set(sessions.map((s) => s.date))
-  return (
-    slots.find((slot) => slot.date >= today && !sessionDates.has(slot.date)) ??
-    null
-  )
+  return slots.find((slot) => slot.date >= today && !sessionDates.has(slot.date)) ?? null
 }
 
 function computeWeeklyStats(
@@ -138,12 +134,8 @@ function computeWeeklyStats(
   weekEnd.setDate(weekEnd.getDate() + 6)
   const weekEndStr = toDateStr(weekEnd)
 
-  const weekSessions = sessions.filter(
-    (s) => s.date >= weekStart && s.date <= weekEndStr,
-  )
-  const weekSlots = slots.filter(
-    (s) => s.date >= weekStart && s.date <= weekEndStr,
-  )
+  const weekSessions = sessions.filter((s) => s.date >= weekStart && s.date <= weekEndStr)
+  const weekSlots = slots.filter((s) => s.date >= weekStart && s.date <= weekEndStr)
 
   const minutesByDay: Record<string, number> = {}
   const materialsTouched = new Set<string>()
@@ -155,8 +147,7 @@ function computeWeeklyStats(
 
   const planStartWeek = getISOWeekStart(roadmapStartDate)
   const weekIndex = Math.floor(
-    (new Date(weekStart).getTime() - new Date(planStartWeek).getTime()) /
-      (7 * 24 * 60 * 60 * 1000),
+    (new Date(weekStart).getTime() - new Date(planStartWeek).getTime()) / (7 * 24 * 60 * 60 * 1000),
   )
 
   const plannedMinutesThisWeek = roadmap
@@ -214,53 +205,33 @@ export function computeProgress(
   _calibration: CalibrationState,
   today: string,
 ): ProgressSnapshot {
-  const slotPlannedMinutes = roadmap.slots.reduce(
-    (s, slot) => s + slot.plannedMinutes,
-    0,
-  )
+  const slotPlannedMinutes = roadmap.slots.reduce((s, slot) => s + slot.plannedMinutes, 0)
   const totalPlannedMinutes = roadmap.materialTotalMinutes ?? slotPlannedMinutes
   const totalMinutes = sessions.reduce((s, sess) => s + sess.duration, 0)
   const completionPercentage =
-    totalPlannedMinutes > 0
-      ? Math.min((totalMinutes / totalPlannedMinutes) * 100, 100)
-      : 0
+    totalPlannedMinutes > 0 ? Math.min((totalMinutes / totalPlannedMinutes) * 100, 100) : 0
 
   // Streak
   const streakResult = calculateStreak(sessions, today)
 
   const dailyPlannedMinutes: Record<string, number> = {}
   for (const slot of roadmap.slots) {
-    dailyPlannedMinutes[slot.date] =
-      (dailyPlannedMinutes[slot.date] ?? 0) + slot.plannedMinutes
+    dailyPlannedMinutes[slot.date] = (dailyPlannedMinutes[slot.date] ?? 0) + slot.plannedMinutes
   }
   const plannedValues = Object.values(dailyPlannedMinutes)
   const globalAvgDaily =
-    plannedValues.length > 0
-      ? plannedValues.reduce((s, v) => s + v, 0) / plannedValues.length
-      : 60
+    plannedValues.length > 0 ? plannedValues.reduce((s, v) => s + v, 0) / plannedValues.length : 60
 
-  const streakGrid = buildStreakGrid(
-    sessions,
-    today,
-    dailyPlannedMinutes,
-    globalAvgDaily,
-  )
+  const streakGrid = buildStreakGrid(sessions, today, dailyPlannedMinutes, globalAvgDaily)
 
   // Burn-up
   const plannedCumulative = buildPlannedCumulativeFromCapacity(roadmap)
   const actualCumulative = buildActualCumulative(sessions)
 
-  const gpCurve = fitBurnUpGP(
-    actualCumulative,
-    roadmap.startDate,
-    roadmap.deadline,
-    today,
-  )
+  const gpCurve = fitBurnUpGP(actualCumulative, roadmap.startDate, roadmap.deadline, today)
 
   const lastActual =
-    actualCumulative.length > 0
-      ? actualCumulative[actualCumulative.length - 1].minutes
-      : 0
+    actualCumulative.length > 0 ? actualCumulative[actualCumulative.length - 1].minutes : 0
   const lastPlanned =
     plannedCumulative.length > 0
       ? plannedCumulative
@@ -273,15 +244,11 @@ export function computeProgress(
   const todayDate = new Date(today)
   const totalDays = Math.max(
     1,
-    Math.round(
-      (endDate.getTime() - startDate.getTime()) / (24 * 60 * 60 * 1000),
-    ),
+    Math.round((endDate.getTime() - startDate.getTime()) / (24 * 60 * 60 * 1000)),
   )
   const dayNumber = Math.max(
     0,
-    Math.round(
-      (todayDate.getTime() - startDate.getTime()) / (24 * 60 * 60 * 1000),
-    ),
+    Math.round((todayDate.getTime() - startDate.getTime()) / (24 * 60 * 60 * 1000)),
   )
 
   const burnUp: BurnUpData = {
@@ -300,8 +267,8 @@ export function computeProgress(
   const projection = projectFinish({
     sessionCount: sessions.length,
     consumedActualMin: totalMinutes,
-    remainingActualMin: roadmap.materialRemainingMinutes ??
-      Math.max(0, totalPlannedMinutes - totalMinutes),
+    remainingActualMin:
+      roadmap.materialRemainingMinutes ?? Math.max(0, totalPlannedMinutes - totalMinutes),
     startDate: roadmap.startDate,
     today,
     horizonEnd: roadmap.deadline,
@@ -314,9 +281,7 @@ export function computeProgress(
   const verdict = computeVerdict(gpCurve, plannedCumulative, today)
 
   // Drift
-  const driftPastDeadline = finishDate
-    ? finishDate > roadmap.deadline
-    : false
+  const driftPastDeadline = finishDate ? finishDate > roadmap.deadline : false
 
   // Up next
   const upNext = findUpNext(roadmap.slots, sessions, today)
@@ -341,8 +306,7 @@ export function computeProgress(
       ? Math.max(
           0,
           Math.round(
-            (new Date(finishDate).getTime() -
-              new Date(roadmap.deadline).getTime()) /
+            (new Date(finishDate).getTime() - new Date(roadmap.deadline).getTime()) /
               (24 * 60 * 60 * 1000),
           ),
         )

@@ -1,6 +1,14 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { EventStore } from '../events/EventStore'
-import { FakeAssessmentClient, attemptRecord, codingQuestion, predictionGrade, queuedJob, readyAssessment, writtenQuestion } from '../assessments/testing/fakeAssessmentClient'
+import {
+  FakeAssessmentClient,
+  attemptRecord,
+  codingQuestion,
+  predictionGrade,
+  queuedJob,
+  readyAssessment,
+  writtenQuestion,
+} from '../assessments/testing/fakeAssessmentClient'
 import { AssessmentServiceError, type AttemptRecord } from '../assessments/types'
 import { FakeMaterialClient } from '../materials/testing/fakeMaterialClient'
 import type { GradeScript, MaterialDef, SynthDriverDeps } from './synthDriver'
@@ -130,7 +138,11 @@ describe('runGradedWeek', () => {
       return queuedJob({ jobId: `job-${formats.length}`, resultId: `a-${formats.length}` })
     })
     const questionFor = (format: string) =>
-      format === 'written' ? writtenQuestion() : format === 'coding' ? codingQuestion() : readyAssessment().questions[0]!
+      format === 'written'
+        ? writtenQuestion()
+        : format === 'coding'
+          ? codingQuestion()
+          : readyAssessment().questions[0]!
     const readyAfterFirstPoll = new Set<string>()
     assessments.getAssessment.mockImplementation(async (id) => {
       const index = Number(id.split('-')[1]) - 1
@@ -249,9 +261,13 @@ describe('ingestSharedSet', () => {
 
     const withoutFile = makeDeps({ materials: new FakeMaterialClient() })
     await expect(
-      ingestSharedSet(withoutFile, [{ title: 'React book', kind: 'file', source: 'learningreact.pdf' }], {
-        readyPollIntervalMs: 0,
-      }),
+      ingestSharedSet(
+        withoutFile,
+        [{ title: 'React book', kind: 'file', source: 'learningreact.pdf' }],
+        {
+          readyPollIntervalMs: 0,
+        },
+      ),
     ).rejects.toThrow(/needs a File/)
     // Validated before creating: no orphan pending row strands the account.
     expect((withoutFile.materials as FakeMaterialClient).materials).toHaveLength(0)
@@ -265,9 +281,9 @@ describe('ingestSharedSet', () => {
       if (!record) throw new Error('missing in fake')
       return { ...record, ingestionState: 'failed' as const, ingestionError: 'extract bombed' }
     }
-    await expect(ingestSharedSet(deps, defs.slice(0, 1), { readyPollIntervalMs: 0 })).rejects.toThrow(
-      /ingestion failed/,
-    )
+    await expect(
+      ingestSharedSet(deps, defs.slice(0, 1), { readyPollIntervalMs: 0 }),
+    ).rejects.toThrow(/ingestion failed/)
   })
 
   it('reuses one request id per material (rule 17 join)', async () => {
@@ -335,7 +351,12 @@ describe('runGradedWeek failures', () => {
     assessments.generateAssessment.mockResolvedValue(queuedJob({ resultId: 'a-1' }))
     assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', status: 'failed' }))
     await expect(
-      runGradedWeek(makeDeps({ assessments }), ['mat-1'], [{ format: 'objective', correct: true }], fastOpts),
+      runGradedWeek(
+        makeDeps({ assessments }),
+        ['mat-1'],
+        [{ format: 'objective', correct: true }],
+        fastOpts,
+      ),
     ).rejects.toThrow(/terminal/)
     expect(assessments.submitAssessmentAttempt).not.toHaveBeenCalled()
   })
@@ -345,7 +366,12 @@ describe('runGradedWeek failures', () => {
     assessments.generateAssessment.mockResolvedValue(queuedJob({ resultId: 'a-1' }))
     assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', questions: [] }))
     await expect(
-      runGradedWeek(makeDeps({ assessments }), ['mat-1'], [{ format: 'objective', correct: true }], fastOpts),
+      runGradedWeek(
+        makeDeps({ assessments }),
+        ['mat-1'],
+        [{ format: 'objective', correct: true }],
+        fastOpts,
+      ),
     ).rejects.toThrow(/no question/)
   })
 
@@ -354,7 +380,12 @@ describe('runGradedWeek failures', () => {
     const quota = new AssessmentServiceError('quota_exhausted', 'generation quota exhausted', false)
     assessments.generateAssessment.mockRejectedValue(quota)
     await expect(
-      runGradedWeek(makeDeps({ assessments }), ['mat-1'], [{ format: 'objective', correct: true }], fastOpts),
+      runGradedWeek(
+        makeDeps({ assessments }),
+        ['mat-1'],
+        [{ format: 'objective', correct: true }],
+        fastOpts,
+      ),
     ).rejects.toBe(quota)
   })
 
@@ -365,19 +396,31 @@ describe('runGradedWeek failures', () => {
     const offline = new AssessmentServiceError('network', 'assessment request failed', true)
     assessments.submitAssessmentAttempt.mockRejectedValue(offline)
     await expect(
-      runGradedWeek(makeDeps({ assessments }), ['mat-1'], [{ format: 'objective', correct: true }], fastOpts),
+      runGradedWeek(
+        makeDeps({ assessments }),
+        ['mat-1'],
+        [{ format: 'objective', correct: true }],
+        fastOpts,
+      ),
     ).rejects.toBe(offline)
   })
 
   it('throws a timeout when generation never leaves generating', async () => {
     const assessments = new FakeAssessmentClient()
     assessments.generateAssessment.mockResolvedValue(queuedJob({ resultId: 'a-1' }))
-    assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', status: 'generating' }))
+    assessments.getAssessment.mockResolvedValue(
+      readyAssessment({ id: 'a-1', status: 'generating' }),
+    )
     await expect(
-      runGradedWeek(makeDeps({ assessments }), ['mat-1'], [{ format: 'objective', correct: true }], {
-        ...fastOpts,
-        readyPollAttempts: 2,
-      }),
+      runGradedWeek(
+        makeDeps({ assessments }),
+        ['mat-1'],
+        [{ format: 'objective', correct: true }],
+        {
+          ...fastOpts,
+          readyPollAttempts: 2,
+        },
+      ),
     ).rejects.toThrow(/not ready/)
     expect(assessments.submitAssessmentAttempt).not.toHaveBeenCalled()
   })
@@ -395,13 +438,20 @@ describe('runGradedWeek failures', () => {
     assessments.listAssessmentAttempts.mockResolvedValue([])
     const deps = makeDeps({ assessments })
     await runGradedWeek(deps, ['mat-1'], [{ format: 'objective', correct: true }], fastOpts)
-    await runGradedWeek(deps, ['mat-1'], [{ format: 'objective', correct: true, difficulty: 5 }], fastOpts)
+    await runGradedWeek(
+      deps,
+      ['mat-1'],
+      [{ format: 'objective', correct: true, difficulty: 5 }],
+      fastOpts,
+    )
     expect(assessments.generateAssessment.mock.calls[0]?.[0].recipe).toMatchObject({
       formats: ['objective'],
       questionCount: 1,
       difficulty: 3,
     })
-    expect(assessments.generateAssessment.mock.calls[1]?.[0].recipe).toMatchObject({ difficulty: 5 })
+    expect(assessments.generateAssessment.mock.calls[1]?.[0].recipe).toMatchObject({
+      difficulty: 5,
+    })
   })
 
   it('lets the pilot override scripted answers (steady mostly-correct weeks)', async () => {
@@ -427,7 +477,12 @@ describe('runGradedWeek failures', () => {
   it('rejects more than one material id (server takes exactly one)', async () => {
     const assessments = new FakeAssessmentClient()
     await expect(
-      runGradedWeek(makeDeps({ assessments }), ['m1', 'm2'], [{ format: 'objective', correct: true }], fastOpts),
+      runGradedWeek(
+        makeDeps({ assessments }),
+        ['m1', 'm2'],
+        [{ format: 'objective', correct: true }],
+        fastOpts,
+      ),
     ).rejects.toThrow(/exactly one materialId/)
     expect(assessments.generateAssessment).not.toHaveBeenCalled()
   })
@@ -469,7 +524,9 @@ describe('runGradedWeek failures', () => {
 
   it('returns zero counts for an empty script (contract pin)', async () => {
     const assessments = new FakeAssessmentClient()
-    await expect(runGradedWeek(makeDeps({ assessments }), ['mat-1'], [], fastOpts)).resolves.toEqual({
+    await expect(
+      runGradedWeek(makeDeps({ assessments }), ['mat-1'], [], fastOpts),
+    ).resolves.toEqual({
       attempted: 0,
       graded: 0,
     })

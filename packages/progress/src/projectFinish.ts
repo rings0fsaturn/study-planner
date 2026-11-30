@@ -80,12 +80,13 @@ export function projectFinish(args: {
     }
   }
 
-  const analytic = () => analyticProjection({
-    consumedActualMin: args.consumedActualMin,
-    remainingActualMin: args.remainingActualMin,
-    startDate: args.startDate,
-    today: args.today,
-  })
+  const analytic = () =>
+    analyticProjection({
+      consumedActualMin: args.consumedActualMin,
+      remainingActualMin: args.remainingActualMin,
+      startDate: args.startDate,
+      today: args.today,
+    })
 
   if (args.sessionCount < COLD_START_N) {
     return analytic()

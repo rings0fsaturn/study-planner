@@ -12,11 +12,7 @@ function percentFromMaterial(material: MaterialLedgerEntry): number {
   return Math.round((material.estimatedConsumedMinutes / material.estimatedMinutes) * 100)
 }
 
-export function MaterialProgressSheet({
-  material,
-  onClose,
-  onSave,
-}: MaterialProgressSheetProps) {
+export function MaterialProgressSheet({ material, onClose, onSave }: MaterialProgressSheetProps) {
   const [percent, setPercent] = useState(0)
 
   useEffect(() => {
@@ -26,7 +22,12 @@ export function MaterialProgressSheet({
   if (!material) return null
 
   return (
-    <div className="bk-overlay show" role="dialog" aria-modal="true" aria-label="Mark material progress">
+    <div
+      className="bk-overlay show"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Mark material progress"
+    >
       <div className="bk-sheet">
         <div className="bk-grip" aria-hidden="true" />
         <div className="bk-head">

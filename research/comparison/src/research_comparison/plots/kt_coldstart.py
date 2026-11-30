@@ -21,7 +21,7 @@ def write_coldstart_plot(summary: dict[str, Any], out_path: Path) -> Path:
 
     plt.figure(figsize=(7.2, 4.4))
     for (dataset, model), points in sorted(grouped.items()):
-        xs, ys = zip(*sorted(points))
+        xs, ys = zip(*sorted(points), strict=False)
         plt.plot(xs, ys, marker="o", linewidth=1.4, label=f"{dataset} {model}")
     plt.xlabel("First k interactions")
     plt.ylabel("AUC")
@@ -37,7 +37,9 @@ def write_coldstart_plot(summary: dict[str, Any], out_path: Path) -> Path:
 
 def write_reliability_plot(summary: dict[str, Any], out_path: Path) -> Path:
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    grouped: dict[str, dict[float, list[tuple[float, float]]]] = defaultdict(lambda: defaultdict(list))
+    grouped: dict[str, dict[float, list[tuple[float, float]]]] = defaultdict(
+        lambda: defaultdict(list)
+    )
     for row in summary["reliability"]:
         for bin_row in row["bins"]:
             midpoint = (float(bin_row["lower"]) + float(bin_row["upper"])) / 2.0
@@ -50,7 +52,7 @@ def write_reliability_plot(summary: dict[str, Any], out_path: Path) -> Path:
     for model, bins in sorted(grouped.items()):
         xs = []
         ys = []
-        for midpoint, values in sorted(bins.items()):
+        for _midpoint, values in sorted(bins.items()):
             if not values:
                 continue
             xs.append(sum(conf for conf, _ in values) / len(values))

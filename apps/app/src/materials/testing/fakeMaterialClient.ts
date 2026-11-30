@@ -8,11 +8,13 @@ export class FakeMaterialClient {
     this.materials = materials.map((material) => ({ ...material }))
   }
 
-  async listMaterials(options: {
-    includeArchived?: boolean
-    status?: string
-    search?: string
-  } = {}): Promise<MaterialRecord[]> {
+  async listMaterials(
+    options: {
+      includeArchived?: boolean
+      status?: string
+      search?: string
+    } = {},
+  ): Promise<MaterialRecord[]> {
     let list = this.materials.filter((material) => options.includeArchived || !material.archived)
     if (options.status && options.status !== 'all') {
       list = list.filter((material) => material.ingestionState === options.status)

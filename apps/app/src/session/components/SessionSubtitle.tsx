@@ -1,7 +1,7 @@
 interface SessionSubtitleProps {
-  subtitle: string;
+  subtitle: string
 }
 
 export function SessionSubtitle({ subtitle }: SessionSubtitleProps) {
-  return <div className="session-subtitle">{subtitle}</div>;
+  return <div className="session-subtitle">{subtitle}</div>
 }

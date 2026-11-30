@@ -1,6 +1,6 @@
 interface EndSessionButtonProps {
-  onEnd: () => void;
-  disabled?: boolean;
+  onEnd: () => void
+  disabled?: boolean
 }
 
 export function EndSessionButton({ onEnd, disabled }: EndSessionButtonProps) {
@@ -12,5 +12,5 @@ export function EndSessionButton({ onEnd, disabled }: EndSessionButtonProps) {
     >
       End session
     </button>
-  );
+  )
 }

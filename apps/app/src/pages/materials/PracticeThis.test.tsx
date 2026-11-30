@@ -96,9 +96,7 @@ async function startRun(count: number) {
 
 /** Open the material picker and add one extra ready material by title. */
 async function addMaterial(title: string) {
-  fireEvent.click(
-    await screen.findByRole('button', { name: 'Add another material' }),
-  )
+  fireEvent.click(await screen.findByRole('button', { name: 'Add another material' }))
   const dialog = await screen.findByRole('dialog', { name: /Choose materials for assessment/i })
   fireEvent.click(within(dialog).getByRole('checkbox', { name: new RegExp(title) }))
   fireEvent.click(within(dialog).getByRole('button', { name: 'Continue' }))
@@ -119,7 +117,9 @@ describe('PracticeThis', () => {
 
     renderPractice(client)
 
-    expect((await screen.findAllByText('Operating Systems — Three Easy Pieces')).length).toBeGreaterThan(0)
+    expect(
+      (await screen.findAllByText('Operating Systems — Three Easy Pieces')).length,
+    ).toBeGreaterThan(0)
     expect(screen.getByLabelText('Number of questions')).toHaveValue(5)
     expect(screen.getByRole('button', { name: 'Start practice run' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add another material' })).toBeInTheDocument()
@@ -224,9 +224,7 @@ describe('PracticeThis', () => {
     // 2 problems across 3 materials: the third material is never drawn from.
     fireEvent.change(screen.getByLabelText('Number of questions'), { target: { value: '2' } })
 
-    expect(
-      await screen.findByText(/only the first 2 materials will be used/i),
-    ).toBeInTheDocument()
+    expect(await screen.findByText(/only the first 2 materials will be used/i)).toBeInTheDocument()
   })
 
   it('generates one single-material written question per problem', async () => {

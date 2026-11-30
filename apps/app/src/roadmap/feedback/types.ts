@@ -10,7 +10,11 @@
  * the same input/output shape without any UI change.
  */
 
-import type { DifficultyRecommendation, LoopVerdict, MasteryProjection } from '../../assessments/types'
+import type {
+  DifficultyRecommendation,
+  LoopVerdict,
+  MasteryProjection,
+} from '../../assessments/types'
 
 /** The four learner-visible projection states plus the transient rebuild. */
 export type FeedbackState = 'cold' | 'updated' | 'stale' | 'rebuilding'

@@ -1,34 +1,34 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../auth/useAuth';
-import Card from '../components/Card';
-import Button from '../components/Button';
-import GoogleIcon from '../components/GoogleIcon';
-import { FieldGroup, FieldLabel, FieldInput, FieldHelper } from '../components/Field';
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../auth/useAuth'
+import Card from '../components/Card'
+import Button from '../components/Button'
+import GoogleIcon from '../components/GoogleIcon'
+import { FieldGroup, FieldLabel, FieldInput, FieldHelper } from '../components/Field'
 
 export function SignIn() {
-  const navigate = useNavigate();
-  const { signIn } = useAuth();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate()
+  const { signIn } = useAuth()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setLoading(true);
+    e.preventDefault()
+    setError(null)
+    setLoading(true)
 
-    const result = await signIn(email, password);
+    const result = await signIn(email, password)
 
     if (result.error) {
-      setError(result.error.message);
-      setLoading(false);
-      return;
+      setError(result.error.message)
+      setLoading(false)
+      return
     }
 
-    navigate('/home');
-  };
+    void navigate('/home')
+  }
 
   return (
     <div className="app">
@@ -69,7 +69,17 @@ export function SignIn() {
 
             {error && (
               <FieldHelper error>
-                <svg className="icon icon-sm" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ verticalAlign: '-3px', marginRight: '4px' }}>
+                <svg
+                  className="icon icon-sm"
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  style={{ verticalAlign: '-3px', marginRight: '4px' }}
+                >
                   <circle cx="12" cy="12" r="9" />
                   <line x1="12" y1="8" x2="12" y2="12" />
                   <line x1="12" y1="16" x2="12.01" y2="16" />
@@ -103,19 +113,37 @@ export function SignIn() {
 
           <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>
             <p className="t-body" style={{ marginBottom: '0.5rem' }}>
-              Don't have an account?{' '}
-              <Link to="/sign-up">Sign up</Link>
+              Don't have an account? <Link to="/sign-up">Sign up</Link>
             </p>
           </div>
 
-          <p style={{ marginTop: '2rem', fontSize: '12px', color: 'var(--text-tertiary)', textAlign: 'center', lineHeight: 1.5 }}>
+          <p
+            style={{
+              marginTop: '2rem',
+              fontSize: '12px',
+              color: 'var(--text-tertiary)',
+              textAlign: 'center',
+              lineHeight: 1.5,
+            }}
+          >
             By continuing you agree to our{' '}
-            <Link to="/terms" style={{ color: 'var(--text-secondary)', textDecoration: 'underline' }}>Terms</Link>
-            {' '}and{' '}
-            <Link to="/privacy" style={{ color: 'var(--text-secondary)', textDecoration: 'underline' }}>Privacy Policy</Link>.
+            <Link
+              to="/terms"
+              style={{ color: 'var(--text-secondary)', textDecoration: 'underline' }}
+            >
+              Terms
+            </Link>{' '}
+            and{' '}
+            <Link
+              to="/privacy"
+              style={{ color: 'var(--text-secondary)', textDecoration: 'underline' }}
+            >
+              Privacy Policy
+            </Link>
+            .
           </p>
         </Card>
       </div>
     </div>
-  );
+  )
 }

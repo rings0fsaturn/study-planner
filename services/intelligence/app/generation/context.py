@@ -261,4 +261,6 @@ def _json_rows(response, what: str) -> list[dict]:
 
 
 def _optional_int(value: object) -> int | None:
-    return None if value is None else int(value)  # type: ignore[arg-type]
+    if isinstance(value, (bool, int, float, str)):
+        return int(value)
+    return None

@@ -27,7 +27,7 @@ export function PlaylistPickerPopup({
   onCancel,
 }: PlaylistPickerPopupProps) {
   const [localSelection, setLocalSelection] = useState<Set<string>>(
-    () => new Set(videos.filter(v => v.selected).map(v => v.youtubeVideoId)),
+    () => new Set(videos.filter((v) => v.selected).map((v) => v.youtubeVideoId)),
   )
   const [query, setQuery] = useState('')
   const [thumbErrors, setThumbErrors] = useState<Set<string>>(new Set())
@@ -41,7 +41,7 @@ export function PlaylistPickerPopup({
   const filteredVideos = useMemo(() => {
     if (!isFiltered) return videos
     return videos.filter(
-      v =>
+      (v) =>
         v.title.toLowerCase().includes(normalizedQuery) ||
         v.author.toLowerCase().includes(normalizedQuery),
     )
@@ -52,7 +52,7 @@ export function PlaylistPickerPopup({
   }, [normalizedQuery])
 
   const filteredVideoIds = useMemo(
-    () => filteredVideos.map(v => v.youtubeVideoId),
+    () => filteredVideos.map((v) => v.youtubeVideoId),
     [filteredVideos],
   )
 
@@ -60,19 +60,18 @@ export function PlaylistPickerPopup({
   const paginatedVideos = filteredVideos.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
 
   const allFilteredSelected =
-    filteredVideoIds.length > 0 &&
-    filteredVideoIds.every(id => localSelection.has(id))
+    filteredVideoIds.length > 0 && filteredVideoIds.every((id) => localSelection.has(id))
 
   const bulkActionLabel = isFiltered
     ? allFilteredSelected
       ? `Deselect ${filteredVideos.length} matching`
       : `Select ${filteredVideos.length} matching`
     : allFilteredSelected
-    ? 'Deselect all'
-    : 'Select all'
+      ? 'Deselect all'
+      : 'Select all'
 
   const toggleVideo = (videoId: string) => {
-    setLocalSelection(prev => {
+    setLocalSelection((prev) => {
       const next = new Set(prev)
       if (next.has(videoId)) next.delete(videoId)
       else next.add(videoId)
@@ -81,19 +80,19 @@ export function PlaylistPickerPopup({
   }
 
   const onBulkAction = () => {
-    setLocalSelection(prev => {
+    setLocalSelection((prev) => {
       const next = new Set(prev)
       if (allFilteredSelected) {
-        filteredVideoIds.forEach(id => next.delete(id))
+        filteredVideoIds.forEach((id) => next.delete(id))
       } else {
-        filteredVideoIds.forEach(id => next.add(id))
+        filteredVideoIds.forEach((id) => next.add(id))
       }
       return next
     })
   }
 
   const onThumbError = (videoId: string) => {
-    setThumbErrors(prev => {
+    setThumbErrors((prev) => {
       if (prev.has(videoId)) return prev
       const next = new Set(prev)
       next.add(videoId)
@@ -107,7 +106,7 @@ export function PlaylistPickerPopup({
   const totalMinutes = useMemo(
     () =>
       videos
-        .filter(v => localSelection.has(v.youtubeVideoId))
+        .filter((v) => localSelection.has(v.youtubeVideoId))
         .reduce((s, v) => s + v.durationMinutes, 0),
     [videos, localSelection],
   )
@@ -118,11 +117,14 @@ export function PlaylistPickerPopup({
   const handleConfirm = () => onConfirm(Array.from(localSelection))
 
   return (
-    <div className="modal-overlay playlist-picker-overlay" onClick={onCancel}>
-      <div
-        className="modal-card playlist-picker-modal"
-        onClick={e => e.stopPropagation()}
-      >
+    <div
+      className="modal-overlay playlist-picker-overlay"
+      role="presentation"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onCancel()
+      }}
+    >
+      <div className="modal-card playlist-picker-modal">
         <div className="playlist-picker-header">
           <div className="modal-eyebrow">Playlist</div>
           <div className="modal-title">{playlistTitle}</div>
@@ -132,7 +134,7 @@ export function PlaylistPickerPopup({
             className="field playlist-picker-search"
             placeholder="Search videos…"
             value={query}
-            onChange={e => setQuery(e.target.value)}
+            onChange={(e) => setQuery(e.target.value)}
           />
 
           <div className="playlist-picker-toolbar">
@@ -143,9 +145,7 @@ export function PlaylistPickerPopup({
             >
               {bulkActionLabel}
             </button>
-            <span className="playlist-picker-count">
-              {videos.length} in playlist
-            </span>
+            <span className="playlist-picker-count">{videos.length} in playlist</span>
           </div>
         </div>
 
@@ -154,28 +154,30 @@ export function PlaylistPickerPopup({
             {filteredVideos.length === 0 ? (
               <div className="playlist-picker-empty">
                 <div>No videos match "{query}"</div>
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => setQuery('')}
-                >
+                <button className="btn btn-ghost btn-sm" onClick={() => setQuery('')}>
                   Clear search
                 </button>
               </div>
             ) : (
-              paginatedVideos.map(v => {
+              paginatedVideos.map((v) => {
                 const isSelected = localSelection.has(v.youtubeVideoId)
                 const hasThumbError = thumbErrors.has(v.youtubeVideoId)
                 return (
                   <div
                     key={v.youtubeVideoId}
-                    className={`playlist-picker-row${
-                      !isSelected ? ' deselected' : ''
-                    }`}
+                    className={`playlist-picker-row${!isSelected ? ' deselected' : ''}`}
+                    role="checkbox"
+                    aria-checked={isSelected}
+                    tabIndex={0}
                     onClick={() => toggleVideo(v.youtubeVideoId)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault()
+                        toggleVideo(v.youtubeVideoId)
+                      }
+                    }}
                   >
-                    <div
-                      className={`checkbox-box${isSelected ? ' checked' : ''}`}
-                    />
+                    <div className={`checkbox-box${isSelected ? ' checked' : ''}`} />
                     {hasThumbError ? (
                       <ThumbFallback />
                     ) : (
@@ -191,9 +193,7 @@ export function PlaylistPickerPopup({
                       <div className="playlist-picker-title">{v.title}</div>
                       <div className="playlist-picker-author">{v.author}</div>
                     </div>
-                    <span className="playlist-picker-duration">
-                      {v.durationMinutes} min
-                    </span>
+                    <span className="playlist-picker-duration">{v.durationMinutes} min</span>
                   </div>
                 )
               })
@@ -204,7 +204,7 @@ export function PlaylistPickerPopup({
               <button
                 className="btn btn-ghost btn-sm"
                 disabled={page === 0}
-                onClick={() => setPage(p => p - 1)}
+                onClick={() => setPage((p) => p - 1)}
               >
                 Back
               </button>
@@ -214,7 +214,7 @@ export function PlaylistPickerPopup({
               <button
                 className="btn btn-ghost btn-sm"
                 disabled={page >= totalPages - 1}
-                onClick={() => setPage(p => p + 1)}
+                onClick={() => setPage((p) => p + 1)}
               >
                 Next
               </button>

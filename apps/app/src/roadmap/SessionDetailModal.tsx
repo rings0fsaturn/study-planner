@@ -82,14 +82,16 @@ function ModalFrame({
   const frame = (
     <div
       className="modal-overlay center roadmap-modal-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-label={ariaLabel}
-      onClick={onClose}
+      role="presentation"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
     >
       <div
         className="modal-card roadmap-modal-card"
-        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={ariaLabel}
       >
         <button
           type="button"
@@ -187,16 +189,28 @@ export function SessionDetailModal({
           </button>
 
           <div className="roadmap-edit-row">
-            <button className="btn btn-ghost" type="button" onClick={() => onNudgeMinutes(bubble, -15)}>
+            <button
+              className="btn btn-ghost"
+              type="button"
+              onClick={() => onNudgeMinutes(bubble, -15)}
+            >
               -15 min
             </button>
-            <button className="btn btn-ghost" type="button" onClick={() => onNudgeMinutes(bubble, 15)}>
+            <button
+              className="btn btn-ghost"
+              type="button"
+              onClick={() => onNudgeMinutes(bubble, 15)}
+            >
               +15 min
             </button>
           </div>
 
           <div className="roadmap-edit-row">
-            <button className="btn btn-secondary" type="button" onClick={() => onMoveNextDay(bubble)}>
+            <button
+              className="btn btn-secondary"
+              type="button"
+              onClick={() => onMoveNextDay(bubble)}
+            >
               Move to next day
             </button>
             <button className="btn btn-secondary" type="button" onClick={() => onMarkDone(bubble)}>
@@ -211,11 +225,7 @@ export function SessionDetailModal({
   )
 }
 
-export function DayDetailModal({
-  day,
-  onClose,
-  onSelectBubble,
-}: DayDetailModalProps) {
+export function DayDetailModal({ day, onClose, onSelectBubble }: DayDetailModalProps) {
   if (!day) return null
 
   return (
@@ -233,7 +243,10 @@ export function DayDetailModal({
               className="roadmap-day-list-row"
               onClick={() => onSelectBubble(bubble)}
             >
-              <span className={`roadmap-day-list-status ${style.chipClass}`} data-status={bubble.status}>
+              <span
+                className={`roadmap-day-list-status ${style.chipClass}`}
+                data-status={bubble.status}
+              >
                 {copy.pillLabel}
               </span>
               <span className="roadmap-day-list-title">{bubble.label}</span>

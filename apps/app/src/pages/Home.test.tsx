@@ -42,7 +42,12 @@ vi.mock('../progress', () => ({
   usePromptDetail: () => mockProgressState.promptDetail,
 }))
 
-let mockEvents: Array<{ id?: number; kind: string; payload: Record<string, unknown>; createdAt: string }> = []
+let mockEvents: Array<{
+  id?: number
+  kind: string
+  payload: Record<string, unknown>
+  createdAt: string
+}> = []
 let mockActiveSession: unknown = undefined
 
 vi.mock('dexie-react-hooks', () => ({
@@ -120,7 +125,7 @@ describe('Home', () => {
     render(
       <MemoryRouter initialEntries={['/home']}>
         <Home />
-      </MemoryRouter>
+      </MemoryRouter>,
     )
 
     expect(screen.getByText(/Good/)).toBeInTheDocument()
@@ -134,7 +139,7 @@ describe('Home', () => {
     render(
       <MemoryRouter initialEntries={['/home']}>
         <Home />
-      </MemoryRouter>
+      </MemoryRouter>,
     )
 
     // The mock user is test@example.com; the greeting must not leak "test".
@@ -148,7 +153,7 @@ describe('Home', () => {
     render(
       <MemoryRouter initialEntries={['/home']}>
         <Home />
-      </MemoryRouter>
+      </MemoryRouter>,
     )
 
     expect(screen.getByText('No active roadmap yet.')).toBeInTheDocument()
@@ -174,7 +179,7 @@ describe('Home', () => {
     render(
       <MemoryRouter initialEntries={['/home']}>
         <Home />
-      </MemoryRouter>
+      </MemoryRouter>,
     )
 
     expect(screen.getByText('Last 12 months')).toBeInTheDocument()
@@ -232,7 +237,7 @@ describe('Home', () => {
     render(
       <MemoryRouter initialEntries={['/home']}>
         <Home />
-      </MemoryRouter>
+      </MemoryRouter>,
     )
 
     expect(screen.getAllByText(/Study session/).length).toBeGreaterThan(0)
@@ -324,7 +329,7 @@ describe('Home', () => {
     render(
       <MemoryRouter initialEntries={['/home']}>
         <Home />
-      </MemoryRouter>
+      </MemoryRouter>,
     )
 
     expect(screen.queryByText(/Up next/)).not.toBeInTheDocument()
@@ -350,7 +355,7 @@ describe('Home', () => {
     render(
       <MemoryRouter initialEntries={['/home']}>
         <Home />
-      </MemoryRouter>
+      </MemoryRouter>,
     )
 
     expect(screen.getByText('Chapter 3 review')).toBeInTheDocument()

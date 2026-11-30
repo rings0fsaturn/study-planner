@@ -41,18 +41,14 @@ def analyze_trend(
     mean = sum(pace_ratios) / len(pace_ratios)
     sum_sq = sum((r - mean) ** 2 for r in pace_ratios)
     measurement_variance = (
-        max(sum_sq / (len(pace_ratios) - 1), 0.001)
-        if len(pace_ratios) > 1
-        else 0.01
+        max(sum_sq / (len(pace_ratios) - 1), 0.001) if len(pace_ratios) > 1 else 0.01
     )
 
     breakpoints = cusum_result.breakpoints
-    segment_starts = [0] + [
-        bp + 1 for bp in breakpoints if bp + 1 < len(active_sessions)
+    segment_starts = [0] + [bp + 1 for bp in breakpoints if bp + 1 < len(active_sessions)]
+    segment_ends = [bp for bp in breakpoints if bp < len(active_sessions)] + [
+        len(active_sessions) - 1
     ]
-    segment_ends = [
-        bp for bp in breakpoints if bp < len(active_sessions)
-    ] + [len(active_sessions) - 1]
 
     segments: list[tuple[int, int]] = []
     for i, start in enumerate(segment_starts):

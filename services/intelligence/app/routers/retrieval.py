@@ -115,7 +115,9 @@ def search(
         if isinstance(raw, dict) and raw.get("code"):
             msg = str(raw.get("message", "unknown"))[:200]
             raise HTTPException(status_code=500, detail=f"match failed: {msg}")
-        hits: list[dict] = raw  # type: ignore[assignment]
+        if not isinstance(raw, list):
+            raise HTTPException(status_code=500, detail="match failed: unexpected response")
+        hits: list[dict] = [hit for hit in raw if isinstance(hit, dict)]
 
         reranked_indices: list[int] | None = None
         if rerank and hits:

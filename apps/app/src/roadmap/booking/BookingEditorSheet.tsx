@@ -84,25 +84,32 @@ export function BookingEditorSheet({
   return (
     <div
       className="bk-overlay show"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Edit booking"
+      role="presentation"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
     >
-      <div className="bk-sheet">
+      <div className="bk-sheet" role="dialog" aria-modal="true" aria-label="Edit booking">
         <div className="bk-grip" aria-hidden="true" />
         <div className="bk-head">
           <div className="bk-eyebrow">Booked session</div>
           <div className="bk-title">{formatDay(date)}</div>
         </div>
 
-        <button type="button" className="bk-matcard" aria-label="Change material" onClick={() => setPickerOpen(true)}>
-          <div className={`material-icon ${icon.cls}`.trim()} aria-hidden="true">{icon.label}</div>
+        <button
+          type="button"
+          className="bk-matcard"
+          aria-label={attached ? `Change material: ${attached.title}` : 'Attach material'}
+          onClick={() => setPickerOpen(true)}
+        >
+          <div className={`material-icon ${icon.cls}`.trim()} aria-hidden="true">
+            {icon.label}
+          </div>
           <div className="body">
             <div className="ttl">{attached ? attached.title : 'No material — pick at start'}</div>
-            <div className="sub">{attached ? 'Attached · tap to change' : 'Tap to attach a material'}</div>
+            <div className="sub">
+              {attached ? 'Attached · tap to change' : 'Tap to attach a material'}
+            </div>
           </div>
           <svg className="icon icon-sm chg" viewBox="0 0 24 24" aria-hidden="true">
             <polyline points="9 6 15 12 9 18" />
@@ -114,11 +121,19 @@ export function BookingEditorSheet({
             <span className="lbl">Length</span>
             <span className="ctrl">
               <span className="stepper">
-                <button type="button" aria-label="Decrease booking duration" onClick={() => nudgeDuration(-15)}>
+                <button
+                  type="button"
+                  aria-label="Decrease booking duration"
+                  onClick={() => nudgeDuration(-15)}
+                >
                   −
                 </button>
                 <span className="val">{formatMinutes(duration)}</span>
-                <button type="button" aria-label="Increase booking duration" onClick={() => nudgeDuration(15)}>
+                <button
+                  type="button"
+                  aria-label="Increase booking duration"
+                  onClick={() => nudgeDuration(15)}
+                >
                   +
                 </button>
               </span>
@@ -149,11 +164,13 @@ export function BookingEditorSheet({
           <button
             className="btn btn-accent btn-block"
             type="button"
-            onClick={() => onSave(bubble, {
-              date,
-              estimatedDuration: duration,
-              materialId,
-            })}
+            onClick={() =>
+              onSave(bubble, {
+                date,
+                estimatedDuration: duration,
+                materialId,
+              })
+            }
           >
             Done
           </button>
@@ -161,19 +178,18 @@ export function BookingEditorSheet({
             Remove booking
           </button>
         </div>
+        <MaterialPickerSheet
+          open={pickerOpen}
+          materials={materials}
+          selectedMaterialId={materialId}
+          onCancel={() => setPickerOpen(false)}
+          onRequestAddMaterial={onRequestAddMaterial}
+          onSelect={(nextMaterialId) => {
+            setMaterialId(nextMaterialId)
+            setPickerOpen(false)
+          }}
+        />
       </div>
-
-      <MaterialPickerSheet
-        open={pickerOpen}
-        materials={materials}
-        selectedMaterialId={materialId}
-        onCancel={() => setPickerOpen(false)}
-        onRequestAddMaterial={onRequestAddMaterial}
-        onSelect={(nextMaterialId) => {
-          setMaterialId(nextMaterialId)
-          setPickerOpen(false)
-        }}
-      />
     </div>
   )
 }

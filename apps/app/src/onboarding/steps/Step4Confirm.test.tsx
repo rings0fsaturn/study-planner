@@ -10,7 +10,8 @@ vi.mock('../CheckpointGate', () => ({
   CheckpointGate: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))
 
-let mockEvents: Array<{ kind: string; payload: Record<string, unknown>; createdAt: string }> | undefined = []
+let mockEvents:
+  Array<{ kind: string; payload: Record<string, unknown>; createdAt: string }> | undefined = []
 
 vi.mock('dexie-react-hooks', () => ({
   useLiveQuery: () => mockEvents,
@@ -35,7 +36,7 @@ describe('Step4Confirm', () => {
     render(
       <MemoryRouter initialEntries={['/onboarding/4']}>
         <Step4Confirm />
-      </MemoryRouter>
+      </MemoryRouter>,
     )
 
     expect(screen.getByText('All set.')).toBeInTheDocument()
@@ -49,7 +50,7 @@ describe('Step4Confirm', () => {
           <Route path="/onboarding/4" element={<Step4Confirm />} />
           <Route path="/home" element={<div data-testid="home-page">Home</div>} />
         </Routes>
-      </MemoryRouter>
+      </MemoryRouter>,
     )
 
     const goHomeBtn = screen.getByText('Go to home')

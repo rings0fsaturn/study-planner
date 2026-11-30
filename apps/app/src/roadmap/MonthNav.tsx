@@ -10,9 +10,7 @@ interface MonthNavProps {
 }
 
 function ArrowIcon({ direction }: { direction: 'prev' | 'next' }) {
-  const path = direction === 'prev'
-    ? 'M15 6l-6 6 6 6'
-    : 'M9 6l6 6-6 6'
+  const path = direction === 'prev' ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'
 
   return (
     <svg className="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
@@ -21,12 +19,7 @@ function ArrowIcon({ direction }: { direction: 'prev' | 'next' }) {
   )
 }
 
-export function MonthNav({
-  viewMonth,
-  bounds,
-  todayMonth,
-  onChange,
-}: MonthNavProps) {
+export function MonthNav({ viewMonth, bounds, todayMonth, onChange }: MonthNavProps) {
   const previousMonth = shiftMonth(viewMonth, -1, bounds)
   const nextMonth = shiftMonth(viewMonth, 1, bounds)
   const clampedToday = clampMonth(monthKeyToDate(todayMonth), bounds)

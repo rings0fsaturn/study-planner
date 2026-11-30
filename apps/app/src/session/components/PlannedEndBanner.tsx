@@ -1,7 +1,7 @@
 interface PlannedEndBannerProps {
-  onDismiss: () => void;
-  actionLabel?: string;
-  onAction?: () => void;
+  onDismiss: () => void
+  actionLabel?: string
+  onAction?: () => void
 }
 
 export function PlannedEndBanner({ onDismiss, actionLabel, onAction }: PlannedEndBannerProps) {
@@ -20,7 +20,9 @@ export function PlannedEndBanner({ onDismiss, actionLabel, onAction }: PlannedEn
         </div>
       </div>
       {actionLabel && onAction && (
-        <button className="banner-action-btn" onClick={onAction}>{actionLabel}</button>
+        <button className="banner-action-btn" onClick={onAction}>
+          {actionLabel}
+        </button>
       )}
       <button className="banner-dismiss" onClick={onDismiss} aria-label="Dismiss">
         <svg className="icon" viewBox="0 0 24 24" style={{ width: 14, height: 14 }}>
@@ -28,5 +30,5 @@ export function PlannedEndBanner({ onDismiss, actionLabel, onAction }: PlannedEn
         </svg>
       </button>
     </div>
-  );
+  )
 }

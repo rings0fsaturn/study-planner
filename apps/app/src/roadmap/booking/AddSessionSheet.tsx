@@ -53,7 +53,8 @@ export function AddSessionSheet({
   const attached = materialId
     ? materials.find((material) => material.materialId === materialId)
     : undefined
-  const capHint = capMinutes && capMinutes > 0 ? `within today's ${formatMinutes(capMinutes)} cap` : null
+  const capHint =
+    capMinutes && capMinutes > 0 ? `within today's ${formatMinutes(capMinutes)} cap` : null
 
   return (
     <div className="bk-overlay show" role="dialog" aria-modal="true" aria-label="Add session">
@@ -72,11 +73,19 @@ export function AddSessionSheet({
             </span>
             <span className="ctrl">
               <span className="stepper">
-                <button type="button" aria-label="Decrease new session duration" onClick={() => setDuration((current) => Math.max(15, current - 15))}>
+                <button
+                  type="button"
+                  aria-label="Decrease new session duration"
+                  onClick={() => setDuration((current) => Math.max(15, current - 15))}
+                >
                   −
                 </button>
                 <span className="val">{formatMinutes(duration)}</span>
-                <button type="button" aria-label="Increase new session duration" onClick={() => setDuration((current) => current + 15)}>
+                <button
+                  type="button"
+                  aria-label="Increase new session duration"
+                  onClick={() => setDuration((current) => current + 15)}
+                >
                   +
                 </button>
               </span>
@@ -90,7 +99,10 @@ export function AddSessionSheet({
             <span className="ctrl">
               {attached ? (
                 <button type="button" className="bk-link" onClick={() => setPickerOpen(true)}>
-                  <span className={`material-icon ${materialIcon(attached).cls}`} aria-hidden="true">
+                  <span
+                    className={`material-icon ${materialIcon(attached).cls}`}
+                    aria-hidden="true"
+                  >
                     {materialIcon(attached).label}
                   </span>
                   {attached.title}
@@ -112,11 +124,13 @@ export function AddSessionSheet({
           <button
             className="btn btn-accent btn-block"
             type="button"
-            onClick={() => onCreate({
-              date,
-              estimatedDuration: duration,
-              ...(materialId ? { materialId } : {}),
-            })}
+            onClick={() =>
+              onCreate({
+                date,
+                estimatedDuration: duration,
+                ...(materialId ? { materialId } : {}),
+              })
+            }
           >
             Add session
           </button>

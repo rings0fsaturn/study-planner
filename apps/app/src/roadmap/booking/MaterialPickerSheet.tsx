@@ -43,12 +43,12 @@ export function MaterialPickerSheet({
   return (
     <div
       className="bk-overlay show"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Choose material"
-      onClick={onCancel}
+      role="presentation"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onCancel()
+      }}
     >
-      <div className="bk-sheet" onClick={(event) => event.stopPropagation()}>
+      <div className="bk-sheet" role="dialog" aria-modal="true" aria-label="Choose material">
         <div className="bk-grip" aria-hidden="true" />
         <div className="bk-head">
           <div className="bk-eyebrow">Choose material</div>
@@ -57,8 +57,14 @@ export function MaterialPickerSheet({
 
         <div className="chooser">
           {materials.length === 0 && onRequestAddMaterial && (
-            <button type="button" className="chooser-row chooser-add" onClick={onRequestAddMaterial}>
-              <span className="chooser-icon" aria-hidden="true">+</span>
+            <button
+              type="button"
+              className="chooser-row chooser-add"
+              onClick={onRequestAddMaterial}
+            >
+              <span className="chooser-icon" aria-hidden="true">
+                +
+              </span>
               <span className="body">
                 <span className="ttl">Add a material to this roadmap</span>
               </span>
@@ -72,7 +78,9 @@ export function MaterialPickerSheet({
             onClick={() => setChoice(null)}
           >
             <span className="chooser-radio" aria-hidden="true" />
-            <span className="material-icon chooser-icon" aria-hidden="true">—</span>
+            <span className="material-icon chooser-icon" aria-hidden="true">
+              —
+            </span>
             <span className="body">
               <span className="ttl">No material · pick at start</span>
             </span>

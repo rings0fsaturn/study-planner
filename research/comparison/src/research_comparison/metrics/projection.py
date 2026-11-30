@@ -35,15 +35,16 @@ def projection_metrics(
     covered = sum(
         1
         for forecast in usable
-        if _parse(str(forecast["interval_low"])) <= true_date <= _parse(str(forecast["interval_high"]))
+        if _parse(str(forecast["interval_low"]))
+        <= true_date
+        <= _parse(str(forecast["interval_high"]))
     )
     sharpness = [
         _width_days(str(forecast["interval_low"]), str(forecast["interval_high"]))
         for forecast in usable
     ]
     errors = [
-        _abs_days(str(forecast["predicted_finish_date"]), true_finish_date)
-        for forecast in usable
+        _abs_days(str(forecast["predicted_finish_date"]), true_finish_date) for forecast in usable
     ]
     return {
         "coverage": covered / len(usable),

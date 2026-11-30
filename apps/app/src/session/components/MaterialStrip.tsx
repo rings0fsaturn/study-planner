@@ -1,18 +1,22 @@
-import type { MaterialKind } from '../types';
+import type { MaterialKind } from '../types'
 
 interface MaterialStripProps {
-  title: string;
-  meta: string;
-  kind?: MaterialKind;
-  iconLabel?: string;
+  title: string
+  meta: string
+  kind?: MaterialKind
+  iconLabel?: string
 }
 
 function getIconLabel(kind?: MaterialKind): string {
   switch (kind) {
-    case 'youtube': return 'YT';
-    case 'article': return 'AR';
-    case 'file': return 'PDF';
-    default: return 'NB';
+    case 'youtube':
+      return 'YT'
+    case 'article':
+      return 'AR'
+    case 'file':
+      return 'PDF'
+    default:
+      return 'NB'
   }
 }
 
@@ -25,5 +29,5 @@ export function MaterialStrip({ title, meta, kind, iconLabel }: MaterialStripPro
         <div className="material-strip-meta">{meta}</div>
       </div>
     </div>
-  );
+  )
 }

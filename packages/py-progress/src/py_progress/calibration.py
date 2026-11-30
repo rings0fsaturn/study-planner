@@ -94,9 +94,7 @@ def get_prompt_detail(
         max(0, window_start - 5) : min(len(active_sessions), window_start + 10)
     ]
 
-    before_breakpoint = active_sessions[
-        max(0, last_breakpoint - 5) : last_breakpoint + 1
-    ]
+    before_breakpoint = active_sessions[max(0, last_breakpoint - 5) : last_breakpoint + 1]
     after_breakpoint = active_sessions[last_breakpoint + 1 :]
 
     previous_pace = (

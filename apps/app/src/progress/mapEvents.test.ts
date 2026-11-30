@@ -217,7 +217,11 @@ describe('mapEvents roadmap resolution', () => {
   it('folds booking events for no-slot roadmaps', () => {
     const createdAt = '2026-06-01T00:00:00.000Z'
     const events = [
-      event('RoadmapCreated', roadmapPayload({ slots: undefined, materialIds: ['mat-1'] }), createdAt),
+      event(
+        'RoadmapCreated',
+        roadmapPayload({ slots: undefined, materialIds: ['mat-1'] }),
+        createdAt,
+      ),
       event(
         'SessionBooked',
         {
@@ -259,7 +263,11 @@ describe('mapEvents roadmap resolution', () => {
   it('applies booking clears in event order', () => {
     const createdAt = '2026-06-01T00:00:00.000Z'
     const events = [
-      event('RoadmapCreated', roadmapPayload({ slots: undefined, materialIds: ['mat-1'] }), createdAt),
+      event(
+        'RoadmapCreated',
+        roadmapPayload({ slots: undefined, materialIds: ['mat-1'] }),
+        createdAt,
+      ),
       event(
         'SessionBooked',
         {
@@ -317,20 +325,60 @@ describe('mapEvents roadmap resolution', () => {
   it('scopes no-slot roadmap materials by materialIds instead of all MaterialAdded events', () => {
     const createdAt = '2026-06-01T00:00:00.000Z'
     const events = [
-      event('MaterialAdded', { materialId: 'mat-1', title: 'Old', estimatedDuration: 30, kind: 'manual', role: 'anchor' }, '2026-05-01T00:00:00.000Z'),
-      event('MaterialAdded', { materialId: 'mat-2', title: 'Current', estimatedDuration: 45, kind: 'manual', role: 'foundation' }, '2026-06-01T00:00:00.000Z'),
-      event('RoadmapCreated', roadmapPayload({ slots: undefined, materialIds: ['mat-2'] }), createdAt),
+      event(
+        'MaterialAdded',
+        {
+          materialId: 'mat-1',
+          title: 'Old',
+          estimatedDuration: 30,
+          kind: 'manual',
+          role: 'anchor',
+        },
+        '2026-05-01T00:00:00.000Z',
+      ),
+      event(
+        'MaterialAdded',
+        {
+          materialId: 'mat-2',
+          title: 'Current',
+          estimatedDuration: 45,
+          kind: 'manual',
+          role: 'foundation',
+        },
+        '2026-06-01T00:00:00.000Z',
+      ),
+      event(
+        'RoadmapCreated',
+        roadmapPayload({ slots: undefined, materialIds: ['mat-2'] }),
+        createdAt,
+      ),
     ]
     const active = deriveRoadmapLifecycle(events).active[0]
 
-    expect(mapMaterialsForRoadmap(events, active!).map((material) => material.materialId)).toEqual(['mat-2'])
+    expect(mapMaterialsForRoadmap(events, active!).map((material) => material.materialId)).toEqual([
+      'mat-2',
+    ])
   })
 
   it('applies active roadmap materialDurationOverrides when mapping materials and progress inputs', () => {
     const createdAt = '2026-06-01T00:00:00.000Z'
     const events = [
-      event('MaterialAdded', { materialId: 'mat-1', title: 'Current', estimatedDuration: 120, kind: 'manual', role: 'anchor' }, '2026-06-01T00:00:00.000Z'),
-      event('RoadmapCreated', roadmapPayload({ slots: undefined, materialIds: ['mat-1'] }), createdAt),
+      event(
+        'MaterialAdded',
+        {
+          materialId: 'mat-1',
+          title: 'Current',
+          estimatedDuration: 120,
+          kind: 'manual',
+          role: 'anchor',
+        },
+        '2026-06-01T00:00:00.000Z',
+      ),
+      event(
+        'RoadmapCreated',
+        roadmapPayload({ slots: undefined, materialIds: ['mat-1'] }),
+        createdAt,
+      ),
       event(
         'RoadmapReplanned',
         {
@@ -395,8 +443,28 @@ describe('roadmapMaterialPayloads', () => {
   it('keeps declared order and appends attached materials', () => {
     const scope = roadmapPayload({ slots: undefined, materialIds: ['mat-1', 'mat-2'] })
     const events = [
-      event('MaterialAdded', { materialId: 'mat-1', title: 'One', estimatedDuration: 30, kind: 'manual', role: 'anchor' }, '2026-05-01T00:00:00.000Z'),
-      event('MaterialAdded', { materialId: 'mat-2', title: 'Two', estimatedDuration: 40, kind: 'manual', role: 'foundation' }, '2026-05-01T00:00:00.000Z'),
+      event(
+        'MaterialAdded',
+        {
+          materialId: 'mat-1',
+          title: 'One',
+          estimatedDuration: 30,
+          kind: 'manual',
+          role: 'anchor',
+        },
+        '2026-05-01T00:00:00.000Z',
+      ),
+      event(
+        'MaterialAdded',
+        {
+          materialId: 'mat-2',
+          title: 'Two',
+          estimatedDuration: 40,
+          kind: 'manual',
+          role: 'foundation',
+        },
+        '2026-05-01T00:00:00.000Z',
+      ),
       event('RoadmapCreated', scope, roadmapA),
       attached(roadmapA, 'mat-3', 60),
     ]
@@ -424,7 +492,17 @@ describe('roadmapMaterialPayloads', () => {
   it('falls back to slot candidates when materialIds is absent', () => {
     const scope = roadmapPayload()
     const events = [
-      event('MaterialAdded', { materialId: 'mat-1', title: 'One', estimatedDuration: 30, kind: 'manual', role: 'anchor' }, '2026-05-01T00:00:00.000Z'),
+      event(
+        'MaterialAdded',
+        {
+          materialId: 'mat-1',
+          title: 'One',
+          estimatedDuration: 30,
+          kind: 'manual',
+          role: 'anchor',
+        },
+        '2026-05-01T00:00:00.000Z',
+      ),
       event('RoadmapCreated', scope, roadmapA),
       attached(roadmapA, 'mat-9', 30),
     ]
@@ -449,10 +527,7 @@ describe('roadmapMaterialPayloads', () => {
 
     expect(roadmapMaterialPayloads(events, scope, roadmapA)).toEqual([])
 
-    const reattached = [
-      ...events,
-      attached(roadmapA, 'mat-lib', 45, '2026-06-04T00:00:00.000Z'),
-    ]
+    const reattached = [...events, attached(roadmapA, 'mat-lib', 45, '2026-06-04T00:00:00.000Z')]
     expect(roadmapMaterialPayloads(reattached, scope, roadmapA)).toMatchObject([
       { materialId: 'mat-lib', estimatedDuration: 45 },
     ])
@@ -461,8 +536,28 @@ describe('roadmapMaterialPayloads', () => {
   it('masks a declared material too', () => {
     const scope = roadmapPayload({ slots: undefined, materialIds: ['mat-1', 'mat-2'] })
     const events = [
-      event('MaterialAdded', { materialId: 'mat-1', title: 'One', estimatedDuration: 30, kind: 'manual', role: 'anchor' }, '2026-05-01T00:00:00.000Z'),
-      event('MaterialAdded', { materialId: 'mat-2', title: 'Two', estimatedDuration: 40, kind: 'manual', role: 'foundation' }, '2026-05-01T00:00:00.000Z'),
+      event(
+        'MaterialAdded',
+        {
+          materialId: 'mat-1',
+          title: 'One',
+          estimatedDuration: 30,
+          kind: 'manual',
+          role: 'anchor',
+        },
+        '2026-05-01T00:00:00.000Z',
+      ),
+      event(
+        'MaterialAdded',
+        {
+          materialId: 'mat-2',
+          title: 'Two',
+          estimatedDuration: 40,
+          kind: 'manual',
+          role: 'foundation',
+        },
+        '2026-05-01T00:00:00.000Z',
+      ),
       event('RoadmapCreated', scope, roadmapA),
       detached(roadmapA, 'mat-1', '2026-06-03T00:00:00.000Z'),
     ]
@@ -529,7 +624,11 @@ describe('materialUsageLabels', () => {
     const events = [
       event('RoadmapCreated', scope, roadmapA),
       attached(roadmapA, 'mat-lib', '2026-06-02T00:00:00.000Z'),
-      event('MaterialDetached', { roadmapCreatedAt: roadmapA, materialId: 'mat-lib' }, '2026-06-03T00:00:00.000Z'),
+      event(
+        'MaterialDetached',
+        { roadmapCreatedAt: roadmapA, materialId: 'mat-lib' },
+        '2026-06-03T00:00:00.000Z',
+      ),
     ]
 
     expect(materialUsageLabels(events, 'mat-lib')).toEqual([])
@@ -553,8 +652,30 @@ describe('materialUsageLabels', () => {
 describe('materialTitleIndex', () => {
   it('labels a material that is not in any roadmap set', () => {
     const index = materialTitleIndex([
-      event('MaterialAdded', { materialId: 'mat-old', title: 'Old book', estimatedDuration: 30, kind: 'manual', role: 'foundation' }, '2026-05-01T00:00:00.000Z'),
-      event('MaterialAttached', { roadmapCreatedAt: '2026-06-01T00:00:00.000Z', materialId: 'mat-lib', title: 'OSTEP', estimatedDuration: 60, kind: 'file', role: 'foundation', url: 'https://example.test/ostep.pdf' }, '2026-06-02T00:00:00.000Z'),
+      event(
+        'MaterialAdded',
+        {
+          materialId: 'mat-old',
+          title: 'Old book',
+          estimatedDuration: 30,
+          kind: 'manual',
+          role: 'foundation',
+        },
+        '2026-05-01T00:00:00.000Z',
+      ),
+      event(
+        'MaterialAttached',
+        {
+          roadmapCreatedAt: '2026-06-01T00:00:00.000Z',
+          materialId: 'mat-lib',
+          title: 'OSTEP',
+          estimatedDuration: 60,
+          kind: 'file',
+          role: 'foundation',
+          url: 'https://example.test/ostep.pdf',
+        },
+        '2026-06-02T00:00:00.000Z',
+      ),
     ])
 
     expect(index.get('mat-old')).toEqual({ title: 'Old book' })
@@ -564,8 +685,23 @@ describe('materialTitleIndex', () => {
 
   it('still labels a detached material, so a booked bubble keeps its title', () => {
     const index = materialTitleIndex([
-      event('MaterialAttached', { roadmapCreatedAt: '2026-06-01T00:00:00.000Z', materialId: 'mat-lib', title: 'OSTEP', estimatedDuration: 60, kind: 'file', role: 'foundation' }, '2026-06-02T00:00:00.000Z'),
-      event('MaterialDetached', { roadmapCreatedAt: '2026-06-01T00:00:00.000Z', materialId: 'mat-lib' }, '2026-06-03T00:00:00.000Z'),
+      event(
+        'MaterialAttached',
+        {
+          roadmapCreatedAt: '2026-06-01T00:00:00.000Z',
+          materialId: 'mat-lib',
+          title: 'OSTEP',
+          estimatedDuration: 60,
+          kind: 'file',
+          role: 'foundation',
+        },
+        '2026-06-02T00:00:00.000Z',
+      ),
+      event(
+        'MaterialDetached',
+        { roadmapCreatedAt: '2026-06-01T00:00:00.000Z', materialId: 'mat-lib' },
+        '2026-06-03T00:00:00.000Z',
+      ),
     ])
 
     expect(index.get('mat-lib')).toEqual({ title: 'OSTEP' })

@@ -169,10 +169,7 @@ def schedule_local_search_repair(input_data: RoadmapInput) -> RoadmapOutput:
             if warning.kind == "over-capacity"
         )
         filled_slots = sum(
-            1
-            for week in output.weeks
-            for slot in week.slots
-            if float(slot.plannedMinutes) > 0
+            1 for week in output.weeks for slot in week.slots if float(slot.plannedMinutes) > 0
         )
         return (overflow, filled_slots)
 

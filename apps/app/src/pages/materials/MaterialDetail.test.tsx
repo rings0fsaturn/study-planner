@@ -72,12 +72,18 @@ function renderDetail(
             <Routes>
               <Route path="/materials/:materialId" element={<MaterialDetail />} />
               <Route path="/materials" element={<div data-testid="library-page" />} />
-              <Route path="/materials/:materialId/practice" element={<div data-testid="practice-page" />} />
+              <Route
+                path="/materials/:materialId/practice"
+                element={<div data-testid="practice-page" />}
+              />
               <Route
                 path="/materials/:materialId/assessments/new"
                 element={<div data-testid="assessment-config-page" />}
               />
-              <Route path="/assessments/:assessmentId" element={<div data-testid="assessment-detail" />} />
+              <Route
+                path="/assessments/:assessmentId"
+                element={<div data-testid="assessment-detail" />}
+              />
               <Route
                 path="/materials/:materialId/practice/:runId"
                 element={<div data-testid="run-detail" />}
@@ -361,7 +367,9 @@ describe('MaterialDetail', () => {
       { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
     ])
     const assessments = new FakeAssessmentClient()
-    assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockResolvedValue(
+      readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }),
+    )
     assessments.listAssessmentAttempts.mockResolvedValue([
       attemptRecord({
         assessmentId: 'a-1',
@@ -384,9 +392,11 @@ describe('MaterialDetail', () => {
 
     expect(await screen.findByText('0.80')).toBeInTheDocument()
     const section = screen.getByRole('region', { name: /Assessments and practice/i })
-    expect(within(section).getByRole('link', { name: /Objective/i }).getAttribute('href')).toBe(
-      '/assessments/a-1',
-    )
+    expect(
+      within(section)
+        .getByRole('link', { name: /Objective/i })
+        .getAttribute('href'),
+    ).toBe('/assessments/a-1')
   })
 
   it('lists this material practice runs with mode, progress, and links', async () => {
@@ -477,7 +487,9 @@ describe('MaterialDetail', () => {
 
     expect(await screen.findByText(/Not attached to any roadmap yet/)).toBeInTheDocument()
     expect(screen.queryByText(/Assessments will appear here once created/)).not.toBeInTheDocument()
-    expect(await screen.findByText(/No assessments or practice runs for this material yet/)).toBeInTheDocument()
+    expect(
+      await screen.findByText(/No assessments or practice runs for this material yet/),
+    ).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Used by/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Assessments and practice/i })).toBeInTheDocument()
   })

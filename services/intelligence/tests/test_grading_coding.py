@@ -338,7 +338,7 @@ def test_grade_coding_threshold_boundary() -> None:
     verdicts = _verdicts(visible=1, hidden=10, passed_hidden=6)
     grade = _grade(verdicts)
     assert grade["score"] == 0.6
-    assert grade["correct"] is (0.6 >= CORRECT_THRESHOLD)
+    assert grade["correct"] is (CORRECT_THRESHOLD <= 0.6)
 
 
 def test_grade_coding_compile_error_template() -> None:

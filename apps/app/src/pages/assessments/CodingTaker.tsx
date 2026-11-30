@@ -41,11 +41,7 @@ import {
   type LocalAttemptRow,
 } from '../../assessments/attemptFlow'
 import { logger } from '../../lib/logger'
-import {
-  runAdvisoryTests,
-  type AdvisoryPhase,
-  type AdvisoryResult,
-} from './advisoryRunner'
+import { runAdvisoryTests, type AdvisoryPhase, type AdvisoryResult } from './advisoryRunner'
 
 interface CodingTakerProps {
   assessment: { id: string }
@@ -95,6 +91,7 @@ export function CodingTaker({
   const editableRef = useRef(new Compartment())
   const sourceRef = useRef(source)
   sourceRef.current = source
+  const initialEditableRef = useRef(editing)
 
   // CodeMirror mounts once; the editor is the source state. Read-only once
   // submitted.
@@ -131,7 +128,7 @@ export function CodingTaker({
               onActiveLineChangeRef.current?.(line)
             }
           }),
-          editableRef.current.of(EditorView.editable.of(editing)),
+          editableRef.current.of(EditorView.editable.of(initialEditableRef.current)),
         ],
       }),
     })
@@ -172,7 +169,9 @@ export function CodingTaker({
       setAdvisoryPhase('done')
     } catch (err) {
       logger.warn('[assessments] advisory run failed', err)
-      setAdvisoryError('The in-browser check could not run. Your code is unchanged - submit for the server grade.')
+      setAdvisoryError(
+        'The in-browser check could not run. Your code is unchanged - submit for the server grade.',
+      )
       setAdvisoryPhase('idle')
     }
   }
@@ -210,8 +209,8 @@ export function CodingTaker({
         className="field coding-editor"
       />
       <p className="field-hint">
-        {CODING_SOURCE_MAX_LENGTH - source.length} characters left · graded against hidden
-        tests on the server.
+        {CODING_SOURCE_MAX_LENGTH - source.length} characters left · graded against hidden tests on
+        the server.
       </p>
 
       {tests.length > 0 && (

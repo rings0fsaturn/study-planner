@@ -357,9 +357,7 @@ def test_attempt_schemas_exclude_hidden_content() -> None:
     # The record carries the public grade only; the answer key stays in questions.answer_block.
     grade_schema = record["properties"]["grade"]
     grade_branches = grade_schema.get("oneOf", [grade_schema])
-    assert any(
-        branch.get("$ref", "").endswith("QuestionGraded") for branch in grade_branches
-    )
+    assert any(branch.get("$ref", "").endswith("QuestionGraded") for branch in grade_branches)
     assert "answerKey" not in record["properties"]
 
     created = schemas["AttemptCreated"]
@@ -496,9 +494,7 @@ def test_written_contract_shapes_carry_no_server_only_vocabulary() -> None:
     client_visible = set()
     for name in ("WrittenAnswer", "RubricCriterionResult", "AttemptRecord", "Question"):
         client_visible |= _property_names(schemas[name])
-    offenders = {
-        name for name in client_visible if name.lower() in WRITTEN_SERVER_ONLY_NAMES
-    }
+    offenders = {name for name in client_visible if name.lower() in WRITTEN_SERVER_ONLY_NAMES}
     assert not offenders, offenders
 
     # The learner's own written answer fixture carries no key material either.
@@ -605,9 +601,7 @@ def test_coding_contract_shapes_carry_no_server_only_vocabulary() -> None:
         "QuestionGraded",
     ):
         client_visible |= _property_names(schemas[name])
-    offenders = {
-        name for name in client_visible if name.lower() in WRITTEN_SERVER_ONLY_NAMES
-    }
+    offenders = {name for name in client_visible if name.lower() in WRITTEN_SERVER_ONLY_NAMES}
     assert not offenders, offenders
 
     coding_fixtures = (

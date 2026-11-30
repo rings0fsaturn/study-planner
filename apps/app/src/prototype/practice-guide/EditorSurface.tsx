@@ -7,35 +7,35 @@
 // can anchor its hint to the line the learner is actually working on — the hint is about
 // *this line*, not the whole problem. Variant A renders an inline widget pinned to that line.
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import type { PracticeExample } from './hint-ladders';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import type { PracticeExample } from './hint-ladders'
 
 interface TestResult {
-  name: string;
-  input: string;
-  passed: boolean;
-  detail: string;
+  name: string
+  input: string
+  passed: boolean
+  detail: string
 }
 
 export interface LineContext {
-  line: number; // 1-based
-  text: string; // the active line's text (trimmed)
+  line: number // 1-based
+  text: string // the active line's text (trimmed)
 }
 
 interface Props {
-  example: PracticeExample;
-  value: string;
-  onChange: (v: string) => void;
-  onActivity: () => void; // poke the idle timer
-  onStuck: () => void;
-  onRun: () => void;
-  running: boolean;
-  results: TestResult[] | null;
-  lampActive: boolean; // light the gutter hint lamp (A/B ambient cue)
-  activeLine: number; // where the caret is (host/variant-owned so headers can show it)
-  onActiveLine: (line: number) => void;
+  example: PracticeExample
+  value: string
+  onChange: (v: string) => void
+  onActivity: () => void // poke the idle timer
+  onStuck: () => void
+  onRun: () => void
+  running: boolean
+  results: TestResult[] | null
+  lampActive: boolean // light the gutter hint lamp (A/B ambient cue)
+  activeLine: number // where the caret is (host/variant-owned so headers can show it)
+  onActiveLine: (line: number) => void
   /** Variant A injects an inline widget pinned to the active line. Receives the line context. */
-  renderGhost?: (ctx: LineContext) => ReactNode;
+  renderGhost?: (ctx: LineContext) => ReactNode
 }
 
 export function EditorSurface({
@@ -52,34 +52,34 @@ export function EditorSurface({
   onActiveLine,
   renderGhost,
 }: Props) {
-  const lines = value.split('\n');
-  const isCode = example.id === 'coding';
-  const taRef = useRef<HTMLTextAreaElement>(null);
-  const [metrics, setMetrics] = useState({ lineHeight: 22, padTop: 12 });
+  const lines = value.split('\n')
+  const isCode = example.id === 'coding'
+  const taRef = useRef<HTMLTextAreaElement>(null)
+  const [metrics, setMetrics] = useState({ lineHeight: 22, padTop: 12 })
 
   // measure the textarea's real line metrics so the anchored widget lands on the right line
   useLayoutEffect(() => {
-    const ta = taRef.current;
-    if (!ta) return;
-    const cs = getComputedStyle(ta);
-    const lh = parseFloat(cs.lineHeight);
-    const pt = parseFloat(cs.paddingTop);
+    const ta = taRef.current
+    if (!ta) return
+    const cs = getComputedStyle(ta)
+    const lh = parseFloat(cs.lineHeight)
+    const pt = parseFloat(cs.paddingTop)
     setMetrics({
       lineHeight: Number.isFinite(lh) ? lh : 22,
       padTop: Number.isFinite(pt) ? pt : 12,
-    });
-  }, [example.id]);
+    })
+  }, [example.id])
 
   function reportCaret() {
-    const ta = taRef.current;
-    if (!ta) return;
-    const line = value.slice(0, ta.selectionStart).split('\n').length;
-    onActiveLine(line);
+    const ta = taRef.current
+    if (!ta) return
+    const line = value.slice(0, ta.selectionStart).split('\n').length
+    onActiveLine(line)
   }
 
-  const lineText = (lines[activeLine - 1] ?? '').trim();
+  const lineText = (lines[activeLine - 1] ?? '').trim()
   // widget sits just BELOW the active line
-  const ghostTop = metrics.padTop + activeLine * metrics.lineHeight;
+  const ghostTop = metrics.padTop + activeLine * metrics.lineHeight
 
   return (
     <div>
@@ -109,9 +109,9 @@ export function EditorSurface({
               value={value}
               spellCheck={false}
               onChange={(e) => {
-                onChange(e.target.value);
-                onActivity();
-                reportCaret();
+                onChange(e.target.value)
+                onActivity()
+                reportCaret()
               }}
               onKeyUp={reportCaret}
               onClick={reportCaret}
@@ -145,9 +145,7 @@ export function EditorSurface({
           <div className="pgp-tests">
             {results.map((r) => (
               <div className="pgp-test" key={r.name}>
-                <span className={`st ${r.passed ? 'pass' : 'fail'}`}>
-                  {r.passed ? '✓' : '✗'}
-                </span>
+                <span className={`st ${r.passed ? 'pass' : 'fail'}`}>{r.passed ? '✓' : '✗'}</span>
                 <span>is_palindrome({r.input})</span>
                 <span className="detail">{r.detail}</span>
               </div>
@@ -156,5 +154,5 @@ export function EditorSurface({
         )}
       </div>
     </div>
-  );
+  )
 }

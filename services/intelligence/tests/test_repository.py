@@ -199,9 +199,7 @@ def test_flag_chunk_patches_skipped_with_material_guard() -> None:
     repo.flag_chunk("mat-1", "chunk-1")
 
     assert captured["method"] == "PATCH"
-    assert captured["url"].endswith(
-        "/rest/v1/content_chunks?id=eq.chunk-1&material_id=eq.mat-1"
-    )
+    assert captured["url"].endswith("/rest/v1/content_chunks?id=eq.chunk-1&material_id=eq.mat-1")
     assert captured["body"] == {"skipped": True}
 
 

@@ -6,7 +6,10 @@
   "additionalProperties": false,
   "required": ["outcome", "compile", "runtime", "publicFeedback"],
   "properties": {
-    "outcome": { "type": "string", "enum": ["passed", "failed", "compile_error", "runtime_error", "timeout", "sandbox_error"] },
+    "outcome": {
+      "type": "string",
+      "enum": ["passed", "failed", "compile_error", "runtime_error", "timeout", "sandbox_error"]
+    },
     "compile": { "$ref": "#/$defs/processResult" },
     "runtime": { "$ref": "#/$defs/processResult" },
     "publicFeedback": { "type": "string", "maxLength": 4000 },
@@ -15,9 +18,14 @@
   },
   "$defs": {
     "processResult": {
-      "type": "object", "additionalProperties": false, "required": ["status"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
       "properties": {
-        "status": { "type": "string", "enum": ["not_run", "succeeded", "failed", "timed_out", "sandbox_denied"] },
+        "status": {
+          "type": "string",
+          "enum": ["not_run", "succeeded", "failed", "timed_out", "sandbox_denied"]
+        },
         "exitCode": { "type": ["integer", "null"] },
         "stdout": { "type": "string", "maxLength": 20000 },
         "stderr": { "type": "string", "maxLength": 20000 },

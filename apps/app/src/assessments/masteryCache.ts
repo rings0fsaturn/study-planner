@@ -6,10 +6,11 @@
  * overwrites the row in place (calibrationCache precedent, map #4 #10).
  */
 
+import type { Table } from 'dexie'
 import type { EventStore } from '../events/EventStore'
 import type { MasteryProjection } from './types'
 
-export interface MasteryCacheRow extends MasteryProjection {}
+export type MasteryCacheRow = MasteryProjection
 
 /** Narrow fetch the refresh needs (rule 22: DI over hidden fetches). */
 export interface MasteryFetchLike {
@@ -30,8 +31,8 @@ export async function refreshMasteryProjections(
   return projections
 }
 
-function table(store: EventStore) {
-  return store.table('masteryCache')
+function table(store: EventStore): Table<MasteryCacheRow, string> {
+  return store.table('masteryCache') as Table<MasteryCacheRow, string>
 }
 
 export async function saveMasteryProjections(
@@ -39,7 +40,7 @@ export async function saveMasteryProjections(
   projections: MasteryProjection[],
 ): Promise<void> {
   for (const projection of projections) {
-    await table(store).put(projection as MasteryCacheRow)
+    await table(store).put(projection)
   }
 }
 

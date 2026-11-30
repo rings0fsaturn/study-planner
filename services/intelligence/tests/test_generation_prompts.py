@@ -29,17 +29,17 @@ WRITTEN_SCHEMA = written_schema(CITATION_IDS)
 
 
 def blueprint(**overrides: object) -> GenerationBlueprint:
-    values = dict(
-        assessment_id="a1",
-        job_id="j1",
-        owner_id="u1",
-        material_id="m1",
-        difficulty=3,
-        skill_tags=("core", "recall"),
-        correlation_id="c1",
-    )
+    values = {
+        "assessment_id": "a1",
+        "job_id": "j1",
+        "owner_id": "u1",
+        "material_id": "m1",
+        "difficulty": 3,
+        "skill_tags": ("core", "recall"),
+        "correlation_id": "c1",
+    }
     values.update(overrides)
-    return GenerationBlueprint(**values)  # type: ignore[arg-type]
+    return GenerationBlueprint(**values)
 
 
 def chunks() -> list[RetrievedChunk]:
@@ -182,7 +182,7 @@ def test_written_schema_pins_visible_payload_and_hidden_block() -> None:
 
 def test_written_prompt_template_version_is_written_v1() -> None:
     assert WRITTEN_PROMPT_TEMPLATE_VERSION == "written-v1"
-    assert WRITTEN_PROMPT_TEMPLATE_VERSION != prompt_template_version
+    assert prompt_template_version != WRITTEN_PROMPT_TEMPLATE_VERSION
 
 
 def test_build_written_messages_assembles_system_and_user() -> None:

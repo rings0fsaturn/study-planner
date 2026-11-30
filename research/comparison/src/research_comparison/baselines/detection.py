@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import itertools
 import math
 import statistics
 from collections.abc import Iterable
@@ -20,7 +21,7 @@ def _lag1_autocorrelation(values: list[float]) -> float:
     if len(values) < 3:
         return 0.0
     mean = _mean(values)
-    numerator = sum((left - mean) * (right - mean) for left, right in zip(values, values[1:]))
+    numerator = sum((left - mean) * (right - mean) for left, right in itertools.pairwise(values))
     denominator = sum((value - mean) ** 2 for value in values)
     return 0.0 if denominator <= 1e-12 else float(numerator / denominator)
 
@@ -155,9 +156,7 @@ def detect_adwin(
             right = window[cut:]
             diff = abs(_mean(left) - _mean(right))
             epsilon = math.sqrt(
-                0.5
-                * math.log(4.0 / max(delta, 1e-9))
-                * (1.0 / len(left) + 1.0 / len(right))
+                0.5 * math.log(4.0 / max(delta, 1e-9)) * (1.0 / len(left) + 1.0 / len(right))
             )
             margin = diff - epsilon
             if margin > best_margin:

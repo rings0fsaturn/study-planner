@@ -53,7 +53,12 @@ function DeleteConfirm({
   return (
     <div className="material-confirm-layer">
       <div className="material-confirm-backdrop" onClick={onCancel} aria-hidden="true" />
-      <div className="material-confirm" role="dialog" aria-modal="true" aria-label="Delete material">
+      <div
+        className="material-confirm"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Delete material"
+      >
         <div className="mono-caps">Permanent removal</div>
         <h3>Delete material?</h3>
         <p className="t-body-sm" style={{ color: 'var(--text-secondary)' }}>
@@ -70,7 +75,10 @@ function DeleteConfirm({
                 <li key={ref}>{ref}</li>
               ))}
             </ul>
-            <p className="t-body-sm" style={{ color: 'var(--text-secondary)', marginTop: '0.75rem' }}>
+            <p
+              className="t-body-sm"
+              style={{ color: 'var(--text-secondary)', marginTop: '0.75rem' }}
+            >
               These references keep their records but can no longer generate new grounded questions
               from this material.
             </p>
@@ -156,7 +164,7 @@ export function MaterialDetail() {
       cancelled = true
       clearInterval(timer)
     }
-  }, [client, material?.id])
+  }, [client, material])
 
   const usage = useMaterialUsage(materialId)
 
@@ -175,7 +183,11 @@ export function MaterialDetail() {
   if (status === 'error' || !material) {
     return (
       <div className="materials-page">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('/materials')}>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          onClick={() => navigate('/materials')}
+        >
           ← Back to library
         </button>
         <div className="banner attention" style={{ marginTop: '1rem' }}>
@@ -277,7 +289,7 @@ export function MaterialDetail() {
     setActionError(null)
     try {
       await client.deleteMaterial(record.id)
-      navigate('/materials', { replace: true })
+      void navigate('/materials', { replace: true })
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Delete failed')
       setBusy(false)
@@ -296,7 +308,8 @@ export function MaterialDetail() {
             <div className="mono-caps">{SOURCE_LABELS[material.kind]}</div>
             <h2>{material.title}</h2>
             <div className="material-detail-meta">
-              {formatMinutes(material.estimatedMinutes)} · added {formatShortDate(material.createdAt)}
+              {formatMinutes(material.estimatedMinutes)} · added{' '}
+              {formatShortDate(material.createdAt)}
               {material.archived && ' · archived'}
               {contentless && ' · contentless (planning only)'}
             </div>
@@ -335,7 +348,12 @@ export function MaterialDetail() {
                 {material.ingestionError ?? 'The source could not be processed.'}
               </div>
             </div>
-            <button type="button" className="banner-action-btn" onClick={() => void retry()} disabled={busy}>
+            <button
+              type="button"
+              className="banner-action-btn"
+              onClick={() => void retry()}
+              disabled={busy}
+            >
               Retry
             </button>
           </div>
@@ -360,7 +378,10 @@ export function MaterialDetail() {
                 <Link className="btn btn-accent" to={`/materials/${material.id}/practice`}>
                   Practice this
                 </Link>
-                <Link className="btn btn-secondary" to={`/materials/${material.id}/assessments/new`}>
+                <Link
+                  className="btn btn-secondary"
+                  to={`/materials/${material.id}/assessments/new`}
+                >
                   Generate assessment
                 </Link>
                 {material.kind === 'file' && (
@@ -413,7 +434,11 @@ export function MaterialDetail() {
             <MaterialLibrarySection materialId={material.id} />
 
             <div className="material-detail-actions material-detail-actions-lower">
-              <button type="button" className="btn btn-secondary" onClick={() => setReplaceMode(true)}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setReplaceMode(true)}
+              >
                 Replace keep-ID
               </button>
               <button
@@ -424,7 +449,11 @@ export function MaterialDetail() {
               >
                 {material.archived ? 'Restore' : 'Archive'}
               </button>
-              <button type="button" className="btn btn-ghost" onClick={() => setConfirmDelete(true)}>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => setConfirmDelete(true)}
+              >
                 Delete
               </button>
             </div>
@@ -437,12 +466,15 @@ export function MaterialDetail() {
               <div className="banner-body">
                 <div className="banner-title">Replacing keeps this material's identity</div>
                 <div className="banner-desc">
-                  Roadmap references and existing assessments keep pointing at it. Dependent
-                  content is marked stale until you regenerate questions.
+                  Roadmap references and existing assessments keep pointing at it. Dependent content
+                  is marked stale until you regenerate questions.
                 </div>
               </div>
             </div>
-            <p className="t-body-sm" style={{ color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>
+            <p
+              className="t-body-sm"
+              style={{ color: 'var(--text-secondary)', marginBottom: '0.75rem' }}
+            >
               New source for <strong>{material.title}</strong>
             </p>
             <div className="material-source-grid material-source-grid-sm">
@@ -487,7 +519,11 @@ export function MaterialDetail() {
                   >
                     Replace and re-process
                   </button>
-                  <button type="button" className="btn btn-ghost" onClick={() => setReplaceMode(false)}>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() => setReplaceMode(false)}
+                  >
                     Cancel
                   </button>
                 </div>

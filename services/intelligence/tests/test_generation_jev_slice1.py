@@ -59,9 +59,9 @@ class ScriptJev:
         assert self._script, "unexpected jev decide() call"
         kind, payload = self._script.pop(0)
         if kind == "error":
-            raise payload  # type: ignore[misc]
+            raise payload
         return JevResult(
-            answers=dict(payload),  # type: ignore[arg-type]
+            answers=dict(payload),
             model="test-jev",
             input_tokens=10,
             request_id=request_id,

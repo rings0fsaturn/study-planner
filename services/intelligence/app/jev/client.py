@@ -128,19 +128,25 @@ class JevClient:
         try:
             response = self._client.system_one(state=state, questions=questions, model=self._model)
         except TypeSafeAuthenticationError as exc:
-            raise self._fail("provider_credentials", str(exc)[:300], False, request_id, log_extra)
+            raise self._fail(
+                "provider_credentials", str(exc)[:300], False, request_id, log_extra
+            ) from exc
         except TypeSafeRateLimitError as exc:
-            raise self._fail("quota_failure", str(exc)[:300], True, request_id, log_extra)
+            raise self._fail("quota_failure", str(exc)[:300], True, request_id, log_extra) from exc
         except TypeSafeAPITimeoutError as exc:
             raise self._fail(
                 "timeout", "provider deadline exceeded", True, request_id, log_extra
             ) from exc
         except TypeSafeAPIConnectionError as exc:
-            raise self._fail("provider_unavailable", str(exc)[:300], True, request_id, log_extra)
+            raise self._fail(
+                "provider_unavailable", str(exc)[:300], True, request_id, log_extra
+            ) from exc
         except (TypeSafeBadRequestError, TypeSafeUnprocessableEntityError) as exc:
-            raise self._fail("malformed", str(exc)[:300], False, request_id, log_extra)
+            raise self._fail("malformed", str(exc)[:300], False, request_id, log_extra) from exc
         except TypeSafeAPIError as exc:
-            raise self._fail("provider_error", str(exc)[:300], False, request_id, log_extra)
+            raise self._fail(
+                "provider_error", str(exc)[:300], False, request_id, log_extra
+            ) from exc
 
         answers = {qid: ans.model_dump() for qid, ans in response.answers.items()}
         missing = [qid for qid in questions if qid not in answers]

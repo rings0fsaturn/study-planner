@@ -36,7 +36,14 @@ export class ReadabilityExtractor implements ArticleExtractor {
   }
 }
 
-function extractFallbackTitle(doc: { querySelector: (s: string) => { textContent?: string | null; getAttribute?: (a: string) => string | null } | null }, url: string): string {
+function extractFallbackTitle(
+  doc: {
+    querySelector: (
+      s: string,
+    ) => { textContent?: string | null; getAttribute?: (a: string) => string | null } | null
+  },
+  url: string,
+): string {
   const ogTitle = doc.querySelector('meta[property="og:title"]')
   if (ogTitle?.getAttribute?.('content')) return ogTitle.getAttribute('content')!
   const titleEl = doc.querySelector('title')

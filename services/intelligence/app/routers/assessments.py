@@ -296,7 +296,7 @@ def generate_assessment(
     request: Request,
     client: Annotated[UserScopedClient, Depends(get_user_client)],
     user_id: str = Depends(require_user),
-    idempotency_key: str = Header(alias="Idempotency-Key", min_length=16),  # noqa: ARG001
+    idempotency_key: str = Header(alias="Idempotency-Key", min_length=16),
 ) -> JSONResponse:
     material_ids = body.get("materialIds") or []
     if len(material_ids) != 1:
@@ -355,7 +355,7 @@ def regenerate_assessment(
     assessmentId: str,
     request: Request,
     client: Annotated[UserScopedClient, Depends(get_user_client)],
-    user_id: str = Depends(require_user),  # noqa: ARG001
+    user_id: str = Depends(require_user),
 ) -> JSONResponse:
     """Re-enqueue generation for an assessment stuck `generating`.
 
@@ -395,7 +395,7 @@ def delete_assessment(
     assessmentId: str,
     request: Request,
     client: Annotated[UserScopedClient, Depends(get_user_client)],
-    user_id: str = Depends(require_user),  # noqa: ARG001
+    user_id: str = Depends(require_user),
 ) -> JSONResponse:
     """Enqueue an owner-scoped deletion job for an assessment.
 
@@ -462,8 +462,8 @@ def submit_assessment_attempt(
     body: dict,
     request: Request,
     client: Annotated[UserScopedClient, Depends(get_user_client)],
-    user_id: str = Depends(require_user),  # noqa: ARG001
-    idempotency_key: str = Header(alias="Idempotency-Key", min_length=16),  # noqa: ARG001
+    user_id: str = Depends(require_user),
+    idempotency_key: str = Header(alias="Idempotency-Key", min_length=16),
 ) -> JSONResponse:
     """Record an attempt and enqueue grading atomically (#39, PLAN D-02).
 

@@ -96,9 +96,9 @@ describe('postCalibration', () => {
       })
     })
 
-    const result = expect(postCalibration({ sessions: [] })).rejects.toBeInstanceOf(
-      CalibrationServiceError,
-    )
+    const pending = postCalibration({ sessions: [] })
+    // Fake timers advance before the assertion attaches, so observe the rejection now.
+    const outcome = pending.catch((error: unknown) => error)
 
     await vi.advanceTimersByTimeAsync(8000)
     await vi.advanceTimersByTimeAsync(250)
@@ -106,7 +106,7 @@ describe('postCalibration', () => {
     await vi.advanceTimersByTimeAsync(500)
     await vi.advanceTimersByTimeAsync(8000)
 
-    await result
+    await expect(outcome).resolves.toBeInstanceOf(CalibrationServiceError)
     expect(fetchMock).toHaveBeenCalledTimes(3)
     expect(console.warn).toHaveBeenCalledTimes(1)
   })
@@ -115,14 +115,14 @@ describe('postCalibration', () => {
     vi.useFakeTimers()
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
 
-    const result = expect(postCalibration({ sessions: [] })).rejects.toBeInstanceOf(
-      CalibrationServiceError,
-    )
+    const pending = postCalibration({ sessions: [] })
+    // Fake timers advance before the assertion attaches, so observe the rejection now.
+    const outcome = pending.catch((error: unknown) => error)
 
     await vi.advanceTimersByTimeAsync(250)
     await vi.advanceTimersByTimeAsync(500)
 
-    await result
+    await expect(outcome).resolves.toBeInstanceOf(CalibrationServiceError)
     expect(fetchMock).toHaveBeenCalledTimes(3)
     expect(console.warn).toHaveBeenCalledTimes(1)
   })

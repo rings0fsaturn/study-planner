@@ -25,7 +25,13 @@ vi.mock('../events/useEventStore', () => ({
 vi.mock('../sync/useSync', () => ({
   useSync: () => ({
     logEvent: mockState.logEvent,
-    syncState: { status: 'idle', lastSyncedAt: null, pendingCount: 0, lastError: null, initialRestorePending: false },
+    syncState: {
+      status: 'idle',
+      lastSyncedAt: null,
+      pendingCount: 0,
+      lastError: null,
+      initialRestorePending: false,
+    },
     forceSyncNow: vi.fn(),
   }),
 }))
@@ -66,10 +72,17 @@ function event(kind: string, payload: unknown, createdAt: string): Event {
 describe('Replan page', () => {
   beforeEach(() => {
     mockState.events = [
-      event('MaterialAdded', {
-        materialId: 'mat-1', title: 'Systems Textbook', estimatedDuration: 120,
-        kind: 'manual', role: 'anchor',
-      }, '2026-06-30T09:00:00.000Z'),
+      event(
+        'MaterialAdded',
+        {
+          materialId: 'mat-1',
+          title: 'Systems Textbook',
+          estimatedDuration: 120,
+          kind: 'manual',
+          role: 'anchor',
+        },
+        '2026-06-30T09:00:00.000Z',
+      ),
       event('RoadmapCreated', roadmapPayload(), ROADMAP_CREATED_AT),
     ]
     mockState.logEvent.mockResolvedValue(1)

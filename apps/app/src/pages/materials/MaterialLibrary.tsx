@@ -64,8 +64,13 @@ export function MaterialLibrary() {
     const query = search.trim().toLowerCase()
     return materials.filter((m) => {
       if (!showArchived && m.archived) return false
-      if (statusFilter === 'processing' && (isReady(m) || m.ingestionState === 'failed')) return false
-      if (statusFilter !== 'all' && statusFilter !== 'processing' && m.ingestionState !== statusFilter) {
+      if (statusFilter === 'processing' && (isReady(m) || m.ingestionState === 'failed'))
+        return false
+      if (
+        statusFilter !== 'all' &&
+        statusFilter !== 'processing' &&
+        m.ingestionState !== statusFilter
+      ) {
         return false
       }
       if (query && !m.title.toLowerCase().includes(query)) return false
@@ -88,7 +93,7 @@ export function MaterialLibrary() {
   }
 
   function openCard(id: string) {
-    navigate(`/materials/${id}`)
+    void navigate(`/materials/${id}`)
   }
 
   function MaterialCard({ material }: { material: MaterialRecord }) {
@@ -107,7 +112,9 @@ export function MaterialLibrary() {
           }
         }}
       >
-        <div className={`material-icon ${sourceIconClass(material)}`}>{sourceIconLabel(material)}</div>
+        <div className={`material-icon ${sourceIconClass(material)}`}>
+          {sourceIconLabel(material)}
+        </div>
         <div className="material-body">
           <div className="material-title">
             {material.title}
@@ -148,7 +155,7 @@ export function MaterialLibrary() {
                 className="btn btn-accent btn-sm"
                 onClick={(event) => {
                   event.stopPropagation()
-                  navigate(`/materials/${material.id}/practice`)
+                  void navigate(`/materials/${material.id}/practice`)
                 }}
               >
                 Practice this
@@ -167,7 +174,11 @@ export function MaterialLibrary() {
             </button>
           </div>
           {menuOpen && (
-            <div className="material-overflow-menu" role="menu" aria-label={`Actions for ${material.title}`}>
+            <div
+              className="material-overflow-menu"
+              role="menu"
+              aria-label={`Actions for ${material.title}`}
+            >
               <button
                 type="button"
                 role="menuitem"
@@ -184,7 +195,7 @@ export function MaterialLibrary() {
                 onClick={(event) => {
                   event.stopPropagation()
                   setMenuOpenId(null)
-                  navigate(`/materials/${material.id}?replace=1`)
+                  void navigate(`/materials/${material.id}?replace=1`)
                 }}
               >
                 Replace keep-ID
@@ -196,7 +207,7 @@ export function MaterialLibrary() {
                 onClick={(event) => {
                   event.stopPropagation()
                   setMenuOpenId(null)
-                  navigate(`/materials/${material.id}?confirm=delete`)
+                  void navigate(`/materials/${material.id}?confirm=delete`)
                 }}
               >
                 Delete
@@ -221,10 +232,14 @@ export function MaterialLibrary() {
         <div className="materials-empty">
           <h3 className="t-display-3">Your library is empty</h3>
           <p>
-            Add a PDF, web article, plain text, or YouTube video. Materials become reusable
-            across roadmaps, assessments, and practice.
+            Add a PDF, web article, plain text, or YouTube video. Materials become reusable across
+            roadmaps, assessments, and practice.
           </p>
-          <button type="button" className="btn btn-accent" onClick={() => navigate('/materials/new')}>
+          <button
+            type="button"
+            className="btn btn-accent"
+            onClick={() => navigate('/materials/new')}
+          >
             Add your first material
           </button>
         </div>
@@ -235,7 +250,8 @@ export function MaterialLibrary() {
         <div className="materials-empty">
           <h3 className="t-display-3">No materials in view</h3>
           <p>
-            Nothing matches the current filters{showArchived ? '' : ', or every material is archived'}.
+            Nothing matches the current filters
+            {showArchived ? '' : ', or every material is archived'}.
           </p>
           <button
             type="button"
@@ -275,7 +291,11 @@ export function MaterialLibrary() {
           >
             Select for assessment
           </button>
-          <button type="button" className="btn btn-accent" onClick={() => navigate('/materials/new')}>
+          <button
+            type="button"
+            className="btn btn-accent"
+            onClick={() => navigate('/materials/new')}
+          >
             Add material
           </button>
         </div>
@@ -349,7 +369,13 @@ export function MaterialLibrary() {
 
       <LibraryGrid />
 
-      {menuOpenId && <div className="material-menu-catcher" onClick={() => setMenuOpenId(null)} />}
+      {menuOpenId && (
+        <div
+          className="material-menu-catcher"
+          role="presentation"
+          onClick={() => setMenuOpenId(null)}
+        />
+      )}
 
       {picker && (
         <MaterialPicker

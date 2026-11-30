@@ -1,4 +1,13 @@
-import { mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type {
@@ -87,8 +96,12 @@ export interface FixtureCase {
   run: () => unknown
 }
 
-export function exportFixtures(subdir: string, cases: FixtureCase[]): number {
-  const dir = join(FIXTURE_ROOT, subdir)
+export function exportFixtures(
+  subdir: string,
+  cases: FixtureCase[],
+  root: string = FIXTURE_ROOT,
+): number {
+  const dir = join(root, subdir)
   if (existsSync(dir)) {
     rmSync(dir, { recursive: true, force: true })
   }
@@ -97,7 +110,10 @@ export function exportFixtures(subdir: string, cases: FixtureCase[]): number {
   for (const testCase of cases) {
     const expected = testCase.run()
     const inputDoc = { fn: testCase.fn, ...testCase.input }
-    writeFileSync(join(dir, `${testCase.name}.input.json`), JSON.stringify(inputDoc, null, 2) + '\n')
+    writeFileSync(
+      join(dir, `${testCase.name}.input.json`),
+      JSON.stringify(inputDoc, null, 2) + '\n',
+    )
     writeFileSync(
       join(dir, `${testCase.name}.expected.json`),
       JSON.stringify(expected, null, 2) + '\n',
@@ -105,4 +121,28 @@ export function exportFixtures(subdir: string, cases: FixtureCase[]): number {
   }
 
   return cases.length
+}
+
+// Writes to a temp directory and diffs, so checking never approves the change.
+export function compareFixtures(
+  subdir: string,
+  cases: FixtureCase[],
+  root: string = FIXTURE_ROOT,
+): string[] {
+  const tmp = mkdtempSync(join(tmpdir(), 'fixtures-'))
+  exportFixtures(subdir, cases, tmp)
+  const committed = join(root, subdir)
+  const produced = join(tmp, subdir)
+  const files = new Set([...readdirSync(produced), ...readdirSync(committed)])
+  const mismatches: string[] = []
+  for (const file of files) {
+    const left = join(produced, file)
+    const right = join(committed, file)
+    if (!existsSync(left) || !existsSync(right)) {
+      mismatches.push(file)
+      continue
+    }
+    if (readFileSync(left, 'utf8') !== readFileSync(right, 'utf8')) mismatches.push(file)
+  }
+  return mismatches
 }

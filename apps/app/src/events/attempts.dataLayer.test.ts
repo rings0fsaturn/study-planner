@@ -5,12 +5,7 @@
 
 import { describe, it, expect } from 'vitest'
 import Dexie from 'dexie'
-import {
-  ASSESSMENT_CREATED,
-  QUESTION_ATTEMPTED,
-  QUESTION_GRADED,
-  EventStore,
-} from './EventStore'
+import { ASSESSMENT_CREATED, QUESTION_ATTEMPTED, QUESTION_GRADED, EventStore } from './EventStore'
 import { createEventStore } from './EventStoreProvider'
 import { AssessmentClient } from '../assessments/assessmentClient'
 import type { AssessmentFetchLike } from '../assessments/assessmentClient'
@@ -106,9 +101,7 @@ describe('Dexie version(6) (#39 tables)', () => {
 })
 
 class FetchDouble implements AssessmentFetchLike {
-  constructor(
-    private readonly responder: (path: string, init?: RequestInit) => unknown,
-  ) {}
+  constructor(private readonly responder: (path: string, init?: RequestInit) => unknown) {}
   async fetchJson(path: string, init?: RequestInit): Promise<unknown> {
     return this.responder(path, init)
   }

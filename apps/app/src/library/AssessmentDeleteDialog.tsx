@@ -27,9 +27,11 @@ export interface AssessmentDeleteDialogProps {
 }
 
 function focusableElements(container: HTMLElement): HTMLElement[] {
-  return [...container.querySelectorAll<HTMLElement>(
-    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-  )].filter((element) => element.getAttribute('aria-hidden') !== 'true')
+  return [
+    ...container.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    ),
+  ].filter((element) => element.getAttribute('aria-hidden') !== 'true')
 }
 
 /**
@@ -47,7 +49,7 @@ export function AssessmentDeleteDialog({
   onCancel,
   onConfirm,
 }: AssessmentDeleteDialogProps) {
-  const dialogRef = useRef<HTMLDivElement>(null)
+  const dialogRef = useRef<HTMLElement>(null)
   const cancelRef = useRef<HTMLButtonElement>(null)
   const openerRef = useRef<HTMLElement | null>(null)
   const confirmingRef = useRef(confirming)
@@ -62,8 +64,7 @@ export function AssessmentDeleteDialog({
     // Prefer the page-supplied X; the active element only covers keyboard
     // activation and browsers that focus buttons on click.
     openerRef.current =
-      opener ??
-      (document.activeElement instanceof HTMLElement ? document.activeElement : null)
+      opener ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null)
     const previousOverflow = document.body.style.overflow
     const previousOverscroll = document.body.style.overscrollBehavior
     document.body.style.overflow = 'hidden'
@@ -89,7 +90,10 @@ export function AssessmentDeleteDialog({
       }
       const first = focusable[0]
       const last = focusable[focusable.length - 1]
-      if (event.shiftKey && (document.activeElement === first || !dialogRef.current.contains(document.activeElement))) {
+      if (
+        event.shiftKey &&
+        (document.activeElement === first || !dialogRef.current.contains(document.activeElement))
+      ) {
         event.preventDefault()
         last.focus()
       } else if (!event.shiftKey && document.activeElement === last) {
@@ -116,17 +120,20 @@ export function AssessmentDeleteDialog({
 
   return createPortal(
     <div
-      ref={dialogRef}
       className="assessment-delete-overlay"
       data-testid="assessment-delete-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="assessment-delete-title"
-      aria-describedby="assessment-delete-desc"
-      tabIndex={-1}
+      role="presentation"
       onClick={handleBackdrop}
     >
-      <article className="assessment-delete-shell">
+      <article
+        ref={dialogRef}
+        className="assessment-delete-shell"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="assessment-delete-title"
+        aria-describedby="assessment-delete-desc"
+        tabIndex={-1}
+      >
         <div className="mono-caps assessment-delete-eyebrow">Delete assessment</div>
         <h2 id="assessment-delete-title" className="assessment-delete-heading">
           Confirm delete this assessment?

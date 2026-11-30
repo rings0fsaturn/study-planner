@@ -1,6 +1,6 @@
 interface PauseResumeButtonProps {
-  isPaused: boolean;
-  onToggle: () => void;
+  isPaused: boolean
+  onToggle: () => void
 }
 
 export function PauseResumeButton({ isPaused, onToggle }: PauseResumeButtonProps) {
@@ -20,5 +20,5 @@ export function PauseResumeButton({ isPaused, onToggle }: PauseResumeButtonProps
         </>
       )}
     </button>
-  );
+  )
 }

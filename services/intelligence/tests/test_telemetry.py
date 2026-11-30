@@ -22,22 +22,22 @@ CONTRACT_SCHEMA = (
 
 
 def make_record(**overrides: object) -> TelemetryRecord:
-    base = dict(
-        trace_id="trace-1",
-        owner_id="user-1",
-        task="embedding",
-        model="gemini-embedding-001",
-        prompt_template_version="embedding-v1",
-        outcome="ok",
-        latency_ms=150.0,
-        input_tokens=400,
-        output_tokens=0,
-        material_id="mat-1",
-        attempt=2,
-        stage="embed-batch",
-    )
+    base = {
+        "trace_id": "trace-1",
+        "owner_id": "user-1",
+        "task": "embedding",
+        "model": "gemini-embedding-001",
+        "prompt_template_version": "embedding-v1",
+        "outcome": "ok",
+        "latency_ms": 150.0,
+        "input_tokens": 400,
+        "output_tokens": 0,
+        "material_id": "mat-1",
+        "attempt": 2,
+        "stage": "embed-batch",
+    }
     base.update(overrides)
-    return TelemetryRecord(**base)  # type: ignore[arg-type]
+    return TelemetryRecord(**base)
 
 
 def test_record_contract_dict_validates_against_schema() -> None:

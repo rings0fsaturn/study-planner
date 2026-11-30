@@ -5,9 +5,9 @@
 
 /* ---------------- Page shell ---------------- */
 .session-layout {
-  max-width: var(--container-narrow);     /* 640px on mobile/tablet */
+  max-width: var(--container-narrow); /* 640px on mobile/tablet */
   margin: 0 auto;
-  padding: 20px 20px 96px;                /* extra bottom for desktop FAB */
+  padding: 20px 20px 96px; /* extra bottom for desktop FAB */
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -59,9 +59,13 @@
   display: flex;
   flex-direction: column;
 }
-.session-frame.is-overrun  { border-color: var(--terracotta); }
+.session-frame.is-overrun {
+  border-color: var(--terracotta);
+}
 .session-frame.is-break,
-.session-frame-break       { background: rgba(194, 142, 90, 0.05); }
+.session-frame-break {
+  background: rgba(194, 142, 90, 0.05);
+}
 
 /* Paused state — timer is asleep, material still visible */
 .session-frame.is-paused {
@@ -101,10 +105,18 @@
   letter-spacing: 0.08em;
   line-height: 1;
 }
-.eyebrow-moss        { color: var(--moss); }
-.eyebrow-clay        { color: var(--clay); }
-.eyebrow-terracotta  { color: var(--terracotta); }
-.eyebrow-faint       { color: var(--ink-faint); }
+.eyebrow-moss {
+  color: var(--moss);
+}
+.eyebrow-clay {
+  color: var(--clay);
+}
+.eyebrow-terracotta {
+  color: var(--terracotta);
+}
+.eyebrow-faint {
+  color: var(--ink-faint);
+}
 
 .session-pulse-dot {
   width: 6px;
@@ -114,16 +126,33 @@
   animation: session-pulse 2s ease-in-out infinite;
   flex-shrink: 0;
 }
-.session-pulse-dot.attention { background: var(--terracotta); }
-.session-pulse-dot.break     { background: var(--clay); animation-duration: 3s; }
-.session-pulse-dot.paused    { background: var(--ink-faint); animation: none; }
+.session-pulse-dot.attention {
+  background: var(--terracotta);
+}
+.session-pulse-dot.break {
+  background: var(--clay);
+  animation-duration: 3s;
+}
+.session-pulse-dot.paused {
+  background: var(--ink-faint);
+  animation: none;
+}
 
 @keyframes session-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50%      { opacity: 0.4; transform: scale(0.85); }
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.85);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .session-pulse-dot { animation: none; }
+  .session-pulse-dot {
+    animation: none;
+  }
 }
 
 /* ---------------- Title + subtitle — centered, Fraunces ---------------- */
@@ -160,9 +189,13 @@
   line-height: 1;
   color: var(--text-primary);
 }
-.session-timer-time.is-overrun { color: var(--terracotta); }
+.session-timer-time.is-overrun {
+  color: var(--terracotta);
+}
 
-.session-timer-large           { font-size: 72px; }
+.session-timer-large {
+  font-size: 72px;
+}
 
 .session-timer-of {
   font-family: var(--font-mono);
@@ -172,7 +205,9 @@
   letter-spacing: 0.07em;
   margin-top: var(--space-2);
 }
-.session-timer-of-overrun { color: var(--terracotta-d); }
+.session-timer-of-overrun {
+  color: var(--terracotta-d);
+}
 
 /* ---------------- Pomodoro work/break indicator ---------------- */
 .session-pomo-indicator {
@@ -183,9 +218,15 @@
   text-align: center;
   margin-top: var(--space-3);
 }
-.pomo-work     { color: var(--moss); }
-.pomo-break    { color: var(--clay); }
-.pomo-overtime { color: var(--terracotta); }
+.pomo-work {
+  color: var(--moss);
+}
+.pomo-break {
+  color: var(--clay);
+}
+.pomo-overtime {
+  color: var(--terracotta);
+}
 
 /* ---------------- Material strip ---------------- */
 .material-strip {
@@ -212,7 +253,10 @@
   font-weight: 500;
   letter-spacing: 0.05em;
 }
-.material-strip-body { flex: 1; min-width: 0; }
+.material-strip-body {
+  flex: 1;
+  min-width: 0;
+}
 .material-strip-title {
   font-size: 13px;
   font-weight: 500;
@@ -244,11 +288,17 @@
   gap: var(--space-2);
   margin-top: var(--space-5);
 }
-.session-actions .btn { width: 100%; }
-.session-come-back     { color: var(--text-tertiary); }
+.session-actions .btn {
+  width: 100%;
+}
+.session-come-back {
+  color: var(--text-tertiary);
+}
 
 /* Desktop FAB — hidden on mobile, swapped in on desktop */
-.session-fab-end { display: none; }
+.session-fab-end {
+  display: none;
+}
 
 /* ---------------- Banners ---------------- */
 .banner-dismiss {
@@ -394,14 +444,25 @@
     padding: var(--space-6) var(--space-7);
   }
 
-  .session-title       { font-size: 26px; }
-  .session-subtitle    { font-size: 14px; margin-bottom: var(--space-6); }
+  .session-title {
+    font-size: 26px;
+  }
+  .session-subtitle {
+    font-size: 14px;
+    margin-bottom: var(--space-6);
+  }
 
-  .session-timer-time  { font-size: 96px; }
-  .session-timer-large { font-size: 120px; }
+  .session-timer-time {
+    font-size: 96px;
+  }
+  .session-timer-large {
+    font-size: 120px;
+  }
 
   /* Hide inline End on desktop — the FAB takes over */
-  .session-end-inline { display: none; }
+  .session-end-inline {
+    display: none;
+  }
 
   .session-fab-end {
     display: block;
@@ -521,7 +582,7 @@
 
 .dial-overcap-note {
   font-size: 12px;
-  color: var(--terracotta, #B85C38);
+  color: var(--terracotta, #b85c38);
   text-align: center;
 }
 
@@ -543,9 +604,15 @@
   margin-right: 5px;
 }
 
-.dial-legend .sw-planned { background: var(--ink, #2A1F18); }
-.dial-legend .sw-rec { background: var(--moss, #4A6B3A); }
-.dial-legend .sw-cap { background: var(--terracotta, #B85C38); }
+.dial-legend .sw-planned {
+  background: var(--ink, #2a1f18);
+}
+.dial-legend .sw-rec {
+  background: var(--moss, #4a6b3a);
+}
+.dial-legend .sw-cap {
+  background: var(--terracotta, #b85c38);
+}
 
 .session-dial-range {
   width: min(320px, 100%);
@@ -641,7 +708,7 @@
 }
 
 .chooser-row.sel .chooser-radio::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 3px;
   border-radius: 50%;

@@ -1,10 +1,10 @@
-import { ButtonHTMLAttributes, ReactNode } from 'react';
+import { ButtonHTMLAttributes, ReactNode } from 'react'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'accent' | 'primary' | 'secondary' | 'ghost' | 'ghost-dark' | 'destructive';
-  size?: 'sm' | 'lg';
-  block?: boolean;
-  children: ReactNode;
+  variant?: 'accent' | 'primary' | 'secondary' | 'ghost' | 'ghost-dark' | 'destructive'
+  size?: 'sm' | 'lg'
+  block?: boolean
+  children: ReactNode
 }
 
 export default function Button({
@@ -15,17 +15,13 @@ export default function Button({
   className = '',
   ...props
 }: ButtonProps) {
-  const classes = [
-    'btn',
-    `btn-${variant}`,
-    size && `btn-${size}`,
-    block && 'btn-block',
-    className
-  ].filter(Boolean).join(' ');
+  const classes = ['btn', `btn-${variant}`, size && `btn-${size}`, block && 'btn-block', className]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <button className={classes} {...props}>
       {children}
     </button>
-  );
+  )
 }

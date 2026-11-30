@@ -87,7 +87,7 @@ def test_retrieval_returns_hits_for_owner(monkeypatch):
 
     orig_client = httpx.Client
 
-    def client_factory(*args, **kwargs):  # noqa: ANN002, ANN003
+    def client_factory(*args, **kwargs):
         kwargs["transport"] = transport
         return orig_client(*args, **kwargs)
 
@@ -133,7 +133,7 @@ def test_retrieval_hybrid_false_omits_query_text(monkeypatch):
     transport = httpx.MockTransport(handler)
     orig_client = httpx.Client
 
-    def client_factory(*args, **kwargs):  # noqa: ANN002, ANN003
+    def client_factory(*args, **kwargs):
         kwargs["transport"] = transport
         return orig_client(*args, **kwargs)
 
@@ -168,7 +168,7 @@ def test_retrieval_wrong_owner_404(monkeypatch):
     transport = httpx.MockTransport(handler)
     orig_client = httpx.Client
 
-    def client_factory(*args, **kwargs):  # noqa: ANN002, ANN003
+    def client_factory(*args, **kwargs):
         kwargs["transport"] = transport
         return orig_client(*args, **kwargs)
 
@@ -210,7 +210,7 @@ def test_retrieval_rerank_branch(monkeypatch):
     transport = httpx.MockTransport(handler)
     orig_client = httpx.Client
 
-    def client_factory(*args, **kwargs):  # noqa: ANN002, ANN003
+    def client_factory(*args, **kwargs):
         kwargs["transport"] = transport
         return orig_client(*args, **kwargs)
 
@@ -218,7 +218,7 @@ def test_retrieval_rerank_branch(monkeypatch):
 
     # Mock reranker
     class FakeReranker:
-        def rerank(self, query, passages, top_k):  # noqa: ANN001
+        def rerank(self, query, passages, top_k):
             # Reverse order
             return [1, 0]
 

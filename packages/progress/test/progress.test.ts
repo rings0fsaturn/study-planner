@@ -1,11 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { computeProgress } from '../src/progress'
-import type {
-  SessionEvent,
-  RoadmapInput,
-  CalibrationState,
-  RoadmapSlot,
-} from '../src/types'
+import type { SessionEvent, RoadmapInput, CalibrationState, RoadmapSlot } from '../src/types'
 import { BAYESIAN_PRIOR_MEAN, BAYESIAN_PRIOR_VARIANCE } from '../src/config'
 
 function defaultCalibration(): CalibrationState {
@@ -76,12 +71,7 @@ describe('computeProgress', () => {
       }),
     )
 
-    const result = computeProgress(
-      sessions,
-      roadmap,
-      defaultCalibration(),
-      '2026-01-10',
-    )
+    const result = computeProgress(sessions, roadmap, defaultCalibration(), '2026-01-10')
 
     expect(result.totalMinutes).toBe(600)
     expect(result.totalPlannedMinutes).toBe(1200)
@@ -114,15 +104,8 @@ describe('computeProgress', () => {
   it('caps completionPercentage at 100', () => {
     const slots = [makeSlot('2026-01-01', 60)]
     const roadmap = makeRoadmap(slots)
-    const sessions = [
-      makeSession({ date: '2026-01-01', duration: 120, sessionId: 's-1' }),
-    ]
-    const result = computeProgress(
-      sessions,
-      roadmap,
-      defaultCalibration(),
-      '2026-01-01',
-    )
+    const sessions = [makeSession({ date: '2026-01-01', duration: 120, sessionId: 's-1' })]
+    const result = computeProgress(sessions, roadmap, defaultCalibration(), '2026-01-01')
     expect(result.completionPercentage).toBe(100)
   })
 
@@ -133,15 +116,8 @@ describe('computeProgress', () => {
       makeSlot('2026-01-20', 60),
     ]
     const roadmap = makeRoadmap(slots)
-    const sessions = [
-      makeSession({ date: '2026-01-10', sessionId: 's-1' }),
-    ]
-    const result = computeProgress(
-      sessions,
-      roadmap,
-      defaultCalibration(),
-      '2026-01-12',
-    )
+    const sessions = [makeSession({ date: '2026-01-10', sessionId: 's-1' })]
+    const result = computeProgress(sessions, roadmap, defaultCalibration(), '2026-01-12')
     expect(result.upNext?.date).toBe('2026-01-15')
   })
 
@@ -158,12 +134,7 @@ describe('computeProgress', () => {
       }),
     )
 
-    const result = computeProgress(
-      sessions,
-      roadmap,
-      defaultCalibration(),
-      '2026-01-10',
-    )
+    const result = computeProgress(sessions, roadmap, defaultCalibration(), '2026-01-10')
     expect(result.burnUp.deficit).toBeLessThan(0)
   })
 
@@ -190,10 +161,7 @@ describe('computeProgress', () => {
 
   it('falls back to slot-based burn-up planning when capacity fields are missing', () => {
     const roadmap: RoadmapInput = {
-      ...makeRoadmap([
-        makeSlot('2026-07-06', 30),
-        makeSlot('2026-07-08', 45),
-      ]),
+      ...makeRoadmap([makeSlot('2026-07-06', 30), makeSlot('2026-07-08', 45)]),
       selectedStudyDays: [],
     }
 
@@ -219,12 +187,7 @@ describe('computeProgress', () => {
       makeSession({ date: '2026-07-08', duration: 60, sessionId: 's-2' }),
     ]
 
-    const result = computeProgress(
-      sessions,
-      roadmap,
-      defaultCalibration(),
-      '2026-07-08',
-    )
+    const result = computeProgress(sessions, roadmap, defaultCalibration(), '2026-07-08')
 
     expect(result.burnUp.deficit).toBe(-60)
   })
@@ -242,12 +205,7 @@ describe('computeProgress', () => {
       }),
     )
 
-    const result = computeProgress(
-      sessions,
-      roadmap,
-      defaultCalibration(),
-      '2026-01-07',
-    )
+    const result = computeProgress(sessions, roadmap, defaultCalibration(), '2026-01-07')
     expect(result.burnUp.gpCurve.length).toBeGreaterThan(0)
   })
 
@@ -264,18 +222,10 @@ describe('computeProgress', () => {
       }),
     )
 
-    const result = computeProgress(
-      sessions,
-      roadmap,
-      defaultCalibration(),
-      '2026-01-15',
-    )
+    const result = computeProgress(sessions, roadmap, defaultCalibration(), '2026-01-15')
     // With 5 sessions at half pace for 30 slots, projection should drift
-    if (result.projection.finishDate) {
-      expect(result.driftPastDeadline).toBe(
-        result.projection.finishDate > roadmap.deadline,
-      )
-    }
+    expect(result.projection.finishDate).toBeTruthy()
+    expect(result.driftPastDeadline).toBe(result.projection.finishDate! > roadmap.deadline)
   })
 
   it('computes weekly stats for current week', () => {
@@ -290,12 +240,7 @@ describe('computeProgress', () => {
       makeSession({ date: '2026-01-15', duration: 55, sessionId: 's-3' }),
     ]
 
-    const result = computeProgress(
-      sessions,
-      roadmap,
-      defaultCalibration(),
-      '2026-01-15',
-    )
+    const result = computeProgress(sessions, roadmap, defaultCalibration(), '2026-01-15')
     expect(result.weeklyStats.sessionsThisWeek).toBe(3)
     expect(result.weeklyStats.minutesThisWeek).toBe(160)
     expect(result.weeklyStats.weekStartDate).toBe('2026-01-12')
@@ -315,12 +260,7 @@ describe('computeProgress', () => {
       makeSession({ date: '2026-01-15', duration: 55, sessionId: 's-3' }),
     ]
 
-    const result = computeProgress(
-      sessions,
-      roadmap,
-      defaultCalibration(),
-      '2026-01-15',
-    )
+    const result = computeProgress(sessions, roadmap, defaultCalibration(), '2026-01-15')
     expect(result.weeklyStats.weekIndex).toBe(2)
     expect(result.weeklyStats.weekStartDate).toBe('2026-01-12')
   })

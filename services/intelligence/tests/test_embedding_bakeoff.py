@@ -87,9 +87,7 @@ def test_run_model_sidecar_picks_up_http_batch(monkeypatch) -> None:
     chunks = [{"id": str(i), "ordinal": i, "text": f"chunk text {i}"} for i in range(8)]
     questions = [{"question": "q1", "answerSnippet": "chunk text 1"}]
     client = httpx.Client()
-    result = module.run_model(
-        "sidecar", chunks, questions, client, "", sidecar_batch=48
-    )
+    result = module.run_model("sidecar", chunks, questions, client, "", sidecar_batch=48)
     assert captured.get("http_batch") == 48
     assert result["model"] == "sidecar"
     assert result["embedded"] is True

@@ -1,18 +1,18 @@
-import { useMemo } from 'react';
+import { useMemo } from 'react'
 
 interface DailyMinutesChartProps {
-  minutesByDay: Record<string, number>;
-  weekStartDate: string;
-  plannedMinutesThisWeek: number;
-  exceptionalDates?: Set<string>;
+  minutesByDay: Record<string, number>
+  weekStartDate: string
+  plannedMinutesThisWeek: number
+  exceptionalDates?: Set<string>
 }
 
-const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 function addDaysToDate(dateStr: string, days: number): string {
-  const d = new Date(dateStr + 'T12:00:00Z');
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
+  const d = new Date(dateStr + 'T12:00:00Z')
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
 }
 
 export function DailyMinutesChart({
@@ -23,17 +23,15 @@ export function DailyMinutesChart({
 }: DailyMinutesChartProps) {
   const bars = useMemo(() => {
     return DAY_LABELS.map((label, i) => {
-      const date = addDaysToDate(weekStartDate, i);
-      const minutes = minutesByDay[date] ?? 0;
-      const isExceptional = exceptionalDates?.has(date) ?? false;
-      return { label, date, minutes, isExceptional };
-    });
-  }, [minutesByDay, weekStartDate, exceptionalDates]);
+      const date = addDaysToDate(weekStartDate, i)
+      const minutes = minutesByDay[date] ?? 0
+      const isExceptional = exceptionalDates?.has(date) ?? false
+      return { label, date, minutes, isExceptional }
+    })
+  }, [minutesByDay, weekStartDate, exceptionalDates])
 
-  const maxMinutes = Math.max(...bars.map((b) => b.minutes), 1);
-  const dailyTarget = plannedMinutesThisWeek > 0
-    ? Math.round(plannedMinutesThisWeek / 7)
-    : 0;
+  const maxMinutes = Math.max(...bars.map((b) => b.minutes), 1)
+  const dailyTarget = plannedMinutesThisWeek > 0 ? Math.round(plannedMinutesThisWeek / 7) : 0
 
   return (
     <div
@@ -53,13 +51,13 @@ export function DailyMinutesChart({
 
       <div style={{ display: 'flex', gap: 4, alignItems: 'flex-end', height: 120 }}>
         {bars.map((bar) => {
-          const heightPct = maxMinutes > 0 ? (bar.minutes / maxMinutes) * 100 : 0;
-          const isAboveTarget = dailyTarget > 0 && bar.minutes >= dailyTarget;
+          const heightPct = maxMinutes > 0 ? (bar.minutes / maxMinutes) * 100 : 0
+          const isAboveTarget = dailyTarget > 0 && bar.minutes >= dailyTarget
           const barColor = bar.isExceptional
             ? 'var(--terracotta)'
             : isAboveTarget
               ? 'var(--moss)'
-              : 'var(--ink-faint)';
+              : 'var(--ink-faint)'
 
           return (
             <div
@@ -103,9 +101,9 @@ export function DailyMinutesChart({
                 {bar.label}
               </span>
             </div>
-          );
+          )
         })}
       </div>
     </div>
-  );
+  )
 }

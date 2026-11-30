@@ -72,9 +72,7 @@ def _next_attempt(client: httpx.Client, base: str, key: str, material_id: str) -
     return max(attempts, default=0) + 1
 
 
-def _reset_chunk_vectors(
-    client: httpx.Client, base: str, key: str, material_id: str
-) -> int:
+def _reset_chunk_vectors(client: httpx.Client, base: str, key: str, material_id: str) -> int:
     response = client.patch(
         f"{base}/rest/v1/content_chunks",
         params={"material_id": f"eq.{material_id}"},

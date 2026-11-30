@@ -53,43 +53,49 @@ describe('capacityScenario', () => {
     const sessions = [activeSession(30, 60), manual]
 
     expect(demonstratedThroughputFactor(sessions)).toBe(0.5)
-    expect(computeCapacityScenario({
-      remainingEstimatedMinutes: 180,
-      sessions,
-      today: '2026-07-06',
-      hoursPerStudyDay: 1,
-      selectedStudyDays: ['Mon', 'Wed'],
-      paceDeltaMinutes: 0,
-      actualCumulativeMinutes: 120,
-      finalPlannedCumulativeMinutes: 600,
-    }).finishDate).toBe('2026-07-08')
+    expect(
+      computeCapacityScenario({
+        remainingEstimatedMinutes: 180,
+        sessions,
+        today: '2026-07-06',
+        hoursPerStudyDay: 1,
+        selectedStudyDays: ['Mon', 'Wed'],
+        paceDeltaMinutes: 0,
+        actualCumulativeMinutes: 120,
+        finalPlannedCumulativeMinutes: 600,
+      }).finishDate,
+    ).toBe('2026-07-08')
   })
 
   it('handles zero remaining work and invalid capacity', () => {
-    expect(computeCapacityScenario({
-      remainingEstimatedMinutes: 0,
-      sessions: [],
-      today: '2026-07-06',
-      hoursPerStudyDay: 0,
-      selectedStudyDays: [],
-      paceDeltaMinutes: 0,
-      actualCumulativeMinutes: 600,
-      finalPlannedCumulativeMinutes: 600,
-    })).toEqual({
+    expect(
+      computeCapacityScenario({
+        remainingEstimatedMinutes: 0,
+        sessions: [],
+        today: '2026-07-06',
+        hoursPerStudyDay: 0,
+        selectedStudyDays: [],
+        paceDeltaMinutes: 0,
+        actualCumulativeMinutes: 600,
+        finalPlannedCumulativeMinutes: 600,
+      }),
+    ).toEqual({
       finishDate: '2026-07-06',
       points: [{ date: '2026-07-06', minutes: 600 }],
     })
 
-    expect(computeCapacityScenario({
-      remainingEstimatedMinutes: 120,
-      sessions: [],
-      today: '2026-07-06',
-      hoursPerStudyDay: 0,
-      selectedStudyDays: ['Mon'],
-      paceDeltaMinutes: 0,
-      actualCumulativeMinutes: 120,
-      finalPlannedCumulativeMinutes: 600,
-    })).toEqual({ finishDate: null, points: [] })
+    expect(
+      computeCapacityScenario({
+        remainingEstimatedMinutes: 120,
+        sessions: [],
+        today: '2026-07-06',
+        hoursPerStudyDay: 0,
+        selectedStudyDays: ['Mon'],
+        paceDeltaMinutes: 0,
+        actualCumulativeMinutes: 120,
+        finalPlannedCumulativeMinutes: 600,
+      }),
+    ).toEqual({ finishDate: null, points: [] })
   })
 
   it('accepts only the five supported pace increments', () => {

@@ -64,8 +64,10 @@ export function buildMaterialLedger(
     )
     const timedPositions: TimedPosition[] = [
       ...materialSessions
-        .filter((session): session is SessionEvent & { materialPosition: MaterialPosition } =>
-          session.materialPosition !== undefined)
+        .filter(
+          (session): session is SessionEvent & { materialPosition: MaterialPosition } =>
+            session.materialPosition !== undefined,
+        )
         .map((session) => ({
           at: sessionTime(session),
           position: session.materialPosition,
@@ -75,7 +77,8 @@ export function buildMaterialLedger(
         position: mark.materialPosition,
       })),
     ].sort((a, b) => a.at.localeCompare(b.at))
-    const lastPosition = timedPositions[timedPositions.length - 1]?.position
+    const lastPosition =
+      timedPositions.length > 0 ? timedPositions[timedPositions.length - 1].position : undefined
     const consumedFromPosition = lastPosition
       ? positionToEstimatedMinutes(lastPosition, material.estimatedMinutes)
       : 0
@@ -84,7 +87,8 @@ export function buildMaterialLedger(
       0,
       material.estimatedMinutes,
     )
-    const done = materialSessions.some((session) => session.resolution === 'completed') ||
+    const done =
+      materialSessions.some((session) => session.resolution === 'completed') ||
       estimatedConsumedMinutes >= material.estimatedMinutes
     const started = activeMinutesLogged > 0 || materialMarks.length > 0
 

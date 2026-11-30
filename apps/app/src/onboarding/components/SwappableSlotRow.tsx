@@ -4,7 +4,13 @@ import { useDraggable, useDroppable } from '@dnd-kit/react'
 import type { SwapState, SlotKey } from './useSwapStateMachine'
 
 interface SwappableSlotRowProps {
-  slot: { weekIndex: number; dayOfWeek: string; plannedMinutes: number; capacityMinutes: number; candidateMaterialIds: string[] }
+  slot: {
+    weekIndex: number
+    dayOfWeek: string
+    plannedMinutes: number
+    capacityMinutes: number
+    candidateMaterialIds: string[]
+  }
   slotKey: SlotKey
   swapState: SwapState
   onTapSlot: (key: SlotKey) => void
@@ -41,11 +47,16 @@ export function SwappableSlotRow({
   const isSource = slotKeyEq(swapState.source, slotKey)
   const isDest = slotKeyEq(swapState.destination, slotKey)
   const isRejected = slotKeyEq(swapState.rejectedSlot, slotKey)
-  const isPostSwap = swapState.mode === 'post-swap' && swapState.justSwapped && (
-    slotKeyEq(swapState.justSwapped.source, slotKey) || slotKeyEq(swapState.justSwapped.dest, slotKey)
-  )
+  const isPostSwap =
+    swapState.mode === 'post-swap' &&
+    swapState.justSwapped &&
+    (slotKeyEq(swapState.justSwapped.source, slotKey) ||
+      slotKeyEq(swapState.justSwapped.dest, slotKey))
   const isBothSelected = swapState.mode === 'both-selected' && (isSource || isDest)
-  const hasCapacityWarning = slot.plannedMinutes > 0 && slot.capacityMinutes > 0 && slot.plannedMinutes > slot.capacityMinutes
+  const hasCapacityWarning =
+    slot.plannedMinutes > 0 &&
+    slot.capacityMinutes > 0 &&
+    slot.plannedMinutes > slot.capacityMinutes
   const isDragging = swapState.mode === 'dragging' && slotKeyEq(swapState.source, slotKey)
 
   const handleRef = useRef<Element | null>(null)
@@ -91,7 +102,10 @@ export function SwappableSlotRow({
         setAnimateX(WIGGLE)
         const tWiggle = setTimeout(() => setAnimateX([0]), 350)
         const tBg = setTimeout(() => setBgColor(TRANSPARENT), 1500)
-        return () => { clearTimeout(tWiggle); clearTimeout(tBg) }
+        return () => {
+          clearTimeout(tWiggle)
+          clearTimeout(tBg)
+        }
       }
       const t = setTimeout(() => setBgColor(TRANSPARENT), 1500)
       return () => clearTimeout(t)
@@ -134,18 +148,24 @@ export function SwappableSlotRow({
       tabIndex={inSwapMode && isSwappable ? 0 : undefined}
       aria-selected={isSource || isDest || undefined}
       aria-label={inSwapMode ? `${slot.dayOfWeek} session` : undefined}
-      onKeyDown={inSwapMode ? (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          onTapSlot(slotKey)
-        }
-      } : undefined}
+      onKeyDown={
+        inSwapMode
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                onTapSlot(slotKey)
+              }
+            }
+          : undefined
+      }
       data-capacity-warning={hasCapacityWarning || undefined}
       data-drop-target={isDropTarget || undefined}
     >
       {isDesktop && isSwappable && (
         <svg
-          ref={(el) => { handleRef.current = el }}
+          ref={(el) => {
+            handleRef.current = el
+          }}
           className="sched-drag-handle"
           viewBox="0 0 16 16"
           fill="currentColor"

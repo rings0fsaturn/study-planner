@@ -23,7 +23,7 @@ function computeKernelMatrix(
   noiseVariance: number,
 ): number[][] {
   const n = xs.length
-  const K: number[][] = Array.from({ length: n }, () => new Array(n).fill(0))
+  const K: number[][] = Array.from({ length: n }, () => new Array<number>(n).fill(0))
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < n; j++) {
       K[i][j] = rbfKernel(xs[i], xs[j], lengthScale, signalVariance)
@@ -41,7 +41,7 @@ function crossKernelMatrix(
 ): number[][] {
   const n = xs1.length
   const m = xs2.length
-  const K: number[][] = Array.from({ length: n }, () => new Array(m).fill(0))
+  const K: number[][] = Array.from({ length: n }, () => new Array<number>(m).fill(0))
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < m; j++) {
       K[i][j] = rbfKernel(xs1[i], xs2[j], lengthScale, signalVariance)
@@ -52,7 +52,7 @@ function crossKernelMatrix(
 
 export function choleskyDecompose(A: number[][]): number[][] {
   const n = A.length
-  const L: number[][] = Array.from({ length: n }, () => new Array(n).fill(0))
+  const L: number[][] = Array.from({ length: n }, () => new Array<number>(n).fill(0))
   const JITTER = 1e-8
 
   for (let i = 0; i < n; i++) {
@@ -74,7 +74,7 @@ export function choleskyDecompose(A: number[][]): number[][] {
 
 function forwardSolve(L: number[][], b: number[]): number[] {
   const n = b.length
-  const y = new Array(n).fill(0)
+  const y = new Array<number>(n).fill(0)
   for (let i = 0; i < n; i++) {
     let sum = 0
     for (let j = 0; j < i; j++) {
@@ -87,7 +87,7 @@ function forwardSolve(L: number[][], b: number[]): number[] {
 
 function backSolve(L: number[][], y: number[]): number[] {
   const n = y.length
-  const x = new Array(n).fill(0)
+  const x = new Array<number>(n).fill(0)
   for (let i = n - 1; i >= 0; i--) {
     let sum = 0
     for (let j = i + 1; j < n; j++) {
@@ -127,14 +127,14 @@ export function gpRegression(
   const n = trainX.length
   if (n === 0) {
     return {
-      mean: new Array(testX.length).fill(0),
-      variance: new Array(testX.length).fill(10000),
+      mean: new Array<number>(testX.length).fill(0),
+      variance: new Array<number>(testX.length).fill(10000),
     }
   }
   if (n === 1) {
     return {
-      mean: new Array(testX.length).fill(trainY[0]),
-      variance: new Array(testX.length).fill(10000),
+      mean: new Array<number>(testX.length).fill(trainY[0]),
+      variance: new Array<number>(testX.length).fill(10000),
     }
   }
 
@@ -159,7 +159,7 @@ export function gpRegression(
 
   // Mean: Ks^T * alpha
   const m = testX.length
-  const muResid = new Array(m).fill(0)
+  const muResid = new Array<number>(m).fill(0)
   for (let j = 0; j < m; j++) {
     for (let i = 0; i < n; i++) {
       muResid[j] += Ks[i][j] * alpha[i]
@@ -168,7 +168,7 @@ export function gpRegression(
 
   // Variance: diag(Kss) - diag(Ks^T K^-1 Ks)
   // Solve L * v = Ks for each test column
-  const variance = new Array(m).fill(0)
+  const variance = new Array<number>(m).fill(0)
   for (let j = 0; j < m; j++) {
     const ksCol = trainX.map((_, i) => Ks[i][j])
     const v = forwardSolve(L, ksCol)
@@ -177,9 +177,7 @@ export function gpRegression(
   }
 
   // Add trend back
-  const mean = muResid.map(
-    (r, j) => r + slope * testX[j] + intercept,
-  )
+  const mean = muResid.map((r, j) => r + slope * testX[j] + intercept)
 
   return { mean, variance }
 }
@@ -221,9 +219,7 @@ export function fitBurnUpGP(
   return testXValues.map((x, i) => {
     const std = Math.sqrt(variance[i])
     const isExtrapolation = x > todayIndex
-    const inflatedStd = isExtrapolation
-      ? std * GP_EXTRAPOLATION_CI_INFLATION
-      : std
+    const inflatedStd = isExtrapolation ? std * GP_EXTRAPOLATION_CI_INFLATION : std
     return {
       date: dayIndexToDate(x, startDate),
       mean: Math.max(mean[i], 0),

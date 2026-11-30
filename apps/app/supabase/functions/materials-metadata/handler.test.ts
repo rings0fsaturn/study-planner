@@ -21,7 +21,9 @@ class FakeYouTubeClient implements YouTubeClient {
     return details
   }
 
-  async getPlaylistItems(playlistId: string): Promise<{ playlistTitle: string; items: PlaylistItem[] }> {
+  async getPlaylistItems(
+    playlistId: string,
+  ): Promise<{ playlistTitle: string; items: PlaylistItem[] }> {
     const data = this.playlists.get(playlistId)
     if (!data) throw new Error('Playlist not found')
     return data

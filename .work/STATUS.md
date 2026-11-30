@@ -117,7 +117,7 @@ Tags: `[APP]` product web app · `[RESEARCH]` research tier · `[KT]` knowledge-
 
 ## Gotchas (active only)
 - **pnpm builds against the public npm registry by default:** hosts that block `registry.npmjs.org` pass `COREPACK_NPM_REGISTRY` as an operator override ([`../.agents/rules/50-pnpm-build-registry.agents.md`](../.agents/rules/50-pnpm-build-registry.agents.md)).
-- **LaTeX** builds via TinyTeX on PATH ([`../.agents/rules/60-latex-report-build.agents.md`](../.agents/rules/60-latex-report-build.agents.md)).
+- **LaTeX** builds via TinyTeX on PATH ([`../.agents/rules/reference/60-latex-report-build.agents.md`](../.agents/rules/reference/60-latex-report-build.agents.md)).
 - **Dexie schema changes must version-up** ([`../.agents/rules/31-dexie-schema-migrations.agents.md`](../.agents/rules/31-dexie-schema-migrations.agents.md)).
 - **React Router** `basename="/study"` — never include `/study` in `to` ([`../.agents/rules/12-react-router-basename.agents.md`](../.agents/rules/12-react-router-basename.agents.md)).
 - **A6 stop-gate:** referenced in `../research/doc/2026-06-20-change-detection-literature-survey.md` but no gate code found in `research/scripts/` (checked 2026-08-23) — confirm before any Phase 6 dataset change.
@@ -126,4 +126,4 @@ Tags: `[APP]` product web app · `[RESEARCH]` research tier · `[KT]` knowledge-
 - **WSL vitest threads pool** ignores mid-run `process.env.TZ` — run TZ-sensitive tests with `--pool=forks` (2 tests in `apps/app/src/dev/seedTestData.test.ts`).
 - **`pnpm install` EACCES-prunes on Windows** can leave dangling `.pnpm` dirs — wipe root + per-workspace `node_modules` and reinstall to recover.
 - **Node ≥25 experimental webstorage** shadows jsdom's `localStorage` in vitest — guard in `apps/app/src/test/setup.ts` installs an in-memory `Storage`.
-- **Live E2E specs** need env-gated credentials (`E2E_LIVE_EMAIL`/`E2E_LIVE_PASSWORD`) + the managed runtime; live runs mutate the shared dev account ([`../.agents/rules/16-live-e2e-authoring.agents.md`](../.agents/rules/16-live-e2e-authoring.agents.md)).
+- **Live E2E specs** need env-gated credentials (`E2E_LIVE_EMAIL`/`E2E_LIVE_PASSWORD`) + the managed runtime; live runs mutate the shared dev account ([`../.agents/rules/reference/16-live-e2e-authoring.agents.md`](../.agents/rules/reference/16-live-e2e-authoring.agents.md)).

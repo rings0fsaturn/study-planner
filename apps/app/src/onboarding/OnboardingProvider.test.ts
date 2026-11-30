@@ -11,9 +11,27 @@ function makePlaylist(overrides: Partial<PlaylistEntry> = {}): PlaylistEntry {
     additionOrder: 0,
     role: 'foundation',
     videos: [
-      { youtubeVideoId: 'v1', title: 'Intro', author: 'Author', durationMinutes: 5, selected: true },
-      { youtubeVideoId: 'v2', title: 'Components', author: 'Author', durationMinutes: 10, selected: true },
-      { youtubeVideoId: 'v3', title: 'Hooks', author: 'Author', durationMinutes: 8, selected: true },
+      {
+        youtubeVideoId: 'v1',
+        title: 'Intro',
+        author: 'Author',
+        durationMinutes: 5,
+        selected: true,
+      },
+      {
+        youtubeVideoId: 'v2',
+        title: 'Components',
+        author: 'Author',
+        durationMinutes: 10,
+        selected: true,
+      },
+      {
+        youtubeVideoId: 'v3',
+        title: 'Hooks',
+        author: 'Author',
+        durationMinutes: 8,
+        selected: true,
+      },
     ],
     ...overrides,
   }
@@ -35,9 +53,27 @@ describe('expandPlaylistsToMaterials', () => {
   it('includes only selected videos in playlistVideos', () => {
     const playlist = makePlaylist({
       videos: [
-        { youtubeVideoId: 'v1', title: 'Intro', author: 'Author', durationMinutes: 5, selected: true },
-        { youtubeVideoId: 'v2', title: 'Components', author: 'Author', durationMinutes: 10, selected: false },
-        { youtubeVideoId: 'v3', title: 'Hooks', author: 'Author', durationMinutes: 8, selected: true },
+        {
+          youtubeVideoId: 'v1',
+          title: 'Intro',
+          author: 'Author',
+          durationMinutes: 5,
+          selected: true,
+        },
+        {
+          youtubeVideoId: 'v2',
+          title: 'Components',
+          author: 'Author',
+          durationMinutes: 10,
+          selected: false,
+        },
+        {
+          youtubeVideoId: 'v3',
+          title: 'Hooks',
+          author: 'Author',
+          durationMinutes: 8,
+          selected: true,
+        },
       ],
     })
     const result = expandPlaylistsToMaterials([playlist])
@@ -49,7 +85,7 @@ describe('expandPlaylistsToMaterials', () => {
 
   it('preserves video order in playlistVideos', () => {
     const result = expandPlaylistsToMaterials([makePlaylist()])
-    expect(result[0].playlistVideos!.map(v => v.youtubeVideoId)).toEqual(['v1', 'v2', 'v3'])
+    expect(result[0].playlistVideos!.map((v) => v.youtubeVideoId)).toEqual(['v1', 'v2', 'v3'])
   })
 
   it('excludes unconfirmed playlists', () => {
@@ -60,7 +96,13 @@ describe('expandPlaylistsToMaterials', () => {
   it('excludes playlists with zero selected videos', () => {
     const playlist = makePlaylist({
       videos: [
-        { youtubeVideoId: 'v1', title: 'Intro', author: 'Author', durationMinutes: 5, selected: false },
+        {
+          youtubeVideoId: 'v1',
+          title: 'Intro',
+          author: 'Author',
+          durationMinutes: 5,
+          selected: false,
+        },
       ],
     })
     const result = expandPlaylistsToMaterials([playlist])

@@ -27,12 +27,12 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from retrieval_probe import load_env_file  # noqa: E402
+from retrieval_probe import load_env_file
 
-from app.generation.worker import _SUITABILITY_STATE_CHARS  # noqa: E402
-from app.jev.client import JevClient, JevError, estimate_cost_usd  # noqa: E402
-from app.jev.measure_slice1 import summarize_citation, summarize_suitability  # noqa: E402
-from app.jev.questions import (  # noqa: E402
+from app.generation.worker import _SUITABILITY_STATE_CHARS
+from app.jev.client import JevClient, JevError, estimate_cost_usd
+from app.jev.measure_slice1 import summarize_citation, summarize_suitability
+from app.jev.questions import (
     citation_questions,
     suitability_questions,
 )

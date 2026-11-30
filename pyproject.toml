@@ -20,6 +20,9 @@ dev = [
     "ruff>=0.4",
     "jsonschema>=4.20",
     "pyyaml>=6.0",
+    "pytest-cov>=7.1.0",
+    "mypy>=2.4.1",
+    "import-linter>=2.17",
 ]
 
 [tool.pytest.ini_options]
@@ -30,11 +33,13 @@ testpaths = [
     "research/comparison/tests",
 ]
 pythonpath = [
+    ".",
     "packages/py-progress/src",
     "packages/py-roadmap-engine/src",
     "services/intelligence",
     "research/comparison/src",
 ]
+addopts = "--import-mode=importlib"
 
 [tool.ruff]
 target-version = "py312"
@@ -47,4 +52,33 @@ src = [
 ]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP"]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "RUF", "S"]
+ignore = ["SIM108"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106", "S311"]
+"**/test_*.py" = ["S101", "S105", "S106", "S311"]
+# Operator scripts run fixed commands and open operator-supplied URLs, by design.
+"services/intelligence/scripts/**" = ["S101", "S310", "S311", "S603", "S607", "RUF001"]
+# Research runners print long evidence tables and labels.
+"research/comparison/**" = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+mypy_path = "services/intelligence"
+exclude = ["(^|/)tests/"]
+# Bare `dict` is a generic-parameter gap, not a null-safety defect. 223 of the 417
+# initial strict errors were this one flag. The null checks below still run.
+disallow_any_generics = false
+
+[tool.importlinter]
+root_packages = ["app", "py_progress", "py_roadmap_engine"]
+
+[[tool.importlinter.contracts]]
+name = "engines do not import the service"
+type = "forbidden"
+source_modules = ["py_progress", "py_roadmap_engine"]
+forbidden_modules = ["app"]
+

@@ -47,7 +47,11 @@ export function VariantB({
 
   return (
     <div className="psp-stack">
-      <SummaryHead stats={stats} missingCount={model.missingCount} abandoned={model.outcome === 'abandoned'} />
+      <SummaryHead
+        stats={stats}
+        missingCount={model.missingCount}
+        abandoned={model.outcome === 'abandoned'}
+      />
       <ol className="psp-stack-list">
         {ordered.map((problem) => {
           if (!problem.group) return null

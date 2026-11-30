@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from typing import Literal
 
 from py_progress.dates import parse_date_only
 from py_progress.types import DayCell, SessionEvent, YearStreakCell
@@ -81,10 +82,8 @@ def build_streak_grid(
         ratio = total_minutes / planned if planned > 0 else 0.0
 
         if total_minutes == 0 and not day_sessions:
-            level: int = 0
-        elif day_sessions and total_minutes == 0:
-            level = 1
-        elif ratio < 0.50:
+            level: Literal[0, 1, 2, 3] = 0
+        elif (day_sessions and total_minutes == 0) or ratio < 0.50:
             level = 1
         elif ratio < 1.00:
             level = 2
@@ -97,7 +96,7 @@ def build_streak_grid(
         grid.append(
             DayCell(
                 date=date_str,
-                level=level,  # type: ignore[arg-type]
+                level=level,
                 minutes=total_minutes,
                 isToday=date_str == today,
             )
@@ -106,7 +105,7 @@ def build_streak_grid(
     return grid
 
 
-def _year_level(total_minutes: float, has_sessions: bool) -> int:
+def _year_level(total_minutes: float, has_sessions: bool) -> Literal[0, 1, 2, 3]:
     if not has_sessions:
         return 0
     if total_minutes == 0:
@@ -154,7 +153,7 @@ def build_year_streak_grid(
         cells.append(
             YearStreakCell(
                 date=date_str,
-                level=level,  # type: ignore[arg-type]
+                level=level,
                 minutes=total,
                 isToday=date_str == today,
             )

@@ -17,9 +17,7 @@ export function calculateStreak(
   for (let i = 1; i < sortedDates.length; i++) {
     const prev = new Date(sortedDates[i - 1])
     const curr = new Date(sortedDates[i])
-    const diffDays = Math.round(
-      (curr.getTime() - prev.getTime()) / (24 * 60 * 60 * 1000),
-    )
+    const diffDays = Math.round((curr.getTime() - prev.getTime()) / (24 * 60 * 60 * 1000))
     if (diffDays === 1) {
       currentRun++
     } else {
@@ -43,9 +41,7 @@ export function calculateStreak(
   for (let i = sortedDates.length - 2; i >= 0; i--) {
     const curr = new Date(sortedDates[i + 1])
     const prev = new Date(sortedDates[i])
-    const diff = Math.round(
-      (curr.getTime() - prev.getTime()) / (24 * 60 * 60 * 1000),
-    )
+    const diff = Math.round((curr.getTime() - prev.getTime()) / (24 * 60 * 60 * 1000))
     if (diff === 1) {
       current++
     } else {
@@ -91,9 +87,9 @@ export function buildStreakGrid(
       level = 0
     } else if (daySessions.length > 0 && totalMinutes === 0) {
       level = 1
-    } else if (ratio < 0.50) {
+    } else if (ratio < 0.5) {
       level = 1
-    } else if (ratio < 1.00) {
+    } else if (ratio < 1.0) {
       level = 2
     } else {
       level = 3

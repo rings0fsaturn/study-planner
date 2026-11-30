@@ -99,7 +99,9 @@
   border-radius: var(--radius-md);
   background: var(--surface-card);
   cursor: pointer;
-  transition: border-color var(--duration-2) var(--ease-out), background var(--duration-2) var(--ease-out);
+  transition:
+    border-color var(--duration-2) var(--ease-out),
+    background var(--duration-2) var(--ease-out);
 }
 
 .material-card:hover {
@@ -125,9 +127,18 @@
   flex-shrink: 0;
 }
 
-.material-icon.yt { background: color-mix(in srgb, var(--terracotta) 14%, var(--surface-card)); color: var(--terracotta); }
-.material-icon.notes { background: color-mix(in srgb, var(--moss) 14%, var(--surface-card)); color: var(--moss); }
-.material-icon.art { background: color-mix(in srgb, var(--ink) 10%, var(--surface-card)); color: var(--ink); }
+.material-icon.yt {
+  background: color-mix(in srgb, var(--terracotta) 14%, var(--surface-card));
+  color: var(--terracotta);
+}
+.material-icon.notes {
+  background: color-mix(in srgb, var(--moss) 14%, var(--surface-card));
+  color: var(--moss);
+}
+.material-icon.art {
+  background: color-mix(in srgb, var(--ink) 10%, var(--surface-card));
+  color: var(--ink);
+}
 
 .material-body {
   width: 100%;
@@ -584,13 +595,13 @@
     align-items: flex-start;
   }
 
-.materials-toolbar-actions {
-  display: flex;
-  gap: 0.5rem;
-  flex-shrink: 0;
-}
+  .materials-toolbar-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
 
-.materials-filters {
+  .materials-filters {
     width: 100%;
   }
 
@@ -872,4 +883,3 @@
     height: calc(100dvh - 20rem);
   }
 }
-

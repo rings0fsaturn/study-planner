@@ -89,20 +89,23 @@ export function Step3Preview() {
     new URLSearchParams(location.search).get('new') === '1' ||
     (location.state as { newRoadmap?: boolean } | null)?.newRoadmap === true
 
-  const roadmapMaterials = useMemo((): RoadmapMaterial[] => (
-    expandedMaterials
-      .filter((material) => material.title && material.estimatedDuration > 0)
-      .map((material, index) => ({
-        id: material.id,
-        title: material.title,
-        totalMinutes: material.estimatedDuration,
-        role: material.role,
-        additionOrder: index,
-      }))
-  ), [expandedMaterials])
+  const roadmapMaterials = useMemo(
+    (): RoadmapMaterial[] =>
+      expandedMaterials
+        .filter((material) => material.title && material.estimatedDuration > 0)
+        .map((material, index) => ({
+          id: material.id,
+          title: material.title,
+          totalMinutes: material.estimatedDuration,
+          role: material.role,
+          additionOrder: index,
+        })),
+    [expandedMaterials],
+  )
 
   const bookingInput = useMemo((): BookingLayoutInput | null => {
-    if (!state.deadline || state.selectedStudyDays.length === 0 || roadmapMaterials.length === 0) return null
+    if (!state.deadline || state.selectedStudyDays.length === 0 || roadmapMaterials.length === 0)
+      return null
     return {
       startDate,
       deadline: state.deadline,
@@ -111,22 +114,35 @@ export function Step3Preview() {
       weekendHours: state.weekendHours,
       materials: roadmapMaterials,
     }
-  }, [roadmapMaterials, startDate, state.deadline, state.selectedStudyDays, state.weekdayHours, state.weekendHours])
+  }, [
+    roadmapMaterials,
+    startDate,
+    state.deadline,
+    state.selectedStudyDays,
+    state.weekdayHours,
+    state.weekendHours,
+  ])
 
   const bookingResult = useMemo(() => {
     if (!bookingInput) return null
     return generateBookings(bookingInput)
   }, [bookingInput])
 
-  const bookings = bookingResult?.bookings ?? []
+  const bookings = useMemo(() => bookingResult?.bookings ?? [], [bookingResult])
   const capacityCheck = bookingResult?.capacityCheck
   const finishDate = bookings[bookings.length - 1]?.date ?? state.deadline ?? startDate
   const bufferDays = state.deadline
     ? Math.max(0, differenceInCalendarDays(parseISO(state.deadline), parseISO(finishDate)))
     : 0
-  const capacityPercent = capacityCheck && capacityCheck.totalCapacityMinutes > 0
-    ? Math.min(100, Math.round((capacityCheck.totalMaterialMinutes / capacityCheck.totalCapacityMinutes) * 100))
-    : 0
+  const capacityPercent =
+    capacityCheck && capacityCheck.totalCapacityMinutes > 0
+      ? Math.min(
+          100,
+          Math.round(
+            (capacityCheck.totalMaterialMinutes / capacityCheck.totalCapacityMinutes) * 100,
+          ),
+        )
+      : 0
 
   const bounds = useMemo(() => {
     if (!state.deadline) return null
@@ -146,23 +162,29 @@ export function Step3Preview() {
     setCalendarOpen((open) => !open)
   }, [])
 
-  const handleCalendarKeyDown = useCallback((event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      toggleCalendar()
-    }
-  }, [toggleCalendar])
+  const handleCalendarKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        toggleCalendar()
+      }
+    },
+    [toggleCalendar],
+  )
 
   const handleCommit = useCallback(async () => {
-    if (!bookingInput || !capacityCheck || capacityCheck.status === 'over-capacity' || committing) return
+    if (!bookingInput || !capacityCheck || capacityCheck.status === 'over-capacity' || committing)
+      return
     setCommitting(true)
     try {
       const existingEvents = await eventStore.getAll()
-      const hasCompletedOnboarding = existingEvents.some((event) => event.kind === 'OnboardingCompleted')
+      const hasCompletedOnboarding = existingEvents.some(
+        (event) => event.kind === 'OnboardingCompleted',
+      )
       const hasActiveRoadmap = deriveRoadmapLifecycle(existingEvents).active.length > 0
 
       if (newRoadmapMode && hasCompletedOnboarding && hasActiveRoadmap) {
-        navigate('/roadmaps')
+        await navigate('/roadmaps')
         return
       }
 
@@ -201,7 +223,11 @@ export function Step3Preview() {
         materialIds: committedMaterialIds,
       }
 
-      await logEvent('RoadmapCreated', roadmapPayload as unknown as Record<string, unknown>, roadmapCreatedAt)
+      await logEvent(
+        'RoadmapCreated',
+        roadmapPayload as unknown as Record<string, unknown>,
+        roadmapCreatedAt,
+      )
 
       for (const booking of bookings) {
         const payload: SessionBookedPayload = {
@@ -218,7 +244,7 @@ export function Step3Preview() {
       }
       await eventStore.table('onboardingDraft').clear()
 
-      navigate(hasCompletedOnboarding ? '/roadmaps' : '/onboarding/4')
+      await navigate(hasCompletedOnboarding ? '/roadmaps' : '/onboarding/4')
     } finally {
       setCommitting(false)
     }
@@ -249,7 +275,8 @@ export function Step3Preview() {
 
   const canGoPrevious = bounds ? viewMonth > bounds.startMonth : false
   const canGoNext = bounds ? viewMonth < bounds.endMonth : false
-  const commitDisabled = committing || capacityCheck.status === 'over-capacity' || bookings.length === 0
+  const commitDisabled =
+    committing || capacityCheck.status === 'over-capacity' || bookings.length === 0
 
   return (
     <div className="onboarding-step onboarding-preview onboarding-booking-preview">
@@ -257,7 +284,9 @@ export function Step3Preview() {
         Here's a <em>plan</em>.
       </h1>
       <p className="onboarding-lead onboarding-preview-mobile-only">
-        Booked until {formatShortDate(finishDate)} · {bookings.length} session{bookings.length !== 1 ? 's' : ''} · {formatMinutes(capacityCheck.totalMaterialMinutes)} total.
+        Booked until {formatShortDate(finishDate)} · {bookings.length} session
+        {bookings.length !== 1 ? 's' : ''} · {formatMinutes(capacityCheck.totalMaterialMinutes)}{' '}
+        total.
       </p>
 
       <section
@@ -272,18 +301,24 @@ export function Step3Preview() {
         <div className="onboarding-verdict-row">
           <div>
             <div className="stat-label">Projected finish</div>
-            <div className={`stat-value md ${capacityCheck.status === 'over-capacity' ? 'rust' : 'moss'}`}>
+            <div
+              className={`stat-value md ${capacityCheck.status === 'over-capacity' ? 'rust' : 'moss'}`}
+            >
               {formatShortDate(finishDate)}
             </div>
           </div>
           <span className="cal-affordance">
             Calendar
-            <svg className="icon icon-sm cal-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            <svg className="icon icon-sm cal-chev" viewBox="0 0 24 24" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
           </span>
         </div>
         <div className="mono-caps onboarding-estimate-line">
           <span className="provisional">estimate</span>
-          {state.deadline ? ` · ${bufferDays} day${bufferDays !== 1 ? 's' : ''} before your ${formatShortDate(state.deadline)} deadline` : null}
+          {state.deadline
+            ? ` · ${bufferDays} day${bufferDays !== 1 ? 's' : ''} before your ${formatShortDate(state.deadline)} deadline`
+            : null}
         </div>
         <div className="finish-hint">Tap to see your booked study days and deadline.</div>
       </section>
@@ -301,7 +336,9 @@ export function Step3Preview() {
             disabled={!canGoPrevious}
             onClick={() => bounds && setViewMonth((month) => shiftMonth(month, -1, bounds))}
           >
-            <svg className="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 6 9 12 15 18"/></svg>
+            <svg className="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <polyline points="15 6 9 12 15 18" />
+            </svg>
           </button>
           <span className="cal-monthlabel">{calendar.monthLabel}</span>
           <button
@@ -311,11 +348,16 @@ export function Step3Preview() {
             disabled={!canGoNext}
             onClick={() => bounds && setViewMonth((month) => shiftMonth(month, 1, bounds))}
           >
-            <svg className="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+            <svg className="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <polyline points="9 6 15 12 9 18" />
+            </svg>
           </button>
         </div>
 
-        <div className="roadmap-calendar-shell onboarding-mini-calendar" aria-label={`${calendar.monthLabel} booked sessions`}>
+        <div
+          className="roadmap-calendar-shell onboarding-mini-calendar"
+          aria-label={`${calendar.monthLabel} booked sessions`}
+        >
           <div className="roadmap-weekdays" role="row">
             {WEEKDAY_LABELS.map((label) => (
               <div
@@ -343,13 +385,17 @@ export function Step3Preview() {
                         day.date === startDate && 'roadmap-day-today',
                         studyDay && 'roadmap-day-studyday',
                         isDeadline && 'roadmap-day-deadline',
-                      ].filter(Boolean).join(' ')}
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
                       role="gridcell"
                     >
                       <div className="roadmap-day-head">
                         <span className="roadmap-day-number">{day.dayOfMonth}</span>
                         <span className="roadmap-day-markers">
-                          {day.date === startDate && <span className="roadmap-today-pill">Today</span>}
+                          {day.date === startDate && (
+                            <span className="roadmap-today-pill">Today</span>
+                          )}
                           {isDeadline && <span className="roadmap-deadline-pill">Deadline</span>}
                         </span>
                       </div>
@@ -369,7 +415,9 @@ export function Step3Preview() {
                                 <path d="M12 8v5l3 2" />
                               </svg>
                               <span className="roadmap-bubble-label">Session</span>
-                              <span className="roadmap-bubble-minutes">{formatMinutes(booking.estimatedDuration)}</span>
+                              <span className="roadmap-bubble-minutes">
+                                {formatMinutes(booking.estimatedDuration)}
+                              </span>
                             </div>
                           )
                         })}
@@ -382,10 +430,22 @@ export function Step3Preview() {
           </div>
         </div>
         <div className="cal-legend">
-          <span><span className="cal-swatch studyday" />study day</span>
-          <span><span className="cal-swatch booked" />booked session</span>
-          <span><span className="cal-swatch today" />today</span>
-          <span><span className="cal-swatch deadline" />deadline</span>
+          <span>
+            <span className="cal-swatch studyday" />
+            study day
+          </span>
+          <span>
+            <span className="cal-swatch booked" />
+            booked session
+          </span>
+          <span>
+            <span className="cal-swatch today" />
+            today
+          </span>
+          <span>
+            <span className="cal-swatch deadline" />
+            deadline
+          </span>
         </div>
       </section>
 
@@ -403,9 +463,18 @@ export function Step3Preview() {
       </section>
 
       <div className="onboarding-preview-stats">
-        <div className="stat"><div className="stat-value sm">{bookings.length}</div><div className="stat-label">sessions</div></div>
-        <div className="stat"><div className="stat-value sm">{formatMinutes(capacityCheck.totalMaterialMinutes)}</div><div className="stat-label">total</div></div>
-        <div className="stat"><div className="stat-value sm">{bufferDays} d</div><div className="stat-label">buffer</div></div>
+        <div className="stat">
+          <div className="stat-value sm">{bookings.length}</div>
+          <div className="stat-label">sessions</div>
+        </div>
+        <div className="stat">
+          <div className="stat-value sm">{formatMinutes(capacityCheck.totalMaterialMinutes)}</div>
+          <div className="stat-label">total</div>
+        </div>
+        <div className="stat">
+          <div className="stat-value sm">{bufferDays} d</div>
+          <div className="stat-label">buffer</div>
+        </div>
       </div>
 
       <div className="mono-caps onboarding-directory-label">What you'll study</div>
@@ -414,7 +483,9 @@ export function Step3Preview() {
           .filter((material) => material.title && material.estimatedDuration > 0)
           .map((material) => (
             <span key={material.id} className="chip dir-chip">
-              <span className={`material-icon tiny ${material.kind === 'youtube' ? 'yt' : material.kind === 'article' ? 'art' : 'bk'}`}>
+              <span
+                className={`material-icon tiny ${material.kind === 'youtube' ? 'yt' : material.kind === 'article' ? 'art' : 'bk'}`}
+              >
                 {materialIcon(material.kind)}
               </span>
               {material.title}
@@ -428,16 +499,25 @@ export function Step3Preview() {
           onClick={() => stepNavigate('/onboarding/3')}
           aria-label="Back"
         >
-          <svg className="icon" viewBox="0 0 24 24"><polyline points="15 6 9 12 15 18"/></svg>
+          <svg className="icon" viewBox="0 0 24 24">
+            <polyline points="15 6 9 12 15 18" />
+          </svg>
         </button>
         <button
           className="btn btn-primary btn-lg onboarding-continue-btn"
           disabled={commitDisabled}
-          title={capacityCheck.status === 'over-capacity' ? 'Add more study time or remove material to continue.' : undefined}
+          title={
+            capacityCheck.status === 'over-capacity'
+              ? 'Add more study time or remove material to continue.'
+              : undefined
+          }
           onClick={handleCommit}
         >
           {committing ? 'Saving...' : 'Looks good'}
-          <svg className="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          <svg className="icon" viewBox="0 0 24 24">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
         </button>
       </div>
     </div>

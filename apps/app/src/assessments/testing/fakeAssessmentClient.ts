@@ -21,37 +21,34 @@ import type {
  */
 
 export class FakeAssessmentClient implements AssessmentClientLike {
-  generateAssessment = vi.fn(async (_input: GenerationRequest): Promise<AsyncJob> => {
+  generateAssessment = vi.fn<[input: GenerationRequest], Promise<AsyncJob>>(async () => {
     throw new Error('generateAssessment not scripted')
   })
 
-  getAssessment = vi.fn(async (_assessmentId: string): Promise<Assessment> => {
+  getAssessment = vi.fn<[assessmentId: string], Promise<Assessment>>(async () => {
     throw new Error('getAssessment not scripted')
   })
 
-  getJob = vi.fn(async (_jobId: string): Promise<AsyncJob> => {
+  getJob = vi.fn<[jobId: string], Promise<AsyncJob>>(async () => {
     throw new Error('getJob not scripted')
   })
 
-  regenerateAssessment = vi.fn(async (_assessmentId: string): Promise<AsyncJob> => {
+  regenerateAssessment = vi.fn<[assessmentId: string], Promise<AsyncJob>>(async () => {
     throw new Error('regenerateAssessment not scripted')
   })
 
-  deleteAssessment = vi.fn(async (_assessmentId: string): Promise<AsyncJob> => {
+  deleteAssessment = vi.fn<[assessmentId: string], Promise<AsyncJob>>(async () => {
     throw new Error('deleteAssessment not scripted')
   })
 
-  submitAssessmentAttempt = vi.fn(
-    async (
-      _assessmentId: string,
-      _questionId: string,
-      _input: AttemptSubmitInput,
-    ): Promise<AttemptCreated> => {
-      throw new Error('submitAssessmentAttempt not scripted')
-    },
-  )
+  submitAssessmentAttempt = vi.fn<
+    [assessmentId: string, questionId: string, input: AttemptSubmitInput],
+    Promise<AttemptCreated>
+  >(async () => {
+    throw new Error('submitAssessmentAttempt not scripted')
+  })
 
-  listAssessmentAttempts = vi.fn(async (_assessmentId: string): Promise<AttemptRecord[]> => {
+  listAssessmentAttempts = vi.fn<[assessmentId: string], Promise<AttemptRecord[]>>(async () => {
     throw new Error('listAssessmentAttempts not scripted')
   })
 
@@ -60,8 +57,8 @@ export class FakeAssessmentClient implements AssessmentClientLike {
    * any graded flow, and cold start is the honest answer for a fake that was
    * not scripted with projections. Script `scriptGetMastery` to change it.
    */
-  getMastery = vi.fn(
-    async (_materialId?: string, _skillTag?: string): Promise<MasteryProjection[]> => [],
+  getMastery = vi.fn<[materialId?: string, skillTag?: string], Promise<MasteryProjection[]>>(
+    async () => [],
   )
 
   /**
@@ -69,18 +66,15 @@ export class FakeAssessmentClient implements AssessmentClientLike {
    * unscripted callers fall back to the local `recommendBand` path, so the
    * pre-Slice-5 suites keep exercising the fallback without changes.
    */
-  getRecommendations = vi.fn(
-    async (
-      _materialId?: string,
-      _skillTag?: string,
-      _currentBand?: number,
-    ): Promise<AdaptiveRecommendation[]> => {
-      throw new Error('getRecommendations not scripted')
-    },
-  )
+  getRecommendations = vi.fn<
+    [materialId?: string, skillTag?: string, currentBand?: number],
+    Promise<AdaptiveRecommendation[]>
+  >(async () => {
+    throw new Error('getRecommendations not scripted')
+  })
 
-  getFeedbackCopy = vi.fn(
-    async (_input: FeedbackCopyInput, _materialIds: string[]): Promise<FeedbackCopy> => {
+  getFeedbackCopy = vi.fn<[input: FeedbackCopyInput, materialIds: string[]], Promise<FeedbackCopy>>(
+    async () => {
       throw new Error('getFeedbackCopy not scripted')
     },
   )
@@ -136,7 +130,7 @@ export class FakeAssessmentClient implements AssessmentClientLike {
     })
   }
 
-scriptListAttempts(result: AttemptRecord[] | Error): void {
+  scriptListAttempts(result: AttemptRecord[] | Error): void {
     this.listAssessmentAttempts.mockImplementation(async () => {
       if (result instanceof Error) throw result
       return result
@@ -234,9 +228,7 @@ export function queuedJob(overrides: Partial<AsyncJob> = {}): AsyncJob {
  * A rebuildable mastery projection (#43): the derived per-(material, skill)
  * BKT output, keyed by modelVersion.
  */
-export function masteryProjection(
-  overrides: Partial<MasteryProjection> = {},
-): MasteryProjection {
+export function masteryProjection(overrides: Partial<MasteryProjection> = {}): MasteryProjection {
   return {
     materialId: 'mat-1',
     skillTag: 'Exam structure',
@@ -311,9 +303,7 @@ export function writtenQuestion(overrides: Partial<Question> = {}): Question {
     options: [],
     skillTags: ['Optimization'],
     authoredDifficulty: 4,
-    citations: [
-      { chunkId: 'c1', materialId: 'mat-1', quote: 'the first updates are too large' },
-    ],
+    citations: [{ chunkId: 'c1', materialId: 'mat-1', quote: 'the first updates are too large' }],
     ...overrides,
   }
 }

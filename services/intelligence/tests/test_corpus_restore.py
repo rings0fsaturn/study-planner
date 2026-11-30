@@ -74,7 +74,7 @@ def test_material_payload_shape() -> None:
 
 
 def _unit_vector(dims: int = 768) -> list[float]:
-    return [1.0 / (dims ** 0.5)] * dims
+    return [1.0 / (dims**0.5)] * dims
 
 
 def _serialized(vector: list[float]) -> str:

@@ -110,7 +110,11 @@ export function AssessmentCard({
       {row.state === 'generating' && (
         <div className="material-card-actions-wrap library-card-actions">
           <div className="material-card-actions">
-            <button type="button" className="btn btn-secondary" onClick={() => onRetry(row.assessmentId)}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => onRetry(row.assessmentId)}
+            >
               Retry generation
             </button>
           </div>
@@ -119,7 +123,10 @@ export function AssessmentCard({
       {row.state === 'failed' && (
         <div className="material-card-actions-wrap library-card-actions">
           <div className="material-card-actions">
-            <Link className="btn btn-secondary" to={`/materials/${row.primaryMaterialId}/assessments/new`}>
+            <Link
+              className="btn btn-secondary"
+              to={`/materials/${row.primaryMaterialId}/assessments/new`}
+            >
               Start a new run
             </Link>
           </div>
@@ -172,7 +179,8 @@ export function PracticeRunCard({
 }) {
   const meta = `${modeLabel(row.mode)} · ${formatShortDate(row.startedAt)} · ${row.count} problem${row.count === 1 ? '' : 's'}`
   const href = runHref(row)
-  const resumable = row.state === 'generating' || row.state === 'in-progress' || row.state === 'unavailable'
+  const resumable =
+    row.state === 'generating' || row.state === 'in-progress' || row.state === 'unavailable'
   return (
     <article className="material-card library-card">
       <div className="material-body">
@@ -190,7 +198,9 @@ export function PracticeRunCard({
               <span className="library-note">{`${row.readyCount} of ${row.totalCount} ready`}</span>
             </>
           )}
-          {(row.state === 'completed' || row.state === 'abandoned' || row.state === 'in-progress') && (
+          {(row.state === 'completed' ||
+            row.state === 'abandoned' ||
+            row.state === 'in-progress') && (
             <span className="library-note">{`${row.gradedCount} of ${row.totalCount} graded`}</span>
           )}
           {row.state === 'failed' && (

@@ -199,9 +199,7 @@ class UserScopedClient:
         if response.status_code in (403, 404):
             raise IngestionError("not_found", "question not found")
         if response.status_code >= 400:
-            raise IngestionError(
-                "provider_unavailable", "attempt submit rejected", retryable=True
-            )
+            raise IngestionError("provider_unavailable", "attempt submit rejected", retryable=True)
         return response.json()
 
     def list_attempts(self, assessment_id: str) -> list[dict[str, Any]]:

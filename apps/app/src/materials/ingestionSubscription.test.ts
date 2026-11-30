@@ -8,18 +8,22 @@ interface FakeChannel {
 
 function makeChannel(): {
   channel: FakeChannel
-  handlers: Array<(payload: {
-    eventType: string
-    new: Record<string, unknown>
-    old?: Record<string, unknown>
-  }) => void>
+  handlers: Array<
+    (payload: {
+      eventType: string
+      new: Record<string, unknown>
+      old?: Record<string, unknown>
+    }) => void
+  >
   statusCbs: Array<(status: string) => void>
 } {
-  const handlers: Array<(payload: {
-    eventType: string
-    new: Record<string, unknown>
-    old?: Record<string, unknown>
-  }) => void> = []
+  const handlers: Array<
+    (payload: {
+      eventType: string
+      new: Record<string, unknown>
+      old?: Record<string, unknown>
+    }) => void
+  > = []
   const statusCbs: Array<(status: string) => void> = []
   const channel: FakeChannel = {
     on: vi.fn((_event: string, _options: unknown, callback: (payload: unknown) => void) => {
@@ -36,7 +40,7 @@ function makeChannel(): {
 
 function makeSupabase(channel: FakeChannel) {
   return {
-    channel: vi.fn((_name: string) => channel),
+    channel: vi.fn(() => channel),
     removeChannel: vi.fn(),
   } as Parameters<typeof subscribeMaterialStatus>[0]
 }
@@ -145,10 +149,7 @@ describe('subscribeMaterialStatus', () => {
 
     statusCbs[0]('SUBSCRIBED')
     statusCbs[0]('CHANNEL_ERROR')
-    expect(onStatus.mock.calls.map((call) => call[0])).toEqual([
-      'SUBSCRIBED',
-      'CHANNEL_ERROR',
-    ])
+    expect(onStatus.mock.calls.map((call) => call[0])).toEqual(['SUBSCRIBED', 'CHANNEL_ERROR'])
   })
 
   it('removes the channel on unsubscribe', () => {

@@ -12,11 +12,13 @@ interface FakeChannel {
 }
 
 const { channelHandlers, channelStatusCbs, liveChannel } = vi.hoisted(() => ({
-  channelHandlers: [] as Array<(payload: {
-    eventType: string
-    new: Record<string, unknown>
-    old?: Record<string, unknown>
-  }) => void>,
+  channelHandlers: [] as Array<
+    (payload: {
+      eventType: string
+      new: Record<string, unknown>
+      old?: Record<string, unknown>
+    }) => void
+  >,
   channelStatusCbs: [] as Array<(status: string) => void>,
   liveChannel: {} as {
     on: FakeChannel['on']
@@ -45,7 +47,6 @@ vi.mock('../../lib/supabase', () => {
     },
   }
 })
-
 
 function material(overrides: Partial<MaterialRecord>): MaterialRecord {
   return {
@@ -284,7 +285,9 @@ describe('MaterialLibrary', () => {
     await screen.findByText('OSTEP')
     expect(screen.getByRole('navigation', { name: /Library sections/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Library/i }).getAttribute('href')).toBe('/materials')
-    expect(screen.getByRole('link', { name: /Assessments/i }).getAttribute('href')).toBe('/assessments')
+    expect(screen.getByRole('link', { name: /Assessments/i }).getAttribute('href')).toBe(
+      '/assessments',
+    )
     expect(screen.getByRole('link', { name: /Practice/i }).getAttribute('href')).toBe('/practice')
   })
 })

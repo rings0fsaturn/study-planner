@@ -5,10 +5,11 @@ import json
 import re
 import time
 import warnings
+from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor, TimeoutError
 from importlib.metadata import version
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 import pandas as pd
 from sklearn import metrics
@@ -90,7 +91,9 @@ def _patch_pybkt_serial_em() -> None:
         EM_fit.interleave(as_matrix[1], learns.copy(), 1 - forgets)
 
         if "guesses" in fixed:
-            guesses = fixed["guesses"] * (fixed["guesses"] < 0) + fixed["guesses"] * (fixed["guesses"] >= 0)
+            guesses = fixed["guesses"] * (fixed["guesses"] < 0) + fixed["guesses"] * (
+                fixed["guesses"] >= 0
+            )
         if "slips" in fixed:
             slips = fixed["slips"] * (fixed["slips"] < 0) + fixed["slips"] * (fixed["slips"] >= 0)
         bn_matrix = np.empty((2, 2 * num_subparts))
@@ -128,8 +131,12 @@ def _patch_pybkt_serial_em() -> None:
 
         return {
             "total_loglike": total_loglike,
-            "all_trans_softcounts": np.reshape(trans.flatten(order="F"), (num_resources, 2, 2), order="C"),
-            "all_emission_softcounts": np.reshape(emission.flatten(order="F"), (num_subparts, 2, 2), order="C"),
+            "all_trans_softcounts": np.reshape(
+                trans.flatten(order="F"), (num_resources, 2, 2), order="C"
+            ),
+            "all_emission_softcounts": np.reshape(
+                emission.flatten(order="F"), (num_subparts, 2, 2), order="C"
+            ),
             "all_initial_softcounts": init,
             "alpha_out": alpha_out.flatten(order="F").reshape(alpha_out.shape, order="C"),
         }
@@ -198,7 +205,7 @@ def _load_sequences(path: Path) -> pd.DataFrame:
 
 
 def _fold_frame(sequences: pd.DataFrame, row_indices: Iterable[int]) -> pd.DataFrame:
-    frame = sequences[sequences["user_id"].isin(set(int(value) for value in row_indices))].copy()
+    frame = sequences[sequences["user_id"].isin({int(value) for value in row_indices})].copy()
     if frame.empty:
         raise ValueError("fold split produced no sequence rows")
     return frame.sort_values(["user_id", "order_id"], kind="mergesort").reset_index(drop=True)
@@ -207,7 +214,9 @@ def _fold_frame(sequences: pd.DataFrame, row_indices: Iterable[int]) -> pd.DataF
 def _truncate_first_k(frame: pd.DataFrame, k: str | int) -> pd.DataFrame:
     if k == "full":
         return frame
-    return frame.groupby("user_id", sort=False, group_keys=False).head(int(k)).reset_index(drop=True)
+    return (
+        frame.groupby("user_id", sort=False, group_keys=False).head(int(k)).reset_index(drop=True)
+    )
 
 
 def _safe_auc(y_true: list[int], y_score: list[float]) -> float:
@@ -299,7 +308,12 @@ def _fit_models_with_progress(
             heartbeat_seconds=heartbeat_seconds,
         )
     elapsed = int(time.monotonic() - started)
-    _progress(logger, percent_end, "pybkt.fold.fit_complete", f"dataset={dataset} fold={fold_id} elapsed={elapsed}s")
+    _progress(
+        logger,
+        percent_end,
+        "pybkt.fold.fit_complete",
+        f"dataset={dataset} fold={fold_id} elapsed={elapsed}s",
+    )
     return models
 
 
@@ -377,7 +391,9 @@ def run_pybkt(
         )
         prediction_keys = ["full", *k_values]
         for key_index, k in enumerate(prediction_keys):
-            percent = fit_end + (key_index / max(1, len(prediction_keys) + 1)) * (fold_end - fit_end)
+            percent = fit_end + (key_index / max(1, len(prediction_keys) + 1)) * (
+                fold_end - fit_end
+            )
             logger.log(percent, "pybkt.fold.predict", f"dataset={dataset} fold={fold_id} k={k}")
             y_true, y_score = _predict(model, _truncate_first_k(test, k))
             auc = _safe_auc(y_true, y_score)
@@ -397,7 +413,9 @@ def run_pybkt(
             }
             out_path = _write_result(_result_path(results_dir, dataset, fold_id, k), payload)
             outputs.append(out_path)
-            logger.log(percent, "pybkt.fold.wrote", f"{out_path} auc={auc:.6f} n_predictions={len(y_true)}")
+            logger.log(
+                percent, "pybkt.fold.wrote", f"{out_path} auc={auc:.6f} n_predictions={len(y_true)}"
+            )
 
         logger.log(fold_end - 1, "pybkt.fold.ece", f"dataset={dataset} fold={fold_id}")
         y_true, y_score = _predict(model, test)
@@ -433,7 +451,9 @@ def main() -> None:
     root = _repo_root()
     folds = args.folds or root / "research/kt-bench/folds" / f"{args.dataset}_folds.json"
     results = args.results_dir or root / "research/results/kt"
-    for path in run_pybkt(dataset=args.dataset, folds_path=folds, results_dir=results, progress=not args.quiet):
+    for path in run_pybkt(
+        dataset=args.dataset, folds_path=folds, results_dir=results, progress=not args.quiet
+    ):
         print(path)
 
 

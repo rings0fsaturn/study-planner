@@ -1,4 +1,8 @@
-import { updatePosterior, computeHierarchicalModel, inferTimeOfDay } from '../../packages/progress/src/bayesian'
+import {
+  updatePosterior,
+  computeHierarchicalModel,
+  inferTimeOfDay,
+} from '../../packages/progress/src/bayesian'
 import { runCUSUM, detectRegimeShifts } from '../../packages/progress/src/cusum'
 import {
   initKalman,
@@ -6,9 +10,18 @@ import {
   kalmanUpdate,
   runKalmanOnPhase,
 } from '../../packages/progress/src/kalman'
-import { gpRegression, fitBurnUpGP, choleskyDecompose, choleskySolve } from '../../packages/progress/src/gp'
+import {
+  gpRegression,
+  fitBurnUpGP,
+  choleskyDecompose,
+  choleskySolve,
+} from '../../packages/progress/src/gp'
 import { analyzeTrend } from '../../packages/progress/src/trend'
-import { calculateStreak, buildStreakGrid, buildYearStreakGrid } from '../../packages/progress/src/streak'
+import {
+  calculateStreak,
+  buildStreakGrid,
+  buildYearStreakGrid,
+} from '../../packages/progress/src/streak'
 import { computeCalibration, getPromptDetail } from '../../packages/progress/src/calibration'
 import { computeProgress } from '../../packages/progress/src/progress'
 import { projectMastery, recommendBand } from '../../packages/progress/src/mastery'
@@ -261,9 +274,7 @@ export function progressCases(): FixtureCase[] {
       name: 'hierarchical-excludes-no-planned-minutes',
       fn: 'computeHierarchicalModel',
       input: {
-        sessions: [
-          makeSession({ plannedMinutes: undefined, activeMinutes: 60, sessionId: 's-1' }),
-        ],
+        sessions: [makeSession({ plannedMinutes: undefined, activeMinutes: 60, sessionId: 's-1' })],
         exceptionalIds: [],
       },
       run: () => {
@@ -289,9 +300,7 @@ export function progressCases(): FixtureCase[] {
         const rng = mulberry32(99)
         const stable = Array.from({ length: 30 }, () => 1.0 + (rng() - 0.5) * 0.1)
         const mean = stable.reduce((s, r) => s + r, 0) / stable.length
-        const std = Math.sqrt(
-          stable.reduce((s, r) => s + (r - mean) ** 2, 0) / (stable.length - 1),
-        )
+        const std = Math.sqrt(stable.reduce((s, r) => s + (r - mean) ** 2, 0) / (stable.length - 1))
         return runCUSUM(stable, mean, std)
       },
     },
@@ -299,15 +308,19 @@ export function progressCases(): FixtureCase[] {
       name: 'cusum-abrupt-shift',
       fn: 'runCUSUM',
       input: {
-        signal: [...Array.from({ length: 20 }, () => 1.0), ...Array.from({ length: 20 }, () => 0.7)],
+        signal: [
+          ...Array.from({ length: 20 }, () => 1.0),
+          ...Array.from({ length: 20 }, () => 0.7),
+        ],
         mean: 1.0,
       },
       run: () => {
-        const signal = [...Array.from({ length: 20 }, () => 1.0), ...Array.from({ length: 20 }, () => 0.7)]
+        const signal = [
+          ...Array.from({ length: 20 }, () => 1.0),
+          ...Array.from({ length: 20 }, () => 0.7),
+        ]
         const mean = 1.0
-        const std = Math.sqrt(
-          signal.reduce((s, r) => s + (r - mean) ** 2, 0) / (signal.length - 1),
-        )
+        const std = Math.sqrt(signal.reduce((s, r) => s + (r - mean) ** 2, 0) / (signal.length - 1))
         return runCUSUM(signal, mean, std)
       },
     },
@@ -340,12 +353,13 @@ export function progressCases(): FixtureCase[] {
         globalMultiplier: 1.0,
         resolutions: [],
       },
-      run: () => detectRegimeShifts(
-        [makeSession({ sessionId: 's-1' }), makeSession({ sessionId: 's-2' })],
-        new Set(),
-        1.0,
-        [],
-      ),
+      run: () =>
+        detectRegimeShifts(
+          [makeSession({ sessionId: 's-1' }), makeSession({ sessionId: 's-2' })],
+          new Set(),
+          1.0,
+          [],
+        ),
     },
     {
       name: 'detect-regime-shift-prompt',
@@ -664,16 +678,28 @@ export function progressCases(): FixtureCase[] {
     {
       name: 'cholesky-decompose-simple',
       fn: 'choleskyDecompose',
-      input: { matrix: [[4, 2], [2, 3]] },
-      run: () => choleskyDecompose([
-        [4, 2],
-        [2, 3],
-      ]),
+      input: {
+        matrix: [
+          [4, 2],
+          [2, 3],
+        ],
+      },
+      run: () =>
+        choleskyDecompose([
+          [4, 2],
+          [2, 3],
+        ]),
     },
     {
       name: 'cholesky-solve',
       fn: 'choleskySolve',
-      input: { matrix: [[4, 2], [2, 3]], b: [8, 7] },
+      input: {
+        matrix: [
+          [4, 2],
+          [2, 3],
+        ],
+        b: [8, 7],
+      },
       run: () => {
         const A = [
           [4, 2],
@@ -827,7 +853,13 @@ export function progressCases(): FixtureCase[] {
         initialVariance: 0.1,
         observationVariance: 0.01,
       },
-      run: () => runKalmanOnPhase(Array.from({ length: 20 }, () => 0.9), 1.0, 0.1, 0.01),
+      run: () =>
+        runKalmanOnPhase(
+          Array.from({ length: 20 }, () => 0.9),
+          1.0,
+          0.1,
+          0.01,
+        ),
     },
     {
       name: 'kalman-phase-negative-slope',

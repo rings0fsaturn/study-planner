@@ -224,7 +224,7 @@ describe('AssessmentConfig', () => {
     assessments.scriptGenerate(queuedJob({ resultId: 'assessment-1' }))
     renderConfig(materials, assessments, '/materials/mat-1/assessments/new?from=156&to=213')
 
-    expect((await screen.findByLabelText('From page') as HTMLInputElement).value).toBe('156')
+    expect(((await screen.findByLabelText('From page')) as HTMLInputElement).value).toBe('156')
     expect((screen.getByLabelText('To page') as HTMLInputElement).value).toBe('213')
     // The viewer is reachable from the scope picker for a PDF material.
     expect(screen.getByRole('link', { name: 'Open the viewer' })).toHaveAttribute(
@@ -302,9 +302,7 @@ describe('AssessmentConfig', () => {
   it('shows a quota banner with retryAfterSeconds', async () => {
     const materials = new FakeMaterialClient([material({})])
     const assessments = new FakeAssessmentClient()
-    assessments.scriptGenerate(
-      new AssessmentServiceError('quota_exhausted', 'quota', false, 60),
-    )
+    assessments.scriptGenerate(new AssessmentServiceError('quota_exhausted', 'quota', false, 60))
     renderConfig(materials, assessments)
 
     fireEvent.click(await screen.findByRole('button', { name: 'Generate question' }))
@@ -358,9 +356,7 @@ describe('coding family (#42)', () => {
     await screen.findByText('Difficulty band')
     fireEvent.click(screen.getByRole('button', { name: 'Coding' }))
     expect(screen.getByRole('button', { name: 'Coding' }).className).toContain('selected')
-    expect(
-      screen.getByText(/grade in a server sandbox against hidden tests/),
-    ).toBeInTheDocument()
+    expect(screen.getByText(/grade in a server sandbox against hidden tests/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Generate question' }))
 
     await waitFor(() => {

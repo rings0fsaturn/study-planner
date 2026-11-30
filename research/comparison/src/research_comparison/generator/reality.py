@@ -171,7 +171,7 @@ def collect_reality_slots(
     )
     dropped_out = bool(target_sessions >= 6 and float(rng.random()) < dropout_probability)
     if dropped_out:
-        observed_sessions = max(3, int(round(target_sessions * float(rng.uniform(0.55, 0.88)))))
+        observed_sessions = max(3, round(target_sessions * float(rng.uniform(0.55, 0.88))))
         emitted = planned_emitted[: min(observed_sessions, max(1, target_sessions - 1))]
     else:
         emitted = planned_emitted
@@ -206,7 +206,7 @@ def build_reality_regime_series(
         (1.0, 5.0),
         rng,
     )
-    count = int(round(shift_frequency / 100.0 * estimated_days))
+    count = round(shift_frequency / 100.0 * estimated_days)
     count = max(2 if n_sessions >= 12 else 1, min(max(1, n_sessions // 6), max(2, count)))
     low = max(3, int(n_sessions * 0.15))
     high = max(low, min(n_sessions - 3, int(n_sessions * 0.82)))

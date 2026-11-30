@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import * as pdfjs from 'pdfjs-dist'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
@@ -388,7 +394,11 @@ export function PdfViewer() {
   if (!material) {
     return (
       <div className="materials-page">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('/materials')}>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          onClick={() => navigate('/materials')}
+        >
           ← Back to library
         </button>
         <div className="banner attention" style={{ marginTop: '1rem' }}>
@@ -405,7 +415,9 @@ export function PdfViewer() {
   const selectable = rangeStart !== null && rangeEnd !== null
   const scopeStart = selectable ? Math.min(rangeStart, rangeEnd) : 0
   const scopeEnd = selectable ? Math.max(rangeStart, rangeEnd) : 0
-  const scale = base ? displayScale(mode, frame.width, frame.height, base.width, base.height, zoom) : 0
+  const scale = base
+    ? displayScale(mode, frame.width, frame.height, base.width, base.height, zoom)
+    : 0
   const slotWidth = base ? Math.floor(base.width * scale) : 0
   const pageNumbers = base ? Array.from({ length: numPages }, (_, index) => index + 1) : []
 
@@ -538,7 +550,9 @@ export function PdfViewer() {
               type="button"
               className="btn btn-accent btn-sm"
               onClick={() =>
-                navigate(`/materials/${material.id}/assessments/new?from=${scopeStart}&to=${scopeEnd}`)
+                navigate(
+                  `/materials/${material.id}/assessments/new?from=${scopeStart}&to=${scopeEnd}`,
+                )
               }
             >
               Assess these pages

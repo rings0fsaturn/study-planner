@@ -19,7 +19,7 @@ def make_material(kind: str, source: str = "") -> Material:
         id="mat-1",
         owner_id="user-1",
         title="A material",
-        kind=kind,  # type: ignore[arg-type]
+        kind=kind,
         source=source,
         ingestion_state="pending",
     )
@@ -47,9 +47,7 @@ class FakePdfReader:
 
 class FakeTranscripts:
     def __init__(self, segments: list[tuple[float, str]] | None = None) -> None:
-        self.segments = (
-            [(0.0, "hello"), (5.5, "world")] if segments is None else segments
-        )
+        self.segments = [(0.0, "hello"), (5.5, "world")] if segments is None else segments
 
     def fetch(self, video_id: str) -> list[tuple[float, str]]:
         return self.segments

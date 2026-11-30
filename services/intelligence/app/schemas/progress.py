@@ -167,8 +167,7 @@ def to_calibration_state(payload: CalibrationStatePayload) -> CalibrationState:
         ),
         promptNeeded=data.get("promptNeeded", False),
         insightsByContext=[
-            ContextInsight(**insight)
-            for insight in data.get("insightsByContext", [])
+            ContextInsight(**insight) for insight in data.get("insightsByContext", [])
         ],
         nextSessionForecast=data.get("nextSessionForecast"),
     )

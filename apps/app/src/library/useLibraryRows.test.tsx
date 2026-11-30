@@ -6,7 +6,11 @@ import { EventStoreProvider, createEventStore } from '../events/EventStoreProvid
 import { ASSESSMENT_CREATED, ASSESSMENT_DELETED, PRACTICE_RUN_STARTED } from '../events/EventStore'
 import { AssessmentProvider } from '../assessments/AssessmentProvider'
 import { MaterialsProvider } from '../materials/MaterialsProvider'
-import { FakeAssessmentClient, readyAssessment, attemptRecord } from '../assessments/testing/fakeAssessmentClient'
+import {
+  FakeAssessmentClient,
+  readyAssessment,
+  attemptRecord,
+} from '../assessments/testing/fakeAssessmentClient'
 import { FakeMaterialClient } from '../materials/testing/fakeMaterialClient'
 import { AssessmentServiceError } from '../assessments/types'
 import type { MaterialRecord } from '../materials/types'
@@ -72,11 +76,17 @@ function Probe({ materialId }: { materialId?: string }) {
       <div data-testid="loading">{rows.loading ? 'loading' : 'done'}</div>
       <div data-testid="refreshing">{rows.refreshing ? 'refreshing' : 'idle'}</div>
       <div data-testid="errors">{rows.errorCount}</div>
-      <div data-testid="assessments">{rows.assessmentRows.map((r) => `${r.assessmentId}:${r.state}`).join(',')}</div>
+      <div data-testid="assessments">
+        {rows.assessmentRows.map((r) => `${r.assessmentId}:${r.state}`).join(',')}
+      </div>
       <div data-testid="runs">{rows.runRows.map((r) => `${r.runId}:${r.state}`).join(',')}</div>
       <div data-testid="titles">{JSON.stringify(rows.materialTitles)}</div>
-      <button type="button" onClick={() => void rows.reload()}>reload</button>
-      <button type="button" onClick={() => void rows.evictAssessment('a-1')}>evict</button>
+      <button type="button" onClick={() => void rows.reload()}>
+        reload
+      </button>
+      <button type="button" onClick={() => void rows.evictAssessment('a-1')}>
+        evict
+      </button>
     </div>
   )
 }
@@ -111,7 +121,9 @@ function renderAccountSwitcher(assessments: FakeAssessmentClient, materials: Fak
     const [userId, setUserId] = useState(USER)
     return (
       <div>
-        <button type="button" onClick={() => setUserId(USER2)}>switch-user</button>
+        <button type="button" onClick={() => setUserId(USER2)}>
+          switch-user
+        </button>
         <EventStoreProvider userId={userId}>
           <MaterialsProvider client={materials}>
             <AssessmentProvider client={assessments}>
@@ -147,7 +159,9 @@ describe('useLibraryRows', () => {
       { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
     ])
     const assessments = new FakeAssessmentClient()
-    assessments.getAssessment.mockImplementation(async (id) => readyAssessment({ id, materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockImplementation(async (id) =>
+      readyAssessment({ id, materialIds: ['mat-1'] }),
+    )
     assessments.listAssessmentAttempts.mockResolvedValue([])
     renderProbe(assessments, new FakeMaterialClient([material('mat-1', 'OS')]))
     await waitFor(() => expect(screen.getByTestId('loading')).toHaveTextContent('done'))
@@ -163,12 +177,35 @@ describe('useLibraryRows', () => {
       id: 'a-1',
       materialIds: ['mat-1'],
       questions: [
-        { id: 'q1', assessmentId: 'a-1', materialId: 'mat-1', format: 'objective', prompt: 'P', options: ['A'], skillTags: [], authoredDifficulty: 1, citations: [] },
+        {
+          id: 'q1',
+          assessmentId: 'a-1',
+          materialId: 'mat-1',
+          format: 'objective',
+          prompt: 'P',
+          options: ['A'],
+          skillTags: [],
+          authoredDifficulty: 1,
+          citations: [],
+        },
       ],
     })
     assessments.getAssessment.mockResolvedValue(envelope)
     assessments.listAssessmentAttempts.mockResolvedValue([
-      attemptRecord({ assessmentId: 'a-1', questionId: 'q1', status: 'graded', grade: { attemptId: 'att-1', questionId: 'q1', materialId: 'mat-1', score: 1, correct: true, grader: 'objective', gradedAt: '2026-09-20T11:00:00Z' } }),
+      attemptRecord({
+        assessmentId: 'a-1',
+        questionId: 'q1',
+        status: 'graded',
+        grade: {
+          attemptId: 'att-1',
+          questionId: 'q1',
+          materialId: 'mat-1',
+          score: 1,
+          correct: true,
+          grader: 'objective',
+          gradedAt: '2026-09-20T11:00:00Z',
+        },
+      }),
     ])
     renderProbe(assessments, new FakeMaterialClient([material('mat-1', 'OS')]))
     await waitFor(() => expect(screen.getByTestId('assessments')).toHaveTextContent('a-1:ready'))
@@ -193,7 +230,9 @@ describe('useLibraryRows', () => {
     const seeder = createEventStore(USER)
     const seederDb = (seeder as unknown as { db: Dexie }).db
     await seederDb.open()
-    await seederDb.table('assessmentContentCache').put({ assessmentId: 'a-1', envelope, cachedAt: new Date().toISOString() })
+    await seederDb
+      .table('assessmentContentCache')
+      .put({ assessmentId: 'a-1', envelope, cachedAt: new Date().toISOString() })
     seeder.close()
     renderProbe(assessments, new FakeMaterialClient([material('mat-1', 'OS')]))
     await waitFor(() => expect(screen.getByTestId('assessments')).toHaveTextContent('a-1:ready'))
@@ -224,11 +263,16 @@ describe('useLibraryRows', () => {
     const assessments = new FakeAssessmentClient()
     let release: ((assessment: Assessment) => void) | null = null
     assessments.getAssessment.mockImplementation(
-      () => new Promise<Assessment>((resolve) => { release = resolve }),
+      () =>
+        new Promise<Assessment>((resolve) => {
+          release = resolve
+        }),
     )
     assessments.listAssessmentAttempts.mockResolvedValue([])
     renderProbe(assessments, new FakeMaterialClient([material('mat-1', 'OS')]))
-    await waitFor(() => expect(screen.getByTestId('assessments')).toHaveTextContent('a-1:generating'))
+    await waitFor(() =>
+      expect(screen.getByTestId('assessments')).toHaveTextContent('a-1:generating'),
+    )
     await act(async () => {
       release?.(readyAssessment({ id: 'a-1', materialIds: ['mat-1'], status: 'ready' }))
     })
@@ -251,7 +295,9 @@ describe('useLibraryRows', () => {
     expect(screen.getByTestId('assessments')).toHaveTextContent('a-2:unavailable')
 
     assessments.getAssessment.mockClear()
-    assessments.getAssessment.mockImplementation(async (id) => readyAssessment({ id, materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockImplementation(async (id) =>
+      readyAssessment({ id, materialIds: ['mat-1'] }),
+    )
     await act(async () => {
       screen.getByRole('button', { name: 'reload' }).click()
     })
@@ -336,7 +382,13 @@ describe('useLibraryRows', () => {
       { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
       {
         kind: PRACTICE_RUN_STARTED,
-        payload: { runId: 'run-1', materialIds: ['mat-1'], mode: 'written', assessmentIds: ['a-1'], count: 1 },
+        payload: {
+          runId: 'run-1',
+          materialIds: ['mat-1'],
+          mode: 'written',
+          assessmentIds: ['a-1'],
+          count: 1,
+        },
       },
       { kind: ASSESSMENT_DELETED, payload: { assessmentId: 'a-1' } },
     ])
@@ -411,7 +463,9 @@ describe('useLibraryRows', () => {
     await waitFor(() => expect(screen.getByTestId('assessments')).toHaveTextContent('a-2:ready'))
     expect(screen.getByTestId('assessments')).toHaveTextContent('a-1:unavailable')
     assessments.getAssessment.mockClear()
-    assessments.getAssessment.mockImplementation(async (id) => readyAssessment({ id, materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockImplementation(async (id) =>
+      readyAssessment({ id, materialIds: ['mat-1'] }),
+    )
     await act(async () => {
       screen.getByRole('button', { name: 'reload' }).click()
     })
@@ -428,13 +482,18 @@ describe('useLibraryRows', () => {
     let calls = 0
     assessments.getAssessment.mockImplementation(async (id) => {
       calls += 1
-      if (calls === 1) return readyAssessment({ id, materialIds: ['mat-1'], status: 'generating', questions: [] })
+      if (calls === 1)
+        return readyAssessment({ id, materialIds: ['mat-1'], status: 'generating', questions: [] })
       return readyAssessment({ id, materialIds: ['mat-1'], status: 'ready' })
     })
     assessments.listAssessmentAttempts.mockResolvedValue([])
     renderProbe(assessments, new FakeMaterialClient([material('mat-1', 'OS')]))
-    await waitFor(() => expect(screen.getByTestId('assessments')).toHaveTextContent('a-1:generating'))
-    await waitFor(() => expect(screen.getByTestId('assessments')).toHaveTextContent('a-1:ready'), { timeout: 8000 })
+    await waitFor(() =>
+      expect(screen.getByTestId('assessments')).toHaveTextContent('a-1:generating'),
+    )
+    await waitFor(() => expect(screen.getByTestId('assessments')).toHaveTextContent('a-1:ready'), {
+      timeout: 8000,
+    })
   }, 15000)
 
   it('filters pointers by materialId', async () => {
@@ -443,17 +502,33 @@ describe('useLibraryRows', () => {
       { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-2', materialIds: ['mat-2'] } },
       {
         kind: PRACTICE_RUN_STARTED,
-        payload: { runId: 'run-1', materialIds: ['mat-1'], mode: 'written', assessmentIds: ['a-1'], count: 1 },
+        payload: {
+          runId: 'run-1',
+          materialIds: ['mat-1'],
+          mode: 'written',
+          assessmentIds: ['a-1'],
+          count: 1,
+        },
       },
       {
         kind: PRACTICE_RUN_STARTED,
-        payload: { runId: 'run-2', materialIds: ['mat-2'], mode: 'written', assessmentIds: ['a-2'], count: 1 },
+        payload: {
+          runId: 'run-2',
+          materialIds: ['mat-2'],
+          mode: 'written',
+          assessmentIds: ['a-2'],
+          count: 1,
+        },
       },
     ])
     const assessments = new FakeAssessmentClient()
     assessments.getAssessment.mockImplementation(async (id) => readyAssessment({ id }))
     assessments.listAssessmentAttempts.mockResolvedValue([])
-    renderProbe(assessments, new FakeMaterialClient([material('mat-1', 'OS'), material('mat-2', 'DB')]), 'mat-1')
+    renderProbe(
+      assessments,
+      new FakeMaterialClient([material('mat-1', 'OS'), material('mat-2', 'DB')]),
+      'mat-1',
+    )
     await waitFor(() => expect(screen.getByTestId('loading')).toHaveTextContent('done'))
     expect(screen.getByTestId('assessments')).toHaveTextContent('a-1')
     expect(screen.getByTestId('assessments')).not.toHaveTextContent('a-2')
@@ -466,14 +541,18 @@ describe('useLibraryRows', () => {
       { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-missing'] } },
     ])
     const assessments = new FakeAssessmentClient()
-    assessments.getAssessment.mockImplementation(async (id) => readyAssessment({ id, materialIds: ['mat-missing'] }))
+    assessments.getAssessment.mockImplementation(async (id) =>
+      readyAssessment({ id, materialIds: ['mat-missing'] }),
+    )
     assessments.listAssessmentAttempts.mockResolvedValue([])
     const materials = new FakeMaterialClient([material('mat-1', 'OS')])
     const spy = vi.spyOn(materials, 'listMaterials')
     renderProbe(assessments, materials)
     await waitFor(() => expect(screen.getByTestId('loading')).toHaveTextContent('done'))
     expect(spy).toHaveBeenCalledTimes(1)
-    await waitFor(() => expect(screen.getByTestId('titles')).toHaveTextContent(MATERIAL_UNAVAILABLE))
+    await waitFor(() =>
+      expect(screen.getByTestId('titles')).toHaveTextContent(MATERIAL_UNAVAILABLE),
+    )
   })
 
   it('marks referenced titles unavailable when the material list fails', async () => {
@@ -510,7 +589,9 @@ describe('useLibraryRows', () => {
     await act(async () => {
       screen.getByRole('button', { name: 'switch-user' }).click()
     })
-    await waitFor(() => expect(screen.getByTestId('assessments')).toHaveTextContent('b-1:ready'), { timeout: 8000 })
+    await waitFor(() => expect(screen.getByTestId('assessments')).toHaveTextContent('b-1:ready'), {
+      timeout: 8000,
+    })
     expect(screen.getByTestId('assessments')).not.toHaveTextContent('a-1')
     expect(screen.getByTestId('errors')).toHaveTextContent('0')
   }, 15000)
@@ -523,7 +604,9 @@ describe('useLibraryRows', () => {
     await seeder2.append(ASSESSMENT_CREATED, { assessmentId: 'b-1', materialIds: ['mat-1'] })
     seeder2.close()
     const assessments = new FakeAssessmentClient()
-    assessments.getAssessment.mockImplementation(async (id) => readyAssessment({ id, materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockImplementation(async (id) =>
+      readyAssessment({ id, materialIds: ['mat-1'] }),
+    )
     assessments.listAssessmentAttempts.mockResolvedValue([])
     const materials = new FakeMaterialClient([material('mat-1', 'OS')])
     renderAccountSwitcher(assessments, materials)
@@ -531,7 +614,9 @@ describe('useLibraryRows', () => {
     await act(async () => {
       screen.getByRole('button', { name: 'switch-user' }).click()
     })
-    await waitFor(() => expect(screen.getByTestId('assessments')).toHaveTextContent('b-1:ready'), { timeout: 8000 })
+    await waitFor(() => expect(screen.getByTestId('assessments')).toHaveTextContent('b-1:ready'), {
+      timeout: 8000,
+    })
     expect(screen.getByTestId('assessments')).not.toHaveTextContent('a-1')
     const store2 = createEventStore(USER2)
     const db2 = (store2 as unknown as { db: Dexie }).db
@@ -548,7 +633,13 @@ describe('useLibraryCounts', () => {
       { kind: ASSESSMENT_CREATED, payload: { assessmentId: 'a-1', materialIds: ['mat-1'] } },
       {
         kind: PRACTICE_RUN_STARTED,
-        payload: { runId: 'run-1', materialIds: ['mat-1'], mode: 'written', assessmentIds: ['a-1'], count: 1 },
+        payload: {
+          runId: 'run-1',
+          materialIds: ['mat-1'],
+          mode: 'written',
+          assessmentIds: ['a-1'],
+          count: 1,
+        },
       },
     ])
     render(

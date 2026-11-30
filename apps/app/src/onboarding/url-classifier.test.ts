@@ -32,25 +32,37 @@ describe('classifyUrl', () => {
     })
 
     it('prioritizes video over playlist when both v= and list= are present', () => {
-      expect(classifyUrl('https://youtube.com/watch?v=dQw4w9WgXcQ&list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf')).toBe('youtube-video')
+      expect(
+        classifyUrl(
+          'https://youtube.com/watch?v=dQw4w9WgXcQ&list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf',
+        ),
+      ).toBe('youtube-video')
     })
 
     it('handles extra query parameters', () => {
-      expect(classifyUrl('https://youtube.com/watch?v=dQw4w9WgXcQ&t=120&feature=shared')).toBe('youtube-video')
+      expect(classifyUrl('https://youtube.com/watch?v=dQw4w9WgXcQ&t=120&feature=shared')).toBe(
+        'youtube-video',
+      )
     })
   })
 
   describe('youtube playlist URLs', () => {
     it('classifies youtube.com/playlist?list=', () => {
-      expect(classifyUrl('https://youtube.com/playlist?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf')).toBe('youtube-playlist')
+      expect(
+        classifyUrl('https://youtube.com/playlist?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf'),
+      ).toBe('youtube-playlist')
     })
 
     it('classifies www.youtube.com/playlist?list=', () => {
-      expect(classifyUrl('https://www.youtube.com/playlist?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf')).toBe('youtube-playlist')
+      expect(
+        classifyUrl('https://www.youtube.com/playlist?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf'),
+      ).toBe('youtube-playlist')
     })
 
     it('classifies watch URL with list= but no v= as playlist', () => {
-      expect(classifyUrl('https://youtube.com/watch?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf')).toBe('youtube-playlist')
+      expect(classifyUrl('https://youtube.com/watch?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf')).toBe(
+        'youtube-playlist',
+      )
     })
   })
 
@@ -131,11 +143,19 @@ describe('extractYouTubeVideoId', () => {
 
 describe('extractYouTubePlaylistId', () => {
   it('extracts from playlist URL', () => {
-    expect(extractYouTubePlaylistId('https://youtube.com/playlist?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf')).toBe('PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf')
+    expect(
+      extractYouTubePlaylistId(
+        'https://youtube.com/playlist?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf',
+      ),
+    ).toBe('PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf')
   })
 
   it('extracts from watch URL with list param', () => {
-    expect(extractYouTubePlaylistId('https://youtube.com/watch?v=abc&list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf')).toBe('PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf')
+    expect(
+      extractYouTubePlaylistId(
+        'https://youtube.com/watch?v=abc&list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf',
+      ),
+    ).toBe('PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf')
   })
 
   it('returns null when no list param', () => {

@@ -1,11 +1,11 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { SessionDefaultLayout, type SessionDefaultLayoutProps } from './SessionDefaultLayout';
-import type { ActiveSessionRecord } from '../types';
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { SessionDefaultLayout, type SessionDefaultLayoutProps } from './SessionDefaultLayout'
+import type { ActiveSessionRecord } from '../types'
 
 vi.mock('../pomodoro', () => ({
   getPomodoroPhase: () => ({ phase: 'none', current: 0, total: 0, remainingMs: 0 }),
-}));
+}))
 
 function makeRecord(overrides?: Partial<ActiveSessionRecord>): ActiveSessionRecord {
   return {
@@ -21,7 +21,7 @@ function makeRecord(overrides?: Partial<ActiveSessionRecord>): ActiveSessionReco
     pauseIntervals: [],
     pomodoroConfig: { workMinutes: 50, breakMinutes: 10 },
     ...overrides,
-  };
+  }
 }
 
 function makeProps(overrides?: Partial<SessionDefaultLayoutProps>): SessionDefaultLayoutProps {
@@ -38,7 +38,7 @@ function makeProps(overrides?: Partial<SessionDefaultLayoutProps>): SessionDefau
     onEnd: vi.fn(),
     onComeBackLater: vi.fn(),
     ...overrides,
-  };
+  }
 }
 
 describe('SessionDefaultLayout', () => {
@@ -50,11 +50,11 @@ describe('SessionDefaultLayout', () => {
             record: makeRecord({ kind: 'article', materialUrl: 'https://example.com/article' }),
             articleAutoOpened: true,
           })}
-        />
-      );
-      expect(screen.getByText('Article opened in a new tab')).toBeInTheDocument();
-      expect(screen.getAllByText('Reopen article').length).toBeGreaterThanOrEqual(1);
-    });
+        />,
+      )
+      expect(screen.getByText('Article opened in a new tab')).toBeInTheDocument()
+      expect(screen.getAllByText('Reopen article').length).toBeGreaterThanOrEqual(1)
+    })
 
     it('does not render article banner when articleAutoOpened is false', () => {
       render(
@@ -63,10 +63,10 @@ describe('SessionDefaultLayout', () => {
             record: makeRecord({ kind: 'article', materialUrl: 'https://example.com/article' }),
             articleAutoOpened: false,
           })}
-        />
-      );
-      expect(screen.queryByText('Article opened in a new tab')).not.toBeInTheDocument();
-    });
+        />,
+      )
+      expect(screen.queryByText('Article opened in a new tab')).not.toBeInTheDocument()
+    })
 
     it('shows "Reopen article" instead of "Open material" for articles', () => {
       render(
@@ -75,11 +75,11 @@ describe('SessionDefaultLayout', () => {
             record: makeRecord({ kind: 'article', materialUrl: 'https://example.com/article' }),
             articleAutoOpened: true,
           })}
-        />
-      );
-      expect(screen.getAllByText('Reopen article').length).toBeGreaterThanOrEqual(1);
-      expect(screen.queryByText('Open material')).not.toBeInTheDocument();
-    });
+        />,
+      )
+      expect(screen.getAllByText('Reopen article').length).toBeGreaterThanOrEqual(1)
+      expect(screen.queryByText('Open material')).not.toBeInTheDocument()
+    })
 
     it('renders AR icon label for article kind', () => {
       render(
@@ -87,46 +87,55 @@ describe('SessionDefaultLayout', () => {
           {...makeProps({
             record: makeRecord({ kind: 'article', materialUrl: 'https://example.com/article' }),
           })}
-        />
-      );
-      expect(screen.getByText('AR')).toBeInTheDocument();
-    });
-  });
+        />,
+      )
+      expect(screen.getByText('AR')).toBeInTheDocument()
+    })
+  })
 
   describe('manual kind with URL', () => {
     it('renders "Open material" button', () => {
       render(
         <SessionDefaultLayout
           {...makeProps({
-            record: makeRecord({ kind: 'manual', materialUrl: 'https://drive.google.com/some-pdf' }),
+            record: makeRecord({
+              kind: 'manual',
+              materialUrl: 'https://drive.google.com/some-pdf',
+            }),
           })}
-        />
-      );
-      expect(screen.getByText('Open material')).toBeInTheDocument();
-    });
+        />,
+      )
+      expect(screen.getByText('Open material')).toBeInTheDocument()
+    })
 
     it('does not render article banner', () => {
       render(
         <SessionDefaultLayout
           {...makeProps({
-            record: makeRecord({ kind: 'manual', materialUrl: 'https://drive.google.com/some-pdf' }),
+            record: makeRecord({
+              kind: 'manual',
+              materialUrl: 'https://drive.google.com/some-pdf',
+            }),
           })}
-        />
-      );
-      expect(screen.queryByText('Article opened in a new tab')).not.toBeInTheDocument();
-    });
+        />,
+      )
+      expect(screen.queryByText('Article opened in a new tab')).not.toBeInTheDocument()
+    })
 
     it('renders NB icon label for manual kind', () => {
       render(
         <SessionDefaultLayout
           {...makeProps({
-            record: makeRecord({ kind: 'manual', materialUrl: 'https://drive.google.com/some-pdf' }),
+            record: makeRecord({
+              kind: 'manual',
+              materialUrl: 'https://drive.google.com/some-pdf',
+            }),
           })}
-        />
-      );
-      expect(screen.getByText('NB')).toBeInTheDocument();
-    });
-  });
+        />,
+      )
+      expect(screen.getByText('NB')).toBeInTheDocument()
+    })
+  })
 
   describe('manual kind without URL', () => {
     it('does not render "Open material" button', () => {
@@ -135,10 +144,10 @@ describe('SessionDefaultLayout', () => {
           {...makeProps({
             record: makeRecord({ kind: 'manual' }),
           })}
-        />
-      );
-      expect(screen.queryByText('Open material')).not.toBeInTheDocument();
-    });
+        />,
+      )
+      expect(screen.queryByText('Open material')).not.toBeInTheDocument()
+    })
 
     it('shows MANUAL · NO EMBED in material strip', () => {
       render(
@@ -146,11 +155,11 @@ describe('SessionDefaultLayout', () => {
           {...makeProps({
             record: makeRecord({ kind: 'manual' }),
           })}
-        />
-      );
-      expect(screen.getByText('MANUAL · NO EMBED')).toBeInTheDocument();
-    });
-  });
+        />,
+      )
+      expect(screen.getByText('MANUAL · NO EMBED')).toBeInTheDocument()
+    })
+  })
 
   describe('planned-end banner', () => {
     it('renders PlannedEndBanner when plannedEndReached is true and not dismissed', () => {
@@ -162,11 +171,11 @@ describe('SessionDefaultLayout', () => {
             onDismissPlannedEnd: vi.fn(),
             onEndFromBanner: vi.fn(),
           })}
-        />
-      );
-      expect(screen.getByText('Planned time reached')).toBeInTheDocument();
-      expect(screen.getByText(/wrap up when you're ready/)).toBeInTheDocument();
-    });
+        />,
+      )
+      expect(screen.getByText('Planned time reached')).toBeInTheDocument()
+      expect(screen.getByText(/wrap up when you're ready/)).toBeInTheDocument()
+    })
 
     it('does not render PlannedEndBanner when plannedEndReached is false', () => {
       render(
@@ -176,10 +185,10 @@ describe('SessionDefaultLayout', () => {
             plannedEndDismissed: false,
             onDismissPlannedEnd: vi.fn(),
           })}
-        />
-      );
-      expect(screen.queryByText('Planned time reached')).not.toBeInTheDocument();
-    });
+        />,
+      )
+      expect(screen.queryByText('Planned time reached')).not.toBeInTheDocument()
+    })
 
     it('does not render PlannedEndBanner when dismissed', () => {
       render(
@@ -189,11 +198,11 @@ describe('SessionDefaultLayout', () => {
             plannedEndDismissed: true,
             onDismissPlannedEnd: vi.fn(),
           })}
-        />
-      );
-      expect(screen.queryByText('Planned time reached')).not.toBeInTheDocument();
-    });
-  });
+        />,
+      )
+      expect(screen.queryByText('Planned time reached')).not.toBeInTheDocument()
+    })
+  })
 
   describe('backward compatibility', () => {
     it('renders correctly when kind is undefined (pre-existing sessions)', () => {
@@ -202,11 +211,11 @@ describe('SessionDefaultLayout', () => {
           {...makeProps({
             record: makeRecord({ materialUrl: 'https://example.com' }),
           })}
-        />
-      );
-      expect(screen.getByText('Open material')).toBeInTheDocument();
-      expect(screen.getByText('MANUAL · LINKED')).toBeInTheDocument();
-      expect(screen.getByText('NB')).toBeInTheDocument();
-    });
-  });
-});
+        />,
+      )
+      expect(screen.getByText('Open material')).toBeInTheDocument()
+      expect(screen.getByText('MANUAL · LINKED')).toBeInTheDocument()
+      expect(screen.getByText('NB')).toBeInTheDocument()
+    })
+  })
+})

@@ -278,7 +278,7 @@ def main() -> None:
     logger.info("ingestion worker starting against %s", supabase_url)
     stop = threading.Event()
 
-    def _handle_signal(signum, _frame):  # noqa: ARG001
+    def _handle_signal(signum, _frame):
         stop.set()
         logger.info("received signal %s, draining current iteration", signum)
 

@@ -42,7 +42,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             Something needs attention.
           </h1>
           <p className="t-body" style={{ color: 'var(--text-secondary)' }}>
-            Refresh the page. Your study log is stored locally and will be available when the app reloads.
+            Refresh the page. Your study log is stored locally and will be available when the app
+            reloads.
           </p>
         </div>
       </div>

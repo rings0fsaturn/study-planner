@@ -37,21 +37,23 @@ from typing import Any
 import httpx
 
 sys.path.insert(0, str(Path(__file__).parent))
-from generation_probe import (  # noqa: E402 - reused, never reimplemented
+import itertools
+
+from generation_probe import (
     cosine,
     make_client,
     metric_row,
     normalize_mcq,
     sanitize,
 )
-from retrieval_probe import (  # noqa: E402
+from retrieval_probe import (
     embed_query_sidecar,
     fetch_chunks,
     load_env_file,
     rank_with_rpc,
 )
 
-from py_progress.mastery import BktParams, MasteryObservation, bkt_forward  # noqa: E402
+from py_progress.mastery import BktParams, MasteryObservation, bkt_forward
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parents[2]
@@ -127,7 +129,7 @@ def expected_calibration_error(preds: list[float], actual: list[bool], bins: int
     if not preds:
         return 0.0
     buckets: list[list[tuple[float, bool]]] = [[] for _ in range(bins)]
-    for pred, truth in zip(preds, actual):
+    for pred, truth in zip(preds, actual, strict=False):
         index = min(bins - 1, int(pred * bins))
         buckets[index].append((pred, truth))
     total = len(preds)
@@ -143,8 +145,8 @@ def expected_calibration_error(preds: list[float], actual: list[bool], bins: int
 
 def auc(preds: list[float], actual: list[bool]) -> float | None:
     """Rank AUC with ties counted half. None when one class is absent."""
-    positives = [p for p, t in zip(preds, actual) if t]
-    negatives = [p for p, t in zip(preds, actual) if not t]
+    positives = [p for p, t in zip(preds, actual, strict=False) if t]
+    negatives = [p for p, t in zip(preds, actual, strict=False) if not t]
     if not positives or not negatives:
         return None
     wins = 0.0
@@ -189,7 +191,7 @@ def calibration_metrics(rows: list[dict]) -> dict:
         }
     errors = [abs(band - min(5, max(1, round(6 - 5 * mean)))) for band, mean in curve.items()]
     means = [curve[band] for band in sorted(curve)]
-    monotonic = all(a >= b for a, b in zip(means, means[1:]))
+    monotonic = all(a >= b for a, b in itertools.pairwise(means))
     return {
         "n": len(rows),
         "questions": len(by_question),
@@ -743,7 +745,7 @@ def _judge_call(client: Any, judge: dict, question: str, blocks: str) -> dict:
             "answerable": bool(parsed.get("answerable")),
             "reason": sanitize(parsed.get("reason", "")),
         }
-    except Exception as exc:  # noqa: BLE001 - fail-closed, surfaced in the report
+    except Exception as exc:
         logger.warning("groundedness judge failed: %s", sanitize(str(exc)))
         return {"answerable": None, "reason": "judge_error"}
 

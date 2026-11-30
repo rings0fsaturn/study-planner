@@ -14,10 +14,7 @@ def to_json_value(obj: Any) -> Any:
                 for field in fields(obj)
                 if field.name != "suggestedWeeks" or getattr(obj, field.name) is not None
             }
-        return {
-            field.name: to_json_value(getattr(obj, field.name))
-            for field in fields(obj)
-        }
+        return {field.name: to_json_value(getattr(obj, field.name)) for field in fields(obj)}
     if isinstance(obj, dict):
         return {key: to_json_value(value) for key, value in obj.items()}
     if isinstance(obj, list):

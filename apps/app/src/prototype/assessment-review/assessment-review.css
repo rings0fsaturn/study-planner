@@ -52,9 +52,10 @@
   font-family: var(--font-mono);
   font-size: 0.75rem;
   letter-spacing: 0.02em;
-  transition: background var(--duration-2) var(--ease-out),
-              border-color var(--duration-2) var(--ease-out),
-              color var(--duration-2) var(--ease-out);
+  transition:
+    background var(--duration-2) var(--ease-out),
+    border-color var(--duration-2) var(--ease-out),
+    color var(--duration-2) var(--ease-out);
 }
 
 .ar-statebtn:hover {
@@ -213,9 +214,10 @@
   cursor: pointer;
   font-family: var(--font-body);
   font-size: 0.8rem;
-  transition: border-color var(--duration-2) var(--ease-out),
-              background var(--duration-2) var(--ease-out),
-              color var(--duration-2) var(--ease-out);
+  transition:
+    border-color var(--duration-2) var(--ease-out),
+    background var(--duration-2) var(--ease-out),
+    color var(--duration-2) var(--ease-out);
 }
 
 .ar-navtab:hover {
@@ -246,12 +248,22 @@
   opacity: 0.7;
 }
 
-.ar-navtab.is-correct .ar-status-icon { color: var(--moss); }
-.ar-navtab.is-incorrect .ar-status-icon { color: var(--rust); }
-.ar-navtab.is-partial .ar-status-icon { color: var(--terracotta); }
+.ar-navtab.is-correct .ar-status-icon {
+  color: var(--moss);
+}
+.ar-navtab.is-incorrect .ar-status-icon {
+  color: var(--rust);
+}
+.ar-navtab.is-partial .ar-status-icon {
+  color: var(--terracotta);
+}
 .ar-navtab.is-processing .ar-status-icon,
-.ar-navtab.is-pending .ar-status-icon { color: var(--ink-faint); }
-.ar-navtab.is-active .ar-status-icon { color: var(--paper); }
+.ar-navtab.is-pending .ar-status-icon {
+  color: var(--ink-faint);
+}
+.ar-navtab.is-active .ar-status-icon {
+  color: var(--paper);
+}
 
 .ar-status-icon {
   display: inline-block;
@@ -313,8 +325,13 @@
 }
 
 @keyframes ar-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 
 /* ---- Empty (failed) ---- */
@@ -341,8 +358,14 @@
 }
 
 @keyframes ar-fade-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ---- Phase 3: stale-grounding banner ---- */

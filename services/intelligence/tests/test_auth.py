@@ -134,9 +134,7 @@ def test_v1_rejects_expired_token(monkeypatch) -> None:
 
     response = client.post(
         "/v1/calibration",
-        headers={
-            "Authorization": f"Bearer {_token(exp=datetime.now(UTC) - timedelta(minutes=1))}"
-        },
+        headers={"Authorization": f"Bearer {_token(exp=datetime.now(UTC) - timedelta(minutes=1))}"},
         json=_calibration_body(),
     )
 

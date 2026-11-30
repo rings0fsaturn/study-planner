@@ -112,9 +112,7 @@ describe('Log', () => {
     })
     fireEvent.submit(screen.getByRole('button', { name: 'Log session' }))
 
-    expect(
-      await screen.findByText('Please enter a valid duration in minutes'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Please enter a valid duration in minutes')).toBeInTheDocument()
     expect(mockLogEvent).not.toHaveBeenCalled()
   })
 })

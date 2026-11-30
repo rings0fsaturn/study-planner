@@ -30,11 +30,11 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from retrieval_probe import load_env_file  # noqa: E402
+from retrieval_probe import load_env_file
 
-from app.jev.client import JevClient, JevError, estimate_cost_usd  # noqa: E402
-from app.jev.measure_slice2 import PASSAGE_GRID, summarize_passage  # noqa: E402
-from app.jev.questions import (  # noqa: E402
+from app.jev.client import JevClient, JevError, estimate_cost_usd
+from app.jev.measure_slice2 import PASSAGE_GRID, summarize_passage
+from app.jev.questions import (
     _BATCH_NOULS,
     PASSAGE_THRESHOLDS,
     batch_passage_questions,

@@ -144,7 +144,11 @@ export function PracticeThis() {
   if (status === 'error' || !material) {
     return (
       <div className="materials-page">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('/materials')}>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          onClick={() => navigate('/materials')}
+        >
           ← Back to library
         </button>
         <div className="banner attention" style={{ marginTop: '1rem' }}>
@@ -169,7 +173,9 @@ export function PracticeThis() {
         >
           ← Back to material
         </button>
-        <h1 style={{ margin: '0.5rem 0 0.25rem', font: '2rem var(--font-display)', lineHeight: 1.1 }}>
+        <h1
+          style={{ margin: '0.5rem 0 0.25rem', font: '2rem var(--font-display)', lineHeight: 1.1 }}
+        >
           Practice this
         </h1>
         <div className="banner attention" style={{ marginTop: '1rem', maxWidth: '640px' }}>
@@ -243,7 +249,10 @@ export function PracticeThis() {
           if (prev === undefined || band > prev) serverBands.set(materialId, band)
         }
       } catch (recommendationsError) {
-        logger.warn('[practice] recommendations fetch failed, falling back to local bands', recommendationsError)
+        logger.warn(
+          '[practice] recommendations fetch failed, falling back to local bands',
+          recommendationsError,
+        )
         serverBands.clear()
       }
       try {
@@ -256,7 +265,10 @@ export function PracticeThis() {
             serverBands.get(entry.id) ?? guidance.get(entry.id)?.recommendedBand ?? DEFAULT_BAND,
           ]),
         )
-        masterySnapshot = buildMasterySnapshot(projections, runMaterials.map((entry) => entry.id))
+        masterySnapshot = buildMasterySnapshot(
+          projections,
+          runMaterials.map((entry) => entry.id),
+        )
       } catch (masteryError) {
         if (serverBands.size > 0) {
           logger.warn('[practice] mastery fetch failed, using server recommendations', masteryError)
@@ -273,9 +285,10 @@ export function PracticeThis() {
       }
     }
 
-    const generated: Array<{ id: string; family: AssessmentFormat } | undefined> = new Array(
-      total,
-    ).fill(undefined)
+    const generated: Array<{ id: string; family: AssessmentFormat } | undefined> = Array.from(
+      { length: total },
+      () => undefined,
+    )
     let firstError: AssessmentServiceError | null = null
 
     const generateOne = async (index: number) => {
@@ -290,7 +303,9 @@ export function PracticeThis() {
           // The slice gate accepts exactly one question per call, so an
           // N-problem run is N calls (D-06).
           questionCount: 1,
-          difficulty: adaptive ? (bandByMaterial.get(source.id) ?? DEFAULT_BAND) : Number(difficulty),
+          difficulty: adaptive
+            ? (bandByMaterial.get(source.id) ?? DEFAULT_BAND)
+            : Number(difficulty),
         },
         correlationId: crypto.randomUUID(),
         // #43 Q11: the same projections behind the Adaptive band ride the
@@ -351,12 +366,16 @@ export function PracticeThis() {
       // the server rows still stand and the run screen reports what it finds.
       logger.warn('[practice] PracticeRunStarted append failed', appendError)
     }
-    navigate(`/materials/${materialIdForRequest}/practice/${runId}`)
+    void navigate(`/materials/${materialIdForRequest}/practice/${runId}`)
   }
 
   return (
     <div className="materials-page">
-      <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate(`/materials/${material.id}`)}>
+      <button
+        type="button"
+        className="btn btn-ghost btn-sm"
+        onClick={() => navigate(`/materials/${material.id}`)}
+      >
         ← Back to material
       </button>
       <h1 style={{ margin: '0.5rem 0 0.25rem', font: '2rem var(--font-display)', lineHeight: 1.1 }}>
@@ -394,7 +413,7 @@ export function PracticeThis() {
             />
           </div>
           <div className="field-group" style={{ maxWidth: '100%' }}>
-            <label className="field-label">Focus</label>
+            <span className="field-label">Focus</span>
             <div className="chip-row" role="group" aria-label="Practice focus">
               {FOCUS_OPTIONS.map((option) => (
                 <button
@@ -424,7 +443,7 @@ export function PracticeThis() {
             </p>
           </div>
           <div className="field-group" style={{ maxWidth: '100%' }}>
-            <label className="field-label">Difficulty</label>
+            <span className="field-label">Difficulty</span>
             <div className="chip-row">
               {DIFFICULTY_OPTIONS.map((option) => (
                 <button

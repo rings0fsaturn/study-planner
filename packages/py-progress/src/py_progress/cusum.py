@@ -92,16 +92,13 @@ def detect_regime_shifts(
     last_resolution = resolutions[-1] if resolutions else None
 
     if last_resolution and last_resolution["resolution"] == "acknowledged":
-        resolved_time = datetime.fromisoformat(
-            last_resolution["resolvedAt"].replace("Z", "+00:00")
-        ).timestamp() * 1000
-        sessions_after = [
-            s for s in active_sessions if date_to_ms(s["date"]) > resolved_time
-        ]
+        resolved_time = (
+            datetime.fromisoformat(last_resolution["resolvedAt"].replace("Z", "+00:00")).timestamp()
+            * 1000
+        )
+        sessions_after = [s for s in active_sessions if date_to_ms(s["date"]) > resolved_time]
         if sessions_after:
-            after_ratios = [
-                s["activeMinutes"] / s["plannedMinutes"] for s in sessions_after
-            ]
+            after_ratios = [s["activeMinutes"] / s["plannedMinutes"] for s in sessions_after]
             reference_mean = sum(after_ratios) / len(after_ratios)
 
     result = run_cusum(pace_ratios, reference_mean, std)
@@ -113,9 +110,12 @@ def detect_regime_shifts(
         if not last_resolution:
             prompt_needed = True
         else:
-            resolved_time = datetime.fromisoformat(
-                last_resolution["resolvedAt"].replace("Z", "+00:00")
-            ).timestamp() * 1000
+            resolved_time = (
+                datetime.fromisoformat(
+                    last_resolution["resolvedAt"].replace("Z", "+00:00")
+                ).timestamp()
+                * 1000
+            )
             breakpoint_session = active_sessions[last_breakpoint]
             breakpoint_time = date_to_ms(breakpoint_session["date"])
             prompt_needed = breakpoint_time > resolved_time

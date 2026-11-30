@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 from py_progress.config import (
     BAYESIAN_PRIOR_MEAN,
@@ -27,9 +27,9 @@ def update_posterior(
     posterior_variance = (prior.variance * observation_variance) / (
         prior.variance + observation_variance
     )
-    posterior_mean = (
-        prior.variance * observation + observation_variance * prior.mean
-    ) / (prior.variance + observation_variance)
+    posterior_mean = (prior.variance * observation + observation_variance * prior.mean) / (
+        prior.variance + observation_variance
+    )
     return BayesianPosterior(
         mean=posterior_mean,
         variance=posterior_variance,
@@ -40,11 +40,10 @@ def update_posterior(
 def infer_time_of_day(started_at: str | None) -> TimeOfDay:
     if not started_at:
         return "afternoon"
-    if started_at.endswith("Z"):
-        date = datetime.fromisoformat(started_at.replace("Z", "+00:00"))
-        hour = date.astimezone().hour
-    else:
-        hour = datetime.fromisoformat(started_at).hour
+    parsed = datetime.fromisoformat(started_at.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=UTC)
+    hour = parsed.astimezone(UTC).hour
     if hour < 12:
         return "morning"
     if hour < 17:
@@ -106,9 +105,7 @@ def compute_hierarchical_model(
         sessionCount=0,
     )
     for ratio in pace_ratios:
-        global_posterior = update_posterior(
-            global_posterior, ratio, observation_variance
-        )
+        global_posterior = update_posterior(global_posterior, ratio, observation_variance)
 
     role_groups: dict[MaterialRole, list[float]] = {}
     for session in active_sessions:
@@ -141,12 +138,8 @@ def compute_hierarchical_model(
         if role:
             tod = infer_time_of_day(session.get("startedAt"))
             key = f"{role}:{tod}"
-            group = context_groups.setdefault(
-                key, {"role": role, "timeOfDay": tod, "ratios": []}
-            )
-            group["ratios"].append(
-                session["activeMinutes"] / session["plannedMinutes"]
-            )
+            group = context_groups.setdefault(key, {"role": role, "timeOfDay": tod, "ratios": []})
+            group["ratios"].append(session["activeMinutes"] / session["plannedMinutes"])
 
     insights: list[ContextInsight] = []
     for group in context_groups.values():
@@ -155,9 +148,7 @@ def compute_hierarchical_model(
             role_prior = role_multipliers.get(group["role"])
             prior_mean = role_prior.multiplier if role_prior else global_posterior.mean
             prior_variance = (
-                1 / (role_prior.confidence**2)
-                if role_prior
-                else global_posterior.variance
+                1 / (role_prior.confidence**2) if role_prior else global_posterior.variance
             )
             context_variance = _compute_empirical_variance(ratios)
 
@@ -167,9 +158,7 @@ def compute_hierarchical_model(
                 sessionCount=0,
             )
             for ratio in ratios:
-                context_posterior = update_posterior(
-                    context_posterior, ratio, context_variance
-                )
+                context_posterior = update_posterior(context_posterior, ratio, context_variance)
 
             label = f"{group['role']} in the {group['timeOfDay']}"
             insights.append(

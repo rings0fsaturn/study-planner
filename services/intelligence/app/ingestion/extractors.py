@@ -225,6 +225,7 @@ def _bookmark_entries(reader) -> tuple[tuple[str, int], ...]:
         try:
             page_index = reader.get_destination_page_number(item)
         except Exception:
+            logger.debug("bookmark entry skipped", exc_info=True)
             continue
         if title and page_index is not None and page_index >= 0:
             entries.append((title, int(page_index) + 1))
@@ -300,9 +301,7 @@ def extract_material(
 
     if kind == "manual":
         if not source:
-            raise IngestionError(
-                "validation_failed", "contentless material has no body to ingest"
-            )
+            raise IngestionError("validation_failed", "contentless material has no body to ingest")
         return ExtractedContent(clean_text(source))
 
     if kind == "url":

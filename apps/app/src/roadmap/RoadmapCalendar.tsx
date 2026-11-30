@@ -2,8 +2,12 @@ import { type TouchEvent, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { differenceInCalendarDays, format, parseISO } from 'date-fns'
-import { buildDailyActivity, buildMaterialLedger, deriveBookingStatuses, type MaterialLedgerEntry } from '@study-tracker/progress'
-import type { RoadmapInput } from '@study-tracker/progress'
+import {
+  buildDailyActivity,
+  buildMaterialLedger,
+  deriveBookingStatuses,
+} from '@study-tracker/progress'
+import type { RoadmapInput, MaterialLedgerEntry } from '@study-tracker/progress'
 import { dailyCapacityForDate, softCapMinutes } from '../session/sessionPlanning'
 import { useEventStore } from '../events/useEventStore'
 import { useCalibrationState, useProgressSnapshot } from '../progress'
@@ -101,7 +105,12 @@ function isEditableBubble(
   today: string,
   readOnly: boolean,
 ): bubble is CalendarBubble & { bookingId: string } {
-  return !readOnly && bubble?.bookingId !== undefined && bubble.status === 'booked' && bubble.date >= today
+  return (
+    !readOnly &&
+    bubble?.bookingId !== undefined &&
+    bubble.status === 'booked' &&
+    bubble.date >= today
+  )
 }
 
 interface RoadmapCalendarProps {
@@ -132,12 +141,9 @@ export function RoadmapCalendar({
   const { calibration, status } = useCalibrationState()
   const progress = useProgressSnapshot(calibration)
   const today = todayISO()
-  const loadedEvents = events ?? []
+  const loadedEvents = useMemo(() => events ?? [], [events])
 
-  const lifecycle = useMemo(
-    () => deriveRoadmapLifecycle(loadedEvents),
-    [loadedEvents],
-  )
+  const lifecycle = useMemo(() => deriveRoadmapLifecycle(loadedEvents), [loadedEvents])
   const roadmapEnded = useMemo(
     () => deriveRoadmapEndedState(loadedEvents, today),
     [loadedEvents, today],
@@ -149,25 +155,20 @@ export function RoadmapCalendar({
     return lifecycle.active[0] ?? null
   }, [lifecycle, roadmapCreatedAt])
   const roadmapPayload = selectedRoadmap?.payload ?? null
-  const selectedRoadmapEnded = !readOnly &&
+  const selectedRoadmapEnded =
+    !readOnly &&
     roadmapEnded.ended &&
     roadmapEnded.entry?.roadmapCreatedAt === selectedRoadmap?.roadmapCreatedAt
   const roadmap = useMemo(
-    () => roadmapPayload ? roadmapInputFromPayload(roadmapPayload) : null,
+    () => (roadmapPayload ? roadmapInputFromPayload(roadmapPayload) : null),
     [roadmapPayload],
   )
-  const sessions = useMemo(
-    () => mapSessions(loadedEvents),
-    [loadedEvents],
-  )
+  const sessions = useMemo(() => mapSessions(loadedEvents), [loadedEvents])
   const materialPayloads = useMemo(
-    () => selectedRoadmap ? mapMaterialsForRoadmap(loadedEvents, selectedRoadmap) : [],
+    () => (selectedRoadmap ? mapMaterialsForRoadmap(loadedEvents, selectedRoadmap) : []),
     [loadedEvents, selectedRoadmap],
   )
-  const materialsById = useMemo(
-    () => materialTitleIndex(loadedEvents),
-    [loadedEvents],
-  )
+  const materialsById = useMemo(() => materialTitleIndex(loadedEvents), [loadedEvents])
   const materialKindById = useMemo(() => {
     const byId = new Map<string, MaterialKind>()
     for (const material of materialPayloads) byId.set(material.materialId, material.kind)
@@ -183,40 +184,41 @@ export function RoadmapCalendar({
     return byId
   }, [materialPayloads])
   const materialProgressMarks = useMemo(
-    () => selectedRoadmap
-      ? mapMaterialProgressMarks(loadedEvents, selectedRoadmap.roadmapCreatedAt)
-      : [],
+    () =>
+      selectedRoadmap
+        ? mapMaterialProgressMarks(loadedEvents, selectedRoadmap.roadmapCreatedAt)
+        : [],
     [loadedEvents, selectedRoadmap],
   )
   const materialLedger = useMemo(
-    () => buildMaterialLedger(
-      materialPayloads.map((material) => ({
-        id: material.materialId,
-        title: material.title,
-        estimatedMinutes: material.estimatedDuration,
-      })),
-      sessions,
-      materialProgressMarks,
-    ),
+    () =>
+      buildMaterialLedger(
+        materialPayloads.map((material) => ({
+          id: material.materialId,
+          title: material.title,
+          estimatedMinutes: material.estimatedDuration,
+        })),
+        sessions,
+        materialProgressMarks,
+      ),
     [materialPayloads, materialProgressMarks, sessions],
   )
   const materialOptions: BookingMaterialOption[] = useMemo(
-    () => materialLedger.map((entry) => ({
-      materialId: entry.materialId,
-      title: entry.title,
-      kind: materialKindById.get(entry.materialId) ?? 'manual',
-      started: entry.started,
-      done: entry.done,
-      remainingEstimatedMinutes: entry.remainingEstimatedMinutes,
-      estimatedMinutes: entry.estimatedMinutes,
-      lastPosition: entry.lastPosition,
-    })),
+    () =>
+      materialLedger.map((entry) => ({
+        materialId: entry.materialId,
+        title: entry.title,
+        kind: materialKindById.get(entry.materialId) ?? 'manual',
+        started: entry.started,
+        done: entry.done,
+        remainingEstimatedMinutes: entry.remainingEstimatedMinutes,
+        estimatedMinutes: entry.estimatedMinutes,
+        lastPosition: entry.lastPosition,
+      })),
     [materialLedger, materialKindById],
   )
   const bookings = useMemo(
-    () => selectedRoadmap
-      ? deriveBookingsForRoadmap(loadedEvents, selectedRoadmap, today)
-      : [],
+    () => (selectedRoadmap ? deriveBookingsForRoadmap(loadedEvents, selectedRoadmap, today) : []),
     [loadedEvents, selectedRoadmap, today],
   )
   const todayCapMinutes = useMemo(() => {
@@ -226,7 +228,7 @@ export function RoadmapCalendar({
     return softCapMinutes(capacity, doneToday)
   }, [selectedRoadmap, sessions, today])
   const monthBounds = useMemo(
-    () => roadmap ? calendarMonthBounds(roadmap.startDate, roadmap.deadline) : null,
+    () => (roadmap ? calendarMonthBounds(roadmap.startDate, roadmap.deadline) : null),
     [roadmap],
   )
   const activeViewMonth = useMemo(() => {
@@ -248,9 +250,10 @@ export function RoadmapCalendar({
   const projectedFinish = progress?.projection.finishDate ?? null
   const projectionBasis = progress?.projection.basis ?? 'analytic'
   const confidenceInterval = progress?.projection.confidenceInterval ?? null
-  const daysEarlyOrLate = projectedFinish && roadmapPayload?.deadline
-    ? differenceInCalendarDays(parseISO(roadmapPayload.deadline), parseISO(projectedFinish))
-    : null
+  const daysEarlyOrLate =
+    projectedFinish && roadmapPayload?.deadline
+      ? differenceInCalendarDays(parseISO(roadmapPayload.deadline), parseISO(projectedFinish))
+      : null
   // Schedule posture for the advisory loop verdict: values the page already
   // holds (payload deadline/hours + progress snapshot), no new fetch.
   const loopPosture = useMemo(
@@ -277,12 +280,20 @@ export function RoadmapCalendar({
   // values, and the verdict records that source instead of implying real
   // schedule pressure.
   const loopPostureSource = projectedFinish ? 'real' : 'neutral'
-  const materialPercent = materialLedger.length > 0
-    ? Math.round(
-      (materialLedger.reduce((total, material) => total + material.estimatedConsumedMinutes, 0) /
-        Math.max(1, materialLedger.reduce((total, material) => total + material.estimatedMinutes, 0))) * 100,
-    )
-    : percent
+  const materialPercent =
+    materialLedger.length > 0
+      ? Math.round(
+          (materialLedger.reduce(
+            (total, material) => total + material.estimatedConsumedMinutes,
+            0,
+          ) /
+            Math.max(
+              1,
+              materialLedger.reduce((total, material) => total + material.estimatedMinutes, 0),
+            )) *
+            100,
+        )
+      : percent
 
   if (!events) {
     return (
@@ -300,8 +311,12 @@ export function RoadmapCalendar({
         <div className="roadmap-empty-inner">
           <div className="mono-caps">Active roadmap</div>
           <h1 className="roadmap-empty-title">No active roadmap</h1>
-          <p className="t-body" style={{ color: 'var(--text-secondary)', marginBottom: 'var(--space-5)' }}>
-            Start from onboarding to build a plan, or come back here after your next roadmap is created.
+          <p
+            className="t-body"
+            style={{ color: 'var(--text-secondary)', marginBottom: 'var(--space-5)' }}
+          >
+            Start from onboarding to build a plan, or come back here after your next roadmap is
+            created.
           </p>
           <Link className="btn btn-accent" to="/onboarding">
             Start a roadmap
@@ -315,10 +330,7 @@ export function RoadmapCalendar({
   const title = purpose ? purpose : 'Active roadmap'
   const dateRange = formatDateRange(roadmap.startDate, roadmap.deadline)
   const studyDays = roadmap.selectedStudyDays ?? []
-  const handleMonthChange = (
-    nextMonth: string,
-    direction: 'prev' | 'next' | 'today',
-  ) => {
+  const handleMonthChange = (nextMonth: string, direction: 'prev' | 'next' | 'today') => {
     setSlideDirection(direction)
     setViewMonth(nextMonth)
   }
@@ -383,7 +395,7 @@ export function RoadmapCalendar({
     })
     if (!resolved) return
 
-    navigate('/roadmaps')
+    void navigate('/roadmaps')
   }
   const handleSaveBooking = async (bubble: CalendarBubble, draft: BookingEditDraft) => {
     if (!selectedRoadmap || !isEditableBubble(bubble, today, readOnly)) return
@@ -406,7 +418,11 @@ export function RoadmapCalendar({
     })
     setSelectedBooking(null)
   }
-  const handleCreateBooking = async (draft: { date: string; estimatedDuration: number; materialId?: string }) => {
+  const handleCreateBooking = async (draft: {
+    date: string
+    estimatedDuration: number
+    materialId?: string
+  }) => {
     if (!selectedRoadmap || readOnly) return
 
     await logEvent('SessionBooked', {
@@ -497,7 +513,8 @@ export function RoadmapCalendar({
       <header className="roadmap-header">
         <div>
           <div className="mono-caps">
-            {readOnly ? 'Roadmap history' : 'Active roadmap'} · {materialPayloads.length} materials · {roadmap.weeks} weeks
+            {readOnly ? 'Roadmap history' : 'Active roadmap'} · {materialPayloads.length} materials
+            · {roadmap.weeks} weeks
           </div>
           <h1 className="roadmap-title">{title}</h1>
           <p className="roadmap-subtitle">{dateRange}</p>
@@ -510,9 +527,9 @@ export function RoadmapCalendar({
             </div>
             <div className="roadmap-eta-finish">
               {projectedFinish
-                ? (confidenceInterval
+                ? confidenceInterval
                   ? `${format(parseISO(confidenceInterval[0]), 'MMM d')}-${format(parseISO(confidenceInterval[1]), 'MMM d')}`
-                  : format(parseISO(projectedFinish), 'MMM d'))
+                  : format(parseISO(projectedFinish), 'MMM d')
                 : 'After first log'}
             </div>
             <div className="mono-caps roadmap-eta-meta">
@@ -522,12 +539,23 @@ export function RoadmapCalendar({
                   : daysEarlyOrLate === 0
                     ? 'On target'
                     : `${Math.abs(daysEarlyOrLate)} days late`
-                : `${Math.round(materialPercent)}% done`}
-              {' '}· {projectionBasis}
+                : `${Math.round(materialPercent)}% done`}{' '}
+              · {projectionBasis}
             </div>
           </div>
-          <svg className="roadmap-eta-spark" viewBox="0 0 160 44" preserveAspectRatio="none" aria-hidden="true">
-            <polyline points="0,42 40,34 80,24 120,14 160,4" fill="none" stroke="var(--border-default)" strokeWidth="1.5" strokeDasharray="3 3" />
+          <svg
+            className="roadmap-eta-spark"
+            viewBox="0 0 160 44"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <polyline
+              points="0,42 40,34 80,24 120,14 160,4"
+              fill="none"
+              stroke="var(--border-default)"
+              strokeWidth="1.5"
+              strokeDasharray="3 3"
+            />
             <polyline
               points={`0,42 40,${Math.max(8, 42 - materialPercent * 0.18)} 80,${Math.max(6, 42 - materialPercent * 0.32)}`}
               fill="none"
@@ -625,7 +653,10 @@ export function RoadmapCalendar({
         />
       )}
 
-      <section className={`dir-panel${directoryCollapsed ? ' collapsed' : ''}`} aria-label="Materials directory">
+      <section
+        className={`dir-panel${directoryCollapsed ? ' collapsed' : ''}`}
+        aria-label="Materials directory"
+      >
         <div className="dir-head">
           <button
             type="button"
@@ -634,7 +665,9 @@ export function RoadmapCalendar({
             onClick={() => setDirectoryCollapsed((collapsed) => !collapsed)}
           >
             <span className="ttl">Materials</span>
-            <span className="count-pill">{materialLedger.length} · {Math.round(materialPercent)}% done</span>
+            <span className="count-pill">
+              {materialLedger.length} · {Math.round(materialPercent)}% done
+            </span>
             <svg className="icon icon-sm chev" viewBox="0 0 24 24" aria-hidden="true">
               <polyline points="6 9 12 15 18 9" />
             </svg>
@@ -655,9 +688,12 @@ export function RoadmapCalendar({
               <p className="roadmap-muted">No materials are attached to this roadmap.</p>
             ) : (
               materialLedger.map((material) => {
-                const progressPercent = material.estimatedMinutes > 0
-                  ? Math.round((material.estimatedConsumedMinutes / material.estimatedMinutes) * 100)
-                  : 0
+                const progressPercent =
+                  material.estimatedMinutes > 0
+                    ? Math.round(
+                        (material.estimatedConsumedMinutes / material.estimatedMinutes) * 100,
+                      )
+                    : 0
                 return (
                   <div className="dir-row" key={material.materialId}>
                     <div className="dir-icon">
@@ -682,7 +718,9 @@ export function RoadmapCalendar({
                         <span style={{ width: `${Math.min(100, progressPercent)}%` }} />
                       </div>
                       <div className="dir-meta">
-                        {material.done ? 'done' : material.started ? 'in progress' : 'not started'} · {formatMinutes(material.estimatedConsumedMinutes)} of {formatMinutes(material.estimatedMinutes)}
+                        {material.done ? 'done' : material.started ? 'in progress' : 'not started'}{' '}
+                        · {formatMinutes(material.estimatedConsumedMinutes)} of{' '}
+                        {formatMinutes(material.estimatedMinutes)}
                       </div>
                     </div>
                     <button

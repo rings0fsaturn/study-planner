@@ -1,12 +1,12 @@
-import { useState } from 'react';
-import type { WalkAwayResolution } from '../types';
+import { useState } from 'react'
+import type { WalkAwayResolution } from '../types'
 
 interface WalkAwayDialogProps {
-  materialTitle: string;
-  elapsedMinutes: number;
-  startedAtLabel: string;
-  plannedMinutes: number;
-  onResolve: (resolution: WalkAwayResolution) => void;
+  materialTitle: string
+  elapsedMinutes: number
+  startedAtLabel: string
+  plannedMinutes: number
+  onResolve: (resolution: WalkAwayResolution) => void
 }
 
 export function WalkAwayDialog({
@@ -16,21 +16,22 @@ export function WalkAwayDialog({
   plannedMinutes,
   onResolve,
 }: WalkAwayDialogProps) {
-  const [selected, setSelected] = useState<WalkAwayResolution>('trim');
+  const [selected, setSelected] = useState<WalkAwayResolution>('trim')
 
   const formatDuration = (min: number) => {
-    const h = Math.floor(min / 60);
-    const m = min % 60;
-    if (h > 0 && m > 0) return `${h}h ${m}m`;
-    if (h > 0) return `${h}h`;
-    return `${m}m`;
-  };
+    const h = Math.floor(min / 60)
+    const m = min % 60
+    if (h > 0 && m > 0) return `${h}h ${m}m`
+    if (h > 0) return `${h}h`
+    return `${m}m`
+  }
 
-  const buttonLabel = selected === 'log_all'
-    ? `Log ${formatDuration(elapsedMinutes)}`
-    : selected === 'trim'
-      ? `Log ${formatDuration(plannedMinutes)}`
-      : 'Discard session';
+  const buttonLabel =
+    selected === 'log_all'
+      ? `Log ${formatDuration(elapsedMinutes)}`
+      : selected === 'trim'
+        ? `Log ${formatDuration(plannedMinutes)}`
+        : 'Discard session'
 
   return (
     <div className="modal-overlay">
@@ -40,9 +41,9 @@ export function WalkAwayDialog({
           Were you still <em className="modal-title-em">studying</em>?
         </div>
         <div className="modal-body">
-          A timer for <strong>{materialTitle}</strong> has been running
-          for <strong>{formatDuration(elapsedMinutes)}</strong> since {startedAtLabel}.
-          That's longer than your usual session — let's get the log right.
+          A timer for <strong>{materialTitle}</strong> has been running for{' '}
+          <strong>{formatDuration(elapsedMinutes)}</strong> since {startedAtLabel}. That's longer
+          than your usual session — let's get the log right.
         </div>
 
         <div className="stack-3">
@@ -59,8 +60,8 @@ export function WalkAwayDialog({
           >
             <div className="choice-title">Trim to planned duration</div>
             <div className="choice-desc">
-              Most likely — log <strong>{formatDuration(plannedMinutes)}</strong> based
-              on your planned session.
+              Most likely — log <strong>{formatDuration(plannedMinutes)}</strong> based on your
+              planned session.
             </div>
           </button>
           <button
@@ -80,5 +81,5 @@ export function WalkAwayDialog({
         </button>
       </div>
     </div>
-  );
+  )
 }

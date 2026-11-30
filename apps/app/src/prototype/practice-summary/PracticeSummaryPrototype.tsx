@@ -63,7 +63,7 @@ function Stage({
 
   const takingProblem =
     takingQuestionId != null
-      ? model.problems.find((problem) => problem.group?.question.id === takingQuestionId) ?? null
+      ? (model.problems.find((problem) => problem.group?.question.id === takingQuestionId) ?? null)
       : null
 
   function handleRetry(questionId: string) {
@@ -210,8 +210,8 @@ export default function PracticeSummaryPrototype() {
         <h1 className="psp-title">Practice run summary</h1>
         <p className="psp-sub">
           The completion view for a written practice run. Three structurally different surfaces —
-          flip them with the bottom bar or ← →. Decide where a per-problem retry should happen
-          (jump to the run screen, or inline), and whether abandoned runs deserve a summary too.
+          flip them with the bottom bar or ← →. Decide where a per-problem retry should happen (jump
+          to the run screen, or inline), and whether abandoned runs deserve a summary too.
         </p>
       </header>
 
@@ -254,17 +254,23 @@ export default function PracticeSummaryPrototype() {
       </div>
       <p className="psp-blurb t-body-sm">{state.blurb}</p>
 
-      <Stage key={`${stateKey}:${retryMode}`} stateKey={stateKey} retryMode={retryMode} variant={variant} />
+      <Stage
+        key={`${stateKey}:${retryMode}`}
+        stateKey={stateKey}
+        retryMode={retryMode}
+        variant={variant}
+      />
 
       <div className="psp-note">
         <strong>How to drive it:</strong> flip <code>A / B / C</code> with the bottom bar (or ← →
-        keys). On <em>Completed · 5</em>: problem 2 was <strong>retried</strong> (history preserved),
-        problem 5 <strong>could not be graded</strong> (honest state + retry). Press a problem&rsquo;s{' '}
-        <em>Retry question</em> in both retry modes to feel the difference. The <em>12-problem</em>{' '}
-        state checks density; <em>abandoned</em> shows 2 of 4 graded with in-flight and
-        never-answered problems simply not listed — the current plan lands on the summary only for
-        completed runs, so say if abandoned should get one too. Check the surfaces at 375px and
-        desktop. Nothing persists; submitting simulates a grade and keeps the attempt history.
+        keys). On <em>Completed · 5</em>: problem 2 was <strong>retried</strong> (history
+        preserved), problem 5 <strong>could not be graded</strong> (honest state + retry). Press a
+        problem&rsquo;s <em>Retry question</em> in both retry modes to feel the difference. The{' '}
+        <em>12-problem</em> state checks density; <em>abandoned</em> shows 2 of 4 graded with
+        in-flight and never-answered problems simply not listed — the current plan lands on the
+        summary only for completed runs, so say if abandoned should get one too. Check the surfaces
+        at 375px and desktop. Nothing persists; submitting simulates a grade and keeps the attempt
+        history.
       </div>
 
       <PrototypeSwitcher names={VARIANT_NAMES} />

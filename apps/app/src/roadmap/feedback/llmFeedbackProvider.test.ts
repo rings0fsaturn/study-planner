@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { AssessmentServiceError } from '../../assessments/types'
-import {
-  FakeAssessmentClient,
-  feedbackCopy,
-} from '../../assessments/testing/fakeAssessmentClient'
+import { FakeAssessmentClient, feedbackCopy } from '../../assessments/testing/fakeAssessmentClient'
 import { staticFeedbackCopy } from './feedbackCopy'
 import { makeLlmFeedbackProvider } from './llmFeedbackProvider'
 import type { FeedbackCopyInput } from './types'

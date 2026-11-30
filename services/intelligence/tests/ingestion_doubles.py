@@ -207,9 +207,7 @@ class FakeIngestionRepo:
         )
         self.set_job_succeeded(job_id, result_id)
 
-    def replace_chunks(
-        self, material_id: str, chunks: list[ContentChunk], owner_id: str
-    ) -> None:
+    def replace_chunks(self, material_id: str, chunks: list[ContentChunk], owner_id: str) -> None:
         self.delete_material_chunks(material_id)
         for chunk in chunks:
             self.chunks[chunk.chunk_id] = {
@@ -228,9 +226,7 @@ class FakeIngestionRepo:
         rows = [
             row
             for row in self.chunks.values()
-            if row["material_id"] == material_id
-            and row["embedding"] is None
-            and not row["skipped"]
+            if row["material_id"] == material_id and row["embedding"] is None and not row["skipped"]
         ]
         rows.sort(key=lambda row: row["ordinal"])
         return [
@@ -266,9 +262,7 @@ class FakeIngestionRepo:
         return sum(
             1
             for row in self.chunks.values()
-            if row["material_id"] == material_id
-            and row["embedding"] is None
-            and not row["skipped"]
+            if row["material_id"] == material_id and row["embedding"] is None and not row["skipped"]
         )
 
     def embedded_chunk_count(self, material_id: str) -> int:
@@ -279,9 +273,7 @@ class FakeIngestionRepo:
         )
 
     def all_chunk_count(self, material_id: str) -> int:
-        return sum(
-            1 for row in self.chunks.values() if row["material_id"] == material_id
-        )
+        return sum(1 for row in self.chunks.values() if row["material_id"] == material_id)
 
     def update_chunk_embedding(self, chunk_id: str, embedding: list[float] | None) -> None:
         self.chunks[chunk_id]["embedding"] = embedding
@@ -299,11 +291,7 @@ class FakeIngestionRepo:
             self.chunks[chunk_id]["skipped"] = True
 
     def delete_material_chunks(self, material_id: str) -> None:
-        stale = [
-            key
-            for key, row in self.chunks.items()
-            if row["material_id"] == material_id
-        ]
+        stale = [key for key, row in self.chunks.items() if row["material_id"] == material_id]
         for chunk_id in stale:
             del self.chunks[chunk_id]
 
@@ -368,7 +356,4 @@ class ZeroVectorEmbedder:
     def embed(self, texts: list[str]) -> list[list[float] | None]:
         self.calls += 1
         vectors = self.delegate.embed(texts)
-        return [
-            None if index % self.every == 0 else vector
-            for index, vector in enumerate(vectors)
-        ]
+        return [None if index % self.every == 0 else vector for index, vector in enumerate(vectors)]

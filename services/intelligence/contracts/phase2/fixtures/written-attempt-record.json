@@ -15,9 +15,7 @@
     "materialId": "mat-acc-001",
     "score": 0.75,
     "correct": true,
-    "perSkill": [
-      { "skillTag": "optimization", "score": 0.75, "correct": true }
-    ],
+    "perSkill": [{ "skillTag": "optimization", "score": 0.75, "correct": true }],
     "explanation": "You named both running estimates and the correction term. The reason early steps are affected most is implied rather than stated.",
     "grader": "llm_rubric",
     "modelVersion": "deepseek/deepseek-v4-flash-0731",

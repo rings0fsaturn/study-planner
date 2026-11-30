@@ -11,18 +11,26 @@ export function YouTubePopup({ material, onUpdate, onClose }: YouTubePopupProps)
   if (!videoId) return null
 
   return (
-    <div className="modal-overlay center" onClick={onClose}>
-      <div className="modal-card" onClick={e => e.stopPropagation()} style={{ maxWidth: '640px' }}>
+    <div
+      className="modal-overlay center"
+      role="presentation"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
+      <div className="modal-card" style={{ maxWidth: '640px' }}>
         <div className="modal-eyebrow">YouTube Video</div>
 
-        <div style={{
-          position: 'relative',
-          paddingBottom: '56.25%',
-          height: 0,
-          overflow: 'hidden',
-          borderRadius: 'var(--radius-md)',
-          marginBottom: 'var(--space-4)',
-        }}>
+        <div
+          style={{
+            position: 'relative',
+            paddingBottom: '56.25%',
+            height: 0,
+            overflow: 'hidden',
+            borderRadius: 'var(--radius-md)',
+            marginBottom: 'var(--space-4)',
+          }}
+        >
           <iframe
             src={`https://www.youtube.com/embed/${videoId}`}
             title={material.title || 'YouTube video'}
@@ -40,31 +48,39 @@ export function YouTubePopup({ material, onUpdate, onClose }: YouTubePopupProps)
         </div>
 
         <div className="field-group">
-          <label className="field-label">Title</label>
+          <label className="field-label" htmlFor="yt-popup-title">
+            Title
+          </label>
           <input
+            id="yt-popup-title"
             className="field"
             type="text"
             value={material.title}
-            onChange={e => onUpdate({ title: e.target.value })}
+            onChange={(e) => onUpdate({ title: e.target.value })}
           />
         </div>
 
         <div className="field-group">
-          <label className="field-label">Duration</label>
+          <label className="field-label" htmlFor="yt-popup-duration">
+            Duration
+          </label>
           <div className="field-with-suffix">
             <input
+              id="yt-popup-duration"
               className="field"
               type="number"
               min={1}
               value={material.estimatedDuration || ''}
-              onChange={e => onUpdate({ estimatedDuration: Number(e.target.value) })}
+              onChange={(e) => onUpdate({ estimatedDuration: Number(e.target.value) })}
             />
             <span className="field-with-suffix-text">min</span>
           </div>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 'var(--space-4)' }}>
-          <button className="btn btn-secondary btn-sm" onClick={onClose}>Close</button>
+          <button className="btn btn-secondary btn-sm" onClick={onClose}>
+            Close
+          </button>
         </div>
       </div>
     </div>

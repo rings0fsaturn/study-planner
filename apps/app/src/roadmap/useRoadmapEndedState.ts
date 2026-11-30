@@ -30,8 +30,5 @@ export function useRoadmapEndedState(): RoadmapEndedState {
   const eventStore = useEventStore()
   const events = useLiveQuery(() => eventStore.getAll(), [eventStore])
 
-  return useMemo(
-    () => deriveRoadmapEndedState(events ?? []),
-    [events],
-  )
+  return useMemo(() => deriveRoadmapEndedState(events ?? []), [events])
 }

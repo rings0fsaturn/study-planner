@@ -174,11 +174,7 @@ class FakeUserClient:
         }
 
     def list_attempts(self, assessment_id: str) -> list[dict]:
-        return [
-            attempt
-            for attempt in self.attempts
-            if attempt["assessment_id"] == assessment_id
-        ]
+        return [attempt for attempt in self.attempts if attempt["assessment_id"] == assessment_id]
 
 
 def fake_user_client() -> FakeUserClient:
@@ -912,9 +908,7 @@ def test_get_assessment_serializes_coding_columns_and_omits_them_for_objective(
         {
             "language": "python",
             "starter_code": "def fib(n: int) -> int:\n    pass\n",
-            "visible_tests": [
-                {"name": "base cases", "stdin": "", "expectedOutput": "0\n1\n"}
-            ],
+            "visible_tests": [{"name": "base cases", "stdin": "", "expectedOutput": "0\n1\n"}],
         }
     )
     _override_client.questions["a1"] = [coding, _question(question_id="q-objective")]

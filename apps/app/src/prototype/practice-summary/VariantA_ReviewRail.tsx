@@ -28,8 +28,7 @@ export function VariantA({
   const stats = summaryStats(reviewed, model.problems.length)
   const problem = reviewed[Math.min(active, reviewed.length - 1)]
   const groups = reviewed.flatMap((entry) => (entry.group ? [entry.group] : []))
-  const taking =
-    takingQuestionId != null && problem?.group?.question.id === takingQuestionId
+  const taking = takingQuestionId != null && problem?.group?.question.id === takingQuestionId
 
   return (
     <div className="ar-variant-shell ar-variant-b">
@@ -43,7 +42,11 @@ export function VariantA({
         <div />
       )}
       <div className="ar-content-col">
-        <SummaryHead stats={stats} missingCount={model.missingCount} abandoned={model.outcome === 'abandoned'} />
+        <SummaryHead
+          stats={stats}
+          missingCount={model.missingCount}
+          abandoned={model.outcome === 'abandoned'}
+        />
         {problem == null || !problem.group ? (
           <section className="card card-large" role="status">
             <p className="t-body-sm">No graded problems to summarise.</p>

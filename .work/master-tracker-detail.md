@@ -188,7 +188,7 @@ Isolated-env KT benchmark (pyKT / pyBKT) on public datasets.
 ## 6. Dissertation / College deliverables  ·  status: 🟡 Phase I delivered; R2/R3 ahead
 
 M.Tech dissertation and review artifacts.
-**Home:** `college/mydeliverables/`. **LaTeX report:** `college/mydeliverables/1st-Review/report/main.tex` (build via TinyTeX — see `.agents/rules/60-latex-report-build.agents.md`; figures via `flow-diagram-tikz-gen.md`).
+**Home:** `college/mydeliverables/`. **LaTeX report:** `college/mydeliverables/1st-Review/report/main.tex` (build via TinyTeX — see `.agents/rules/reference/60-latex-report-build.agents.md`; figures via `flow-diagram-tikz-gen.md`).
 
 | Milestone | Status | Artifacts |
 |---|---|---|

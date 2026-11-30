@@ -315,11 +315,7 @@ def cold_start_eval_block(
     for band in bands:
         by_band[band] = {
             candidate: _forecast_summary(
-                [
-                    row
-                    for row in selected
-                    if row["band"] == band and row["candidate"] == candidate
-                ]
+                [row for row in selected if row["band"] == band and row["candidate"] == candidate]
             )
             for candidate in sorted(candidates)
         }

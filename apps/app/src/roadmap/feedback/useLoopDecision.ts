@@ -108,21 +108,16 @@ export function buildLoopInput(
   observedDates: string[] = [],
 ): LoopDecisionInput {
   const observed = new Set(
-    evidence.map(
-      (row) => `${row.materialId}\u0000${row.skillTag.trim().toLowerCase()}`,
-    ),
+    evidence.map((row) => `${row.materialId}\u0000${row.skillTag.trim().toLowerCase()}`),
   )
   const signals = projections
     .filter(
       (projection) =>
         projection.n > 0 &&
-        observed.has(
-          `${projection.materialId}\u0000${projection.skillTag.trim().toLowerCase()}`,
-        ),
+        observed.has(`${projection.materialId}\u0000${projection.skillTag.trim().toLowerCase()}`),
     )
     .sort(
-      (a, b) =>
-        a.materialId.localeCompare(b.materialId) || a.skillTag.localeCompare(b.skillTag),
+      (a, b) => a.materialId.localeCompare(b.materialId) || a.skillTag.localeCompare(b.skillTag),
     )
     .slice(0, MAX_SIGNALS)
     .map((projection) => ({
@@ -211,9 +206,7 @@ export function buildLoopPosture(args: {
   plannedMinutesThisWeek: number
 }): LoopPosture {
   const pace =
-    args.plannedMinutesThisWeek > 0
-      ? args.minutesThisWeek / args.plannedMinutesThisWeek
-      : 1
+    args.plannedMinutesThisWeek > 0 ? args.minutesThisWeek / args.plannedMinutesThisWeek : 1
   return {
     behind_days:
       args.projectedFinish && args.deadline
@@ -273,14 +266,7 @@ export function useLoopDecision(
     postureSource?: 'real' | 'neutral'
   },
 ): DecidedLoopVerdict | null {
-  const {
-    state,
-    projections,
-    evidence,
-    posture,
-    observedDates,
-    postureSource = 'neutral',
-  } = args
+  const { state, projections, evidence, posture, observedDates, postureSource = 'neutral' } = args
   // Ids and titles arrive positionally aligned (roadmap payload order); sort
   // the pairs together so the canonical order never breaks the pairing and
   // no title can smuggle an extra entry through a join/split round-trip.

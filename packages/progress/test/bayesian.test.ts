@@ -1,9 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  updatePosterior,
-  computeHierarchicalModel,
-  inferTimeOfDay,
-} from '../src/bayesian'
+import { updatePosterior, computeHierarchicalModel, inferTimeOfDay } from '../src/bayesian'
 import type { SessionEvent, BayesianPosterior } from '../src/types'
 import { BAYESIAN_PRIOR_MEAN, BAYESIAN_PRIOR_VARIANCE } from '../src/config'
 
@@ -56,6 +52,9 @@ describe('inferTimeOfDay', () => {
   it('classifies afternoon correctly', () => {
     expect(inferTimeOfDay('2026-01-15T12:00:00')).toBe('afternoon')
     expect(inferTimeOfDay('2026-01-15T16:59:00')).toBe('afternoon')
+    // Offset timestamps are normalized to UTC, not the host timezone.
+    expect(inferTimeOfDay('2026-01-15T14:00:00Z')).toBe('afternoon')
+    expect(inferTimeOfDay('2026-01-15T19:00:00+05:30')).toBe('afternoon')
   })
 
   it('classifies evening correctly', () => {

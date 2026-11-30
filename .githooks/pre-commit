@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# Fast gate. The same command CI runs, so a local pass means a CI pass.
+set -eu
+exec pnpm verify --tier=commit

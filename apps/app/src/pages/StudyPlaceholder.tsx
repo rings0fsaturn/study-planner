@@ -1,6 +1,6 @@
-import Button from '../components/Button';
-import Card from '../components/Card';
-import Tag from '../components/Tag';
+import Button from '../components/Button'
+import Card from '../components/Card'
+import Tag from '../components/Tag'
 
 export default function StudyPlaceholder() {
   return (
@@ -10,8 +10,8 @@ export default function StudyPlaceholder() {
           <span className="t-mono">STUDY TRACKER // TRACER</span>
           <h1 className="t-display-3">Welcome to Study Tracker</h1>
           <p className="t-body placeholder-desc">
-            This is the placeholder page for the app at <code>/study/</code>.
-            Auth, onboarding, and business logic are not yet implemented.
+            This is the placeholder page for the app at <code>/study/</code>. Auth, onboarding, and
+            business logic are not yet implemented.
           </p>
         </div>
 
@@ -164,5 +164,5 @@ export default function StudyPlaceholder() {
         }
       `}</style>
     </div>
-  );
+  )
 }

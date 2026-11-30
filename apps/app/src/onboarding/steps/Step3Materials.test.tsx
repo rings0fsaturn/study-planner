@@ -19,7 +19,7 @@ vi.mock('../CheckpointGate', () => ({
 beforeAll(() => {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
-    value: vi.fn().mockImplementation(query => ({
+    value: vi.fn().mockImplementation((query) => ({
       matches: false,
       media: query,
       onchange: null,
@@ -54,13 +54,16 @@ function renderStep3(fakeFetcher?: FakeMetadataFetcher) {
   return render(
     <MemoryRouter initialEntries={['/onboarding/3']}>
       <Routes>
-        <Route path="/onboarding/3" element={
-          <MetadataFetcherProvider fetcher={fetcher}>
-            <OnboardingProvider>
-              <Step3Materials />
-            </OnboardingProvider>
-          </MetadataFetcherProvider>
-        } />
+        <Route
+          path="/onboarding/3"
+          element={
+            <MetadataFetcherProvider fetcher={fetcher}>
+              <OnboardingProvider>
+                <Step3Materials />
+              </OnboardingProvider>
+            </MetadataFetcherProvider>
+          }
+        />
       </Routes>
     </MemoryRouter>,
   )
@@ -114,7 +117,7 @@ describe('Step3Materials', () => {
     expect(select).toBeInTheDocument()
 
     const options = screen.getAllByRole('option')
-    expect(options.map(o => o.textContent)).toEqual(['Main reading', 'Foundations', 'Practice'])
+    expect(options.map((o) => o.textContent)).toEqual(['Main reading', 'Foundations', 'Practice'])
   })
 
   it('remove button removes the row', async () => {
@@ -140,14 +143,19 @@ describe('Step3Materials', () => {
   it('pasting a YouTube video URL creates a loading card with YT icon', async () => {
     const fetcher = new FakeMetadataFetcher()
     fetcher.setResponse('https://youtube.com/watch?v=abc123', {
-      type: 'youtube-video', title: 'Test Video', durationMinutes: 45, youtubeVideoId: 'abc123',
+      type: 'youtube-video',
+      title: 'Test Video',
+      durationMinutes: 45,
+      youtubeVideoId: 'abc123',
     })
 
     renderStep3(fetcher)
     await screen.findByText('Add manually')
 
     const input = screen.getByPlaceholderText(/youtube.com/)
-    fireEvent.paste(input, { clipboardData: { getData: () => 'https://youtube.com/watch?v=abc123' } })
+    fireEvent.paste(input, {
+      clipboardData: { getData: () => 'https://youtube.com/watch?v=abc123' },
+    })
 
     expect(screen.getByText('Videos')).toBeInTheDocument()
     expect(screen.getAllByText('YT').length).toBeGreaterThan(0)
@@ -161,7 +169,9 @@ describe('Step3Materials', () => {
   it('pasting an article URL creates a card with ART icon', async () => {
     const fetcher = new FakeMetadataFetcher()
     fetcher.setResponse('https://example.com/article', {
-      type: 'article', title: 'Article Title', durationMinutes: 10,
+      type: 'article',
+      title: 'Article Title',
+      durationMinutes: 10,
     })
 
     renderStep3(fetcher)
@@ -206,7 +216,9 @@ describe('Step3Materials', () => {
   it('partial article fetch (no duration) shows partial helper', async () => {
     const fetcher = new FakeMetadataFetcher()
     fetcher.setResponse('https://example.com/paywalled', {
-      type: 'article', title: 'Paywalled Article', durationMinutes: null,
+      type: 'article',
+      title: 'Paywalled Article',
+      durationMinutes: null,
     })
 
     renderStep3(fetcher)

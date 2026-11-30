@@ -109,9 +109,7 @@ describe('buildStreakGrid', () => {
   })
 
   it('manual log without duration counts as level 1', () => {
-    const sessions = [
-      makeSession({ date: '2026-01-15', source: 'manual', duration: 0 }),
-    ]
+    const sessions = [makeSession({ date: '2026-01-15', source: 'manual', duration: 0 })]
     const grid = buildStreakGrid(sessions, today, { '2026-01-15': 60 }, 60)
     const todayCell = grid.find((d) => d.date === '2026-01-15')
     expect(todayCell?.level).toBe(1)
@@ -119,9 +117,7 @@ describe('buildStreakGrid', () => {
   })
 
   it('roadmap quick-log sessions use manual credit and count toward the streak grid', () => {
-    const sessions = [
-      makeSession({ date: '2026-01-15', source: 'manual', duration: 0 }),
-    ]
+    const sessions = [makeSession({ date: '2026-01-15', source: 'manual', duration: 0 })]
     const grid = buildStreakGrid(sessions, today, { '2026-01-15': 60 }, 60)
     const todayCell = grid.find((d) => d.date === '2026-01-15')
     expect(todayCell?.level).toBe(1)
@@ -176,10 +172,7 @@ describe('buildYearStreakGrid', () => {
   })
 
   it('zeros future dates even when sessions exist', () => {
-    const cells = buildYearStreakGrid(
-      [makeSession({ date: '2026-01-16', duration: 90 })],
-      today,
-    )
+    const cells = buildYearStreakGrid([makeSession({ date: '2026-01-16', duration: 90 })], today)
     const cell = cells.find((c) => c.date === '2026-01-16')
     expect(cell?.level).toBe(0)
     expect(cell?.minutes).toBe(90)

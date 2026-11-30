@@ -12,10 +12,7 @@
 import type { AssessmentClientLike } from '../assessments/assessmentClient'
 import { DEFAULT_BAND } from '../assessments/masteryBands'
 import type { LearnerAnswer, Question } from '../assessments/types'
-import {
-  CODING_MEMORY_DEFAULT_MB,
-  CODING_TIME_LIMIT_DEFAULT_MS,
-} from '../assessments/types'
+import { CODING_MEMORY_DEFAULT_MB, CODING_TIME_LIMIT_DEFAULT_MS } from '../assessments/types'
 import type { EventStore } from '../events/EventStore'
 import { logger } from '../lib/logger'
 import type { MaterialClientLike } from '../materials/materialClient'
@@ -129,7 +126,9 @@ export async function ingestSharedSet(
         await deps.materials.completeUpload(record.id)
       } catch (error) {
         const message = error instanceof Error ? error.message : 'upload failed'
-        logger.warn(`[synthDriver] upload failed for '${def.title}' requestId=${requestId}: ${message}`)
+        logger.warn(
+          `[synthDriver] upload failed for '${def.title}' requestId=${requestId}: ${message}`,
+        )
         await deps.materials.markUploadFailed(record.id, message)
         throw error
       }
@@ -193,7 +192,11 @@ export async function runGradedWeek(
     const job = await deps.assessments.generateAssessment({
       clientId: crypto.randomUUID(),
       materialIds,
-      recipe: { formats: [entry.format], questionCount: 1, difficulty: entry.difficulty ?? DEFAULT_BAND },
+      recipe: {
+        formats: [entry.format],
+        questionCount: 1,
+        difficulty: entry.difficulty ?? DEFAULT_BAND,
+      },
       correlationId,
     })
     const assessmentId = job.resultId ?? correlationId

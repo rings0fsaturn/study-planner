@@ -83,7 +83,7 @@ Support docs:
 - Roadmap engine rules - `.agents/rules/41-roadmap-engine.agents.md`
 - Generation contract - `.agents/rules/42-assessment-and-practice-generation.agents.md`
 - Logging/tracing (rule 17) - `.agents/rules/17-logging-and-tracing.agents.md`
-- Script dry-run (rule 80) - `.agents/rules/80-script-dry-run-before-full-runs.agents.md`
+- Script dry-run (rule 80) - `.agents/rules/reference/80-script-dry-run-before-full-runs.agents.md`
 
 ## Tests done (analysis session, 2026-10-19)
 

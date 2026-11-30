@@ -11,11 +11,13 @@ interface FakeChannel {
 }
 
 const { channelHandlers, channelStatusCbs } = vi.hoisted(() => ({
-  channelHandlers: [] as Array<(payload: {
-    eventType: string
-    new: Record<string, unknown>
-    old?: Record<string, unknown>
-  }) => void>,
+  channelHandlers: [] as Array<
+    (payload: {
+      eventType: string
+      new: Record<string, unknown>
+      old?: Record<string, unknown>
+    }) => void
+  >,
   channelStatusCbs: [] as Array<(status: string) => void>,
 }))
 

@@ -34,9 +34,7 @@ def _ingestion_status(request: Request, client: UserScopedClient, material: dict
     # truth; the stage map is only the fallback for rows without one.
     stored_progress = material.get("ingestion_progress")
     progress = (
-        float(stored_progress)
-        if stored_progress is not None
-        else PROGRESS_BY_STAGE.get(state, 0.0)
+        float(stored_progress) if stored_progress is not None else PROGRESS_BY_STAGE.get(state, 0.0)
     )
     status: dict = {
         "materialId": material["id"],

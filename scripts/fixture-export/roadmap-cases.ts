@@ -18,7 +18,13 @@ const canonicalInput: RoadmapInput = {
       additionOrder: 0,
     },
     { id: 'cap', title: 'CAP theorem', totalMinutes: 200, role: 'foundation', additionOrder: 1 },
-    { id: 'mocks', title: 'Mock interviews', totalMinutes: 300, role: 'practice', additionOrder: 2 },
+    {
+      id: 'mocks',
+      title: 'Mock interviews',
+      totalMinutes: 300,
+      role: 'practice',
+      additionOrder: 2,
+    },
   ],
   weeks: 8,
   startDate: '2026-04-29',
@@ -131,7 +137,9 @@ export function roadmapCases(): FixtureCase[] {
       fn: 'addMaterialToRoadmap',
       input: (() => {
         const input: RoadmapInput = {
-          materials: [{ id: 'ddia', title: 'DDIA', totalMinutes: 180, role: 'anchor', additionOrder: 0 }],
+          materials: [
+            { id: 'ddia', title: 'DDIA', totalMinutes: 180, role: 'anchor', additionOrder: 0 },
+          ],
           weeks: 4,
           startDate: '2026-04-29',
           selectedStudyDays: ['Mon', 'Wed'],
@@ -150,7 +158,9 @@ export function roadmapCases(): FixtureCase[] {
       })(),
       run: () => {
         const input: RoadmapInput = {
-          materials: [{ id: 'ddia', title: 'DDIA', totalMinutes: 180, role: 'anchor', additionOrder: 0 }],
+          materials: [
+            { id: 'ddia', title: 'DDIA', totalMinutes: 180, role: 'anchor', additionOrder: 0 },
+          ],
           weeks: 4,
           startDate: '2026-04-29',
           selectedStudyDays: ['Mon', 'Wed'],
@@ -173,7 +183,9 @@ export function roadmapCases(): FixtureCase[] {
       fn: 'addMaterialToRoadmap',
       input: (() => {
         const input: RoadmapInput = {
-          materials: [{ id: 'ddia', title: 'DDIA', totalMinutes: 180, role: 'anchor', additionOrder: 0 }],
+          materials: [
+            { id: 'ddia', title: 'DDIA', totalMinutes: 180, role: 'anchor', additionOrder: 0 },
+          ],
           weeks: 4,
           startDate: '2026-04-29',
           selectedStudyDays: ['Mon', 'Wed'],
@@ -192,7 +204,9 @@ export function roadmapCases(): FixtureCase[] {
       })(),
       run: () => {
         const input: RoadmapInput = {
-          materials: [{ id: 'ddia', title: 'DDIA', totalMinutes: 180, role: 'anchor', additionOrder: 0 }],
+          materials: [
+            { id: 'ddia', title: 'DDIA', totalMinutes: 180, role: 'anchor', additionOrder: 0 },
+          ],
           weeks: 4,
           startDate: '2026-04-29',
           selectedStudyDays: ['Mon', 'Wed'],
@@ -253,7 +267,9 @@ export function roadmapCases(): FixtureCase[] {
       fn: 'regenerateRoadmap',
       input: (() => {
         const input: RoadmapInput = {
-          materials: [{ id: 'ddia', title: 'DDIA', totalMinutes: 600, role: 'anchor', additionOrder: 0 }],
+          materials: [
+            { id: 'ddia', title: 'DDIA', totalMinutes: 600, role: 'anchor', additionOrder: 0 },
+          ],
           weeks: 4,
           startDate: '2026-04-29',
           selectedStudyDays: ['Mon', 'Wed'],
@@ -274,7 +290,9 @@ export function roadmapCases(): FixtureCase[] {
       })(),
       run: () => {
         const input: RoadmapInput = {
-          materials: [{ id: 'ddia', title: 'DDIA', totalMinutes: 600, role: 'anchor', additionOrder: 0 }],
+          materials: [
+            { id: 'ddia', title: 'DDIA', totalMinutes: 600, role: 'anchor', additionOrder: 0 },
+          ],
           weeks: 4,
           startDate: '2026-04-29',
           selectedStudyDays: ['Mon', 'Wed'],
@@ -306,7 +324,9 @@ export function roadmapCases(): FixtureCase[] {
       name: 'snapshot-single-material-4-weeks',
       fn: 'generateRoadmap',
       input: {
-        materials: [{ id: 'ddia', title: 'DDIA', totalMinutes: 600, role: 'anchor', additionOrder: 0 }],
+        materials: [
+          { id: 'ddia', title: 'DDIA', totalMinutes: 600, role: 'anchor', additionOrder: 0 },
+        ],
         weeks: 4,
         startDate: '2026-04-29',
         selectedStudyDays: ['Mon', 'Wed'],
@@ -315,7 +335,9 @@ export function roadmapCases(): FixtureCase[] {
       },
       run: () =>
         generateRoadmap({
-          materials: [{ id: 'ddia', title: 'DDIA', totalMinutes: 600, role: 'anchor', additionOrder: 0 }],
+          materials: [
+            { id: 'ddia', title: 'DDIA', totalMinutes: 600, role: 'anchor', additionOrder: 0 },
+          ],
           weeks: 4,
           startDate: '2026-04-29',
           selectedStudyDays: ['Mon', 'Wed'],
@@ -329,7 +351,13 @@ export function roadmapCases(): FixtureCase[] {
       input: {
         materials: [
           { id: 'ddia', title: 'DDIA', totalMinutes: 600, role: 'anchor', additionOrder: 0 },
-          { id: 'alex', title: 'Alex Xu System Design', totalMinutes: 400, role: 'anchor', additionOrder: 1 },
+          {
+            id: 'alex',
+            title: 'Alex Xu System Design',
+            totalMinutes: 400,
+            role: 'anchor',
+            additionOrder: 1,
+          },
         ],
         weeks: 6,
         startDate: '2026-04-29',
@@ -341,7 +369,13 @@ export function roadmapCases(): FixtureCase[] {
         generateRoadmap({
           materials: [
             { id: 'ddia', title: 'DDIA', totalMinutes: 600, role: 'anchor', additionOrder: 0 },
-            { id: 'alex', title: 'Alex Xu System Design', totalMinutes: 400, role: 'anchor', additionOrder: 1 },
+            {
+              id: 'alex',
+              title: 'Alex Xu System Design',
+              totalMinutes: 400,
+              role: 'anchor',
+              additionOrder: 1,
+            },
           ],
           weeks: 6,
           startDate: '2026-04-29',
@@ -381,7 +415,9 @@ export function roadmapCases(): FixtureCase[] {
       name: 'snapshot-n2-short-prep',
       fn: 'generateRoadmap',
       input: {
-        materials: [{ id: 'ddia', title: 'DDIA', totalMinutes: 300, role: 'anchor', additionOrder: 0 }],
+        materials: [
+          { id: 'ddia', title: 'DDIA', totalMinutes: 300, role: 'anchor', additionOrder: 0 },
+        ],
         weeks: 2,
         startDate: '2026-04-29',
         selectedStudyDays: ['Mon', 'Wed'],
@@ -390,7 +426,9 @@ export function roadmapCases(): FixtureCase[] {
       },
       run: () =>
         generateRoadmap({
-          materials: [{ id: 'ddia', title: 'DDIA', totalMinutes: 300, role: 'anchor', additionOrder: 0 }],
+          materials: [
+            { id: 'ddia', title: 'DDIA', totalMinutes: 300, role: 'anchor', additionOrder: 0 },
+          ],
           weeks: 2,
           startDate: '2026-04-29',
           selectedStudyDays: ['Mon', 'Wed'],
@@ -402,7 +440,9 @@ export function roadmapCases(): FixtureCase[] {
       name: 'snapshot-over-capacity',
       fn: 'generateRoadmap',
       input: {
-        materials: [{ id: 'ddia', title: 'DDIA', totalMinutes: 3000, role: 'anchor', additionOrder: 0 }],
+        materials: [
+          { id: 'ddia', title: 'DDIA', totalMinutes: 3000, role: 'anchor', additionOrder: 0 },
+        ],
         weeks: 2,
         startDate: '2026-04-29',
         selectedStudyDays: ['Mon', 'Wed'],
@@ -411,7 +451,9 @@ export function roadmapCases(): FixtureCase[] {
       },
       run: () =>
         generateRoadmap({
-          materials: [{ id: 'ddia', title: 'DDIA', totalMinutes: 3000, role: 'anchor', additionOrder: 0 }],
+          materials: [
+            { id: 'ddia', title: 'DDIA', totalMinutes: 3000, role: 'anchor', additionOrder: 0 },
+          ],
           weeks: 2,
           startDate: '2026-04-29',
           selectedStudyDays: ['Mon', 'Wed'],
@@ -423,7 +465,9 @@ export function roadmapCases(): FixtureCase[] {
       name: 'snapshot-under-capacity-buffer',
       fn: 'generateRoadmap',
       input: {
-        materials: [{ id: 'ddia', title: 'DDIA', totalMinutes: 60, role: 'anchor', additionOrder: 0 }],
+        materials: [
+          { id: 'ddia', title: 'DDIA', totalMinutes: 60, role: 'anchor', additionOrder: 0 },
+        ],
         weeks: 4,
         startDate: '2026-04-29',
         selectedStudyDays: ['Mon', 'Wed'],
@@ -432,7 +476,9 @@ export function roadmapCases(): FixtureCase[] {
       },
       run: () =>
         generateRoadmap({
-          materials: [{ id: 'ddia', title: 'DDIA', totalMinutes: 60, role: 'anchor', additionOrder: 0 }],
+          materials: [
+            { id: 'ddia', title: 'DDIA', totalMinutes: 60, role: 'anchor', additionOrder: 0 },
+          ],
           weeks: 4,
           startDate: '2026-04-29',
           selectedStudyDays: ['Mon', 'Wed'],
@@ -497,7 +543,9 @@ export function roadmapCases(): FixtureCase[] {
       fn: 'addMaterialToRoadmap',
       input: (() => {
         const input: RoadmapInput = {
-          materials: [{ id: 'ddia', title: 'DDIA', totalMinutes: 180, role: 'anchor', additionOrder: 0 }],
+          materials: [
+            { id: 'ddia', title: 'DDIA', totalMinutes: 180, role: 'anchor', additionOrder: 0 },
+          ],
           weeks: 4,
           startDate: '2026-04-29',
           selectedStudyDays: ['Mon', 'Wed'],
@@ -516,7 +564,9 @@ export function roadmapCases(): FixtureCase[] {
       })(),
       run: () => {
         const input: RoadmapInput = {
-          materials: [{ id: 'ddia', title: 'DDIA', totalMinutes: 180, role: 'anchor', additionOrder: 0 }],
+          materials: [
+            { id: 'ddia', title: 'DDIA', totalMinutes: 180, role: 'anchor', additionOrder: 0 },
+          ],
           weeks: 4,
           startDate: '2026-04-29',
           selectedStudyDays: ['Mon', 'Wed'],

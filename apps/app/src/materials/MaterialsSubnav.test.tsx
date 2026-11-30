@@ -54,7 +54,9 @@ describe('MaterialsSubnav', () => {
     renderSubnav('/materials')
     await waitFor(() => expect(screen.getByRole('link', { name: /Assessments 2/i })).toBeTruthy())
     expect(screen.getByRole('link', { name: /Library/i }).getAttribute('href')).toBe('/materials')
-    expect(screen.getByRole('link', { name: /Assessments 2/i }).getAttribute('href')).toBe('/assessments')
+    expect(screen.getByRole('link', { name: /Assessments 2/i }).getAttribute('href')).toBe(
+      '/assessments',
+    )
     expect(screen.getByRole('link', { name: /Practice 1/i }).getAttribute('href')).toBe('/practice')
   })
 
@@ -62,13 +64,17 @@ describe('MaterialsSubnav', () => {
     await seed()
     renderSubnav('/assessments')
     await waitFor(() => expect(screen.getByRole('link', { name: /Assessments 2/i })).toBeTruthy())
-    expect(screen.getByRole('link', { name: /Assessments 2/i }).getAttribute('aria-current')).toBe('page')
+    expect(screen.getByRole('link', { name: /Assessments 2/i }).getAttribute('aria-current')).toBe(
+      'page',
+    )
     expect(screen.getByRole('link', { name: /Library/i }).getAttribute('aria-current')).toBeNull()
   })
 
   it('exposes an accessible nav label', async () => {
     await seed()
     renderSubnav('/practice')
-    await waitFor(() => expect(screen.getByRole('navigation', { name: /Library sections/i })).toBeTruthy())
+    await waitFor(() =>
+      expect(screen.getByRole('navigation', { name: /Library sections/i })).toBeTruthy(),
+    )
   })
 })

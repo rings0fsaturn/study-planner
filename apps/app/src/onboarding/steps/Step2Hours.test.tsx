@@ -58,7 +58,7 @@ describe('Step2Hours', () => {
         <OnboardingProvider>
           <Step2Hours />
         </OnboardingProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     )
     await waitFor(() => {
       expect(screen.getByText(/h \/ wk/)).toBeInTheDocument()
@@ -73,7 +73,7 @@ describe('Step2Hours', () => {
         <OnboardingProvider>
           <Step2Hours />
         </OnboardingProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     )
     await waitFor(() => {
       expect(screen.getByText(/h \/ wk/)).toBeInTheDocument()
@@ -89,7 +89,7 @@ describe('Step2Hours', () => {
         <OnboardingProvider>
           <Step2Hours />
         </OnboardingProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     )
     await waitFor(() => {
       expect(screen.getByText(/h \/ wk/)).toBeInTheDocument()
@@ -109,7 +109,7 @@ describe('Step2Hours', () => {
         <OnboardingProvider>
           <Step2Hours />
         </OnboardingProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     )
     await waitFor(() => {
       expect(screen.getByText(/h \/ wk/)).toBeInTheDocument()
@@ -135,7 +135,7 @@ describe('Step2Hours', () => {
             <Route path="/onboarding/3" element={<div data-testid="step3">Step 3</div>} />
           </Routes>
         </OnboardingProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     )
     await waitFor(() => {
       expect(screen.getByText(/h \/ wk/)).toBeInTheDocument()

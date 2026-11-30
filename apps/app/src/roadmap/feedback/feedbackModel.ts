@@ -72,10 +72,7 @@ function fingerprint(projections: MasteryProjection[]): Map<string, string> {
  * True when two projection sets carry the same durable grades. Used for the
  * stale check: the cached snapshot versus a fresh server fetch.
  */
-export function projectionsEqual(
-  a: MasteryProjection[],
-  b: MasteryProjection[],
-): boolean {
+export function projectionsEqual(a: MasteryProjection[], b: MasteryProjection[]): boolean {
   const left = fingerprint(a)
   const right = fingerprint(b)
   if (left.size !== right.size) return false

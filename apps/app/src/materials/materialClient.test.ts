@@ -62,9 +62,10 @@ function fakeDb() {
     limit: vi.fn(async () => ({ data: [...rows], error: null })) as unknown as ReturnType<
       typeof vi.fn
     >,
-    maybeSingle: vi.fn(async () => ({ data: rows[0] ?? null, error: null })) as unknown as ReturnType<
-      typeof vi.fn
-    >,
+    maybeSingle: vi.fn(async () => ({
+      data: rows[0] ?? null,
+      error: null,
+    })) as unknown as ReturnType<typeof vi.fn>,
   }
   chain.eq.mockReturnValue(chain)
   chain.ilike.mockReturnValue(chain)
@@ -386,7 +387,12 @@ describe('MaterialClient', () => {
     } as unknown as MaterialTableLike
 
     const clientA = new MaterialClient(db)
-    await clientA.createMaterial({ clientId: 'c-1', title: 'A material', kind: 'manual', source: '' })
+    await clientA.createMaterial({
+      clientId: 'c-1',
+      title: 'A material',
+      kind: 'manual',
+      source: '',
+    })
     expect((await clientA.listMaterials()).map((m) => m.title)).toEqual(['A material'])
 
     sessionUser = 'user-b'
@@ -442,11 +448,16 @@ describe('MaterialClient', () => {
 
   it('rejects the upload without an active session', async () => {
     const { db } = fakeDb()
-    const client = new MaterialClient(db, {} as never, {} as never, {
-      auth: {
-        getSession: vi.fn(async () => ({ data: { session: null } })),
-      },
-    } as never)
+    const client = new MaterialClient(
+      db,
+      {} as never,
+      {} as never,
+      {
+        auth: {
+          getSession: vi.fn(async () => ({ data: { session: null } })),
+        },
+      } as never,
+    )
     await expect(
       client.uploadMaterialFile('mat-1', new File(['x'], 'a.pdf')),
     ).rejects.toMatchObject({ code: 'unauthorized' })
@@ -463,7 +474,10 @@ describe('MaterialClient', () => {
           if (path.includes('/view-')) {
             return { data: null, error: { message: 'Object not found', code: '404' } }
           }
-          return { data: { signedUrl: 'https://example.test/storage/v1/object/sign/x' }, error: null }
+          return {
+            data: { signedUrl: 'https://example.test/storage/v1/object/sign/x' },
+            error: null,
+          }
         }),
       })),
     } as unknown as MaterialStorageLike
@@ -526,7 +540,12 @@ describe('MaterialClient', () => {
 
     const client = new MaterialClient(db, storage)
     await expect(
-      client.getMaterialFileUrl({ id: 'mat-1', ownerId: 'user-a', source: 'a.pdf', contentVersion: '' }),
+      client.getMaterialFileUrl({
+        id: 'mat-1',
+        ownerId: 'user-a',
+        source: 'a.pdf',
+        contentVersion: '',
+      }),
     ).rejects.toMatchObject({ code: 'not_found' })
   })
 
@@ -534,7 +553,12 @@ describe('MaterialClient', () => {
     const { db } = fakeDb()
     const client = new MaterialClient(db)
     await expect(
-      client.getMaterialFileUrl({ id: 'mat-1', ownerId: 'user-a', source: 'a.pdf', contentVersion: '' }),
+      client.getMaterialFileUrl({
+        id: 'mat-1',
+        ownerId: 'user-a',
+        source: 'a.pdf',
+        contentVersion: '',
+      }),
     ).rejects.toMatchObject({ code: 'unknown' })
   })
 
@@ -551,7 +575,12 @@ describe('MaterialClient', () => {
 
     const client = new MaterialClient(db, storage)
     await expect(
-      client.getMaterialFileUrl({ id: 'mat-1', ownerId: 'user-a', source: 'a.pdf', contentVersion: '' }),
+      client.getMaterialFileUrl({
+        id: 'mat-1',
+        ownerId: 'user-a',
+        source: 'a.pdf',
+        contentVersion: '',
+      }),
     ).rejects.toMatchObject({ code: 'not_found' })
   })
 

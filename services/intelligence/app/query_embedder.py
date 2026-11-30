@@ -46,13 +46,8 @@ def embed_queries(
 ) -> list[list[float] | None]:
     """Embed user queries with the provider's query prompt/taskType."""
     embedder = get_embedder(client=client, token_counter=token_counter)
-    # Sidecar honours is_query; Gemini honours taskType=retrieval_query internally.
-    if hasattr(embedder, "embed"):
-        try:
-            # SidecarEmbedder supports is_query kwarg
-            return embedder.embed(texts, is_query=True)  # type: ignore[call-arg,arg-type]
-        except TypeError:
-            return embedder.embed(texts)
+    if isinstance(embedder, SidecarEmbedder):
+        return embedder.embed(texts, is_query=True)
     return embedder.embed(texts)
 
 
@@ -63,7 +58,6 @@ def embed_chunks(
 ) -> list[list[float] | None]:
     """Embed chunk passages (is_query=False for sidecar)."""
     embedder = get_embedder(client=client, token_counter=token_counter)
-    try:
-        return embedder.embed(texts, is_query=False)  # type: ignore[call-arg,arg-type]
-    except TypeError:
-        return embedder.embed(texts)
+    if isinstance(embedder, SidecarEmbedder):
+        return embedder.embed(texts, is_query=False)
+    return embedder.embed(texts)

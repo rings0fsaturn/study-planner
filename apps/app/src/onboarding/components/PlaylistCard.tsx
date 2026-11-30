@@ -19,11 +19,11 @@ export function PlaylistCard({ playlist, onConfirm, onRemove, onRoleChange }: Pl
   const [loadingPopupOpen, setLoadingPopupOpen] = useState(false)
 
   const selectedCount = useMemo(
-    () => playlist.videos.filter(v => v.selected).length,
+    () => playlist.videos.filter((v) => v.selected).length,
     [playlist.videos],
   )
   const totalMinutes = useMemo(
-    () => playlist.videos.filter(v => v.selected).reduce((s, v) => s + v.durationMinutes, 0),
+    () => playlist.videos.filter((v) => v.selected).reduce((s, v) => s + v.durationMinutes, 0),
     [playlist.videos],
   )
   const hours = Math.floor(totalMinutes / 60)
@@ -49,12 +49,22 @@ export function PlaylistCard({ playlist, onConfirm, onRemove, onRoleChange }: Pl
 
   return (
     <>
-      <div className="material-row" onClick={handleClick} style={{ cursor: 'pointer' }}>
+      <div
+        className="material-row"
+        role="button"
+        tabIndex={0}
+        onClick={handleClick}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            handleClick()
+          }
+        }}
+        style={{ cursor: 'pointer' }}
+      >
         <div className="material-icon pl">PL</div>
         <div className="material-body">
-          <div className="material-title">
-            {playlist.title || 'Loading playlist…'}
-          </div>
+          <div className="material-title">{playlist.title || 'Loading playlist…'}</div>
           {playlist.fetchStatus === 'success' && (
             <div className="material-meta">
               {playlist.confirmed
@@ -82,19 +92,27 @@ export function PlaylistCard({ playlist, onConfirm, onRemove, onRoleChange }: Pl
               className="field"
               style={{ width: 'auto', minWidth: '110px' }}
               value={ROLE_TO_LABEL[playlist.role]}
-              onClick={e => e.stopPropagation()}
-              onChange={e => handleRoleChange(e.target.value)}
+              onClick={(e) => e.stopPropagation()}
+              onChange={(e) => handleRoleChange(e.target.value)}
             >
-              {ROLE_LABEL_OPTIONS.map(l => <option key={l} value={l}>{l}</option>)}
+              {ROLE_LABEL_OPTIONS.map((l) => (
+                <option key={l} value={l}>
+                  {l}
+                </option>
+              ))}
             </select>
           )}
           <button
             className="material-row-action"
-            onClick={e => { e.stopPropagation(); onRemove(playlist.id) }}
+            onClick={(e) => {
+              e.stopPropagation()
+              onRemove(playlist.id)
+            }}
             title="Remove playlist"
           >
             <svg className="icon icon-sm" viewBox="0 0 24 24">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
           </button>
         </div>
@@ -109,9 +127,7 @@ export function PlaylistCard({ playlist, onConfirm, onRemove, onRoleChange }: Pl
         />
       )}
 
-      {loadingPopupOpen && (
-        <PlaylistLoadingPopup onClose={() => setLoadingPopupOpen(false)} />
-      )}
+      {loadingPopupOpen && <PlaylistLoadingPopup onClose={() => setLoadingPopupOpen(false)} />}
     </>
   )
 }

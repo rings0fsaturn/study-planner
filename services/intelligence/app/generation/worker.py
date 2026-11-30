@@ -302,9 +302,15 @@ def _summarize_passage(
 
     verdicts = route_batch_passage(answers, len(chunks))
     ids = [chunk.chunk_id for chunk in chunks]
-    kept = [cid for cid, verdict in zip(ids, verdicts) if verdict in PASSAGE_ENFORCE_VERDICTS]
+    kept = [
+        cid
+        for cid, verdict in zip(ids, verdicts, strict=False)
+        if verdict in PASSAGE_ENFORCE_VERDICTS
+    ]
     dropped = [
-        cid for cid, verdict in zip(ids, verdicts) if verdict not in PASSAGE_ENFORCE_VERDICTS
+        cid
+        for cid, verdict in zip(ids, verdicts, strict=False)
+        if verdict not in PASSAGE_ENFORCE_VERDICTS
     ]
     floor = None
     if chunks and not kept:
@@ -1161,7 +1167,7 @@ class GenerationWorker:
             return chunks
         applied = [
             chunk
-            for chunk, verdict in zip(chunks, summary["verdicts"])
+            for chunk, verdict in zip(chunks, summary["verdicts"], strict=False)
             if verdict in PASSAGE_ENFORCE_VERDICTS
         ]
         if not applied and summary["floor"]:
@@ -1347,7 +1353,6 @@ class GenerationWorker:
                 retryable=True,
             )
         tests = [*accepted["visibleTests"], *accepted["hiddenTests"]]
-        passed = 0
         for index, test in enumerate(tests, start=1):
             run = self._sandbox.execute(
                 source=str(accepted["referenceSolution"]),
@@ -1364,11 +1369,10 @@ class GenerationWorker:
                 return {
                     "code": "self_check_failed",
                     "message": (
-                        f"reference solution passed {passed}/{len(tests)} tests; "
+                        f"reference solution passed {index - 1}/{len(tests)} tests; "
                         f"first failure: {name} ({run.outcome})"
                     ),
                 }
-            passed += 1
         return None
 
     def _accept_question(

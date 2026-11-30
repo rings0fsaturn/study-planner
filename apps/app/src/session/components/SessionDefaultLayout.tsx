@@ -1,64 +1,61 @@
-import type { ActiveSessionRecord, SessionState } from '../types';
-import type { PomodoroPhase } from '../pomodoro';
-import {
-  PulseDot,
-  SessionEyebrow,
-  getEyebrowColorClass,
-  SessionTitle,
-  SessionSubtitle,
-  TimerDisplay,
-  PomodoroIndicator,
-  PlannedEndLine,
-  OpenMaterialButton,
-  MaterialStrip,
-  EndSessionButton,
-  ComeBackLaterButton,
-  PauseResumeButton,
-  SessionFrame,
-  PlannedEndBanner,
-} from './index';
-import { SessionBanner } from './SessionBanner';
+import type { ActiveSessionRecord, SessionState } from '../types'
+import type { PomodoroPhase } from '../pomodoro'
+import { PulseDot } from './PulseDot'
+import { SessionEyebrow, getEyebrowColorClass } from './SessionEyebrow'
+import { SessionTitle } from './SessionTitle'
+import { SessionSubtitle } from './SessionSubtitle'
+import { TimerDisplay } from './TimerDisplay'
+import { PomodoroIndicator } from './PomodoroIndicator'
+import { PlannedEndLine } from './PlannedEndLine'
+import { OpenMaterialButton } from './OpenMaterialButton'
+import { MaterialStrip } from './MaterialStrip'
+import { EndSessionButton } from './EndSessionButton'
+import { ComeBackLaterButton } from './ComeBackLaterButton'
+import { PauseResumeButton } from './PauseResumeButton'
+import { SessionFrame } from './SessionFrame'
+import { PlannedEndBanner } from './PlannedEndBanner'
+import { SessionBanner } from './SessionBanner'
 
 export interface SessionDefaultLayoutProps {
-  record: ActiveSessionRecord;
-  sessionState: SessionState;
-  elapsedActiveMs: number;
-  pomodoroPhase: PomodoroPhase;
-  isPaused: boolean;
-  isOverrun: boolean;
-  isBreak: boolean;
-  overrunMinutes: number;
-  onPauseResume: () => void;
-  onEnd: () => void;
-  onComeBackLater: () => void;
-  articleAutoOpened?: boolean;
-  plannedEndReached?: boolean;
-  plannedEndDismissed?: boolean;
-  onDismissPlannedEnd?: () => void;
-  onEndFromBanner?: () => void;
-  unusual?: boolean;
-  onUnusualChange?: (value: boolean) => void;
+  record: ActiveSessionRecord
+  sessionState: SessionState
+  elapsedActiveMs: number
+  pomodoroPhase: PomodoroPhase
+  isPaused: boolean
+  isOverrun: boolean
+  isBreak: boolean
+  overrunMinutes: number
+  onPauseResume: () => void
+  onEnd: () => void
+  onComeBackLater: () => void
+  articleAutoOpened?: boolean
+  plannedEndReached?: boolean
+  plannedEndDismissed?: boolean
+  onDismissPlannedEnd?: () => void
+  onEndFromBanner?: () => void
+  unusual?: boolean
+  onUnusualChange?: (value: boolean) => void
 }
 
 function getMaterialMeta(record: ActiveSessionRecord): string {
   switch (record.kind) {
     case 'youtube':
-      return 'YOUTUBE · EMBEDDED';
+      return 'YOUTUBE · EMBEDDED'
     case 'article':
-      return record.materialUrl ? 'ARTICLE · LINKED' : 'ARTICLE';
+      return record.materialUrl ? 'ARTICLE · LINKED' : 'ARTICLE'
     default:
-      return record.materialUrl ? 'MANUAL · LINKED' : 'MANUAL · NO EMBED';
+      return record.materialUrl ? 'MANUAL · LINKED' : 'MANUAL · NO EMBED'
   }
 }
 
 function getSubtitle(record: ActiveSessionRecord): string {
   switch (record.kind) {
     case 'article':
-      return 'Article · reading in new tab';
+      return 'Article · reading in new tab'
     case 'youtube':
-      return 'YouTube · embedded';
+      return 'YouTube · embedded'
     default:
-      return record.materialUrl ? 'Linked material' : 'Manual · pen and paper';
+      return record.materialUrl ? 'Linked material' : 'Manual · pen and paper'
   }
 }
 
@@ -82,8 +79,10 @@ export function SessionDefaultLayout({
   unusual,
   onUnusualChange,
 }: SessionDefaultLayoutProps) {
-  const plannedEndTime = new Date(new Date(record.startedAt).getTime() + record.plannedMinutes * 60_000);
-  const materialMeta = getMaterialMeta(record);
+  const plannedEndTime = new Date(
+    new Date(record.startedAt).getTime() + record.plannedMinutes * 60_000,
+  )
+  const materialMeta = getMaterialMeta(record)
 
   return (
     <div className="session-layout session-layout-centered">
@@ -106,14 +105,16 @@ export function SessionDefaultLayout({
           actionLabel="Reopen article"
           onAction={() => {
             if (record.materialUrl) {
-              window.open(record.materialUrl, '_blank');
+              window.open(record.materialUrl, '_blank')
             }
           }}
         />
       )}
 
       <SessionFrame overrun={isOverrun} isBreak={isBreak} isPaused={isPaused}>
-        <div className={`session-eyebrow-row ${getEyebrowColorClass(sessionState, overrunMinutes, isBreak)}`}>
+        <div
+          className={`session-eyebrow-row ${getEyebrowColorClass(sessionState, overrunMinutes, isBreak)}`}
+        >
           <PulseDot state={sessionState} />
           <SessionEyebrow
             state={sessionState}
@@ -156,18 +157,23 @@ export function SessionDefaultLayout({
           <OpenMaterialButton url={record.materialUrl} />
         )}
 
-        <MaterialStrip
-          title={record.sessionTitle}
-          meta={materialMeta}
-          kind={record.kind}
-        />
+        <MaterialStrip title={record.sessionTitle} meta={materialMeta} kind={record.kind} />
       </SessionFrame>
 
       {onUnusualChange && (
         <div
           className={`checkbox-row${unusual ? ' checked' : ''}`}
           style={{ margin: '0 auto', maxWidth: 320, marginBottom: 'var(--space-3)' }}
+          role="checkbox"
+          aria-checked={Boolean(unusual)}
+          tabIndex={0}
           onClick={() => onUnusualChange(!unusual)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault()
+              onUnusualChange(!unusual)
+            }
+          }}
         >
           <span className={`checkbox-box${unusual ? ' checked' : ''}`} />
           <div className="checkbox-body">
@@ -178,10 +184,8 @@ export function SessionDefaultLayout({
 
       <div className="session-actions">
         <EndSessionButton onEnd={onEnd} />
-        {!isPaused && (
-          <ComeBackLaterButton onComeBackLater={onComeBackLater} />
-        )}
+        {!isPaused && <ComeBackLaterButton onComeBackLater={onComeBackLater} />}
       </div>
     </div>
-  );
+  )
 }

@@ -39,9 +39,7 @@ def embed_query(client: httpx.Client, text: str) -> list[float]:
     return [float(value) for value in response.json()["embeddings"][0]]
 
 
-def retrieve(
-    client: httpx.Client, url: str, key: str, material_id: str, steer: str
-) -> list[dict]:
+def retrieve(client: httpx.Client, url: str, key: str, material_id: str, steer: str) -> list[dict]:
     vector = embed_query(client, steer)
     literal = "[" + ",".join(f"{value:.8f}" for value in vector) + "]"
     response = client.post(

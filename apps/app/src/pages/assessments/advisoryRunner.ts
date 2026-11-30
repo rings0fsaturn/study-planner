@@ -26,7 +26,7 @@ export interface AdvisoryResult {
 export type AdvisoryPhase = 'idle' | 'loading' | 'running' | 'done'
 
 interface PyodideLoader {
-  loadPyodide(options: { indexURL: string }): Promise<PyodideInstance>
+  loadPyodide: (options: { indexURL: string }) => Promise<PyodideInstance>
 }
 
 interface PyodideInstance {

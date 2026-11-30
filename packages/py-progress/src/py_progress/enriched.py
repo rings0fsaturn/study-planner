@@ -33,9 +33,7 @@ ENRICHED_FEATURE_NAMES = (
 
 def _context_timestamp(next_context: dict[str, Any]) -> str | None:
     raw = (
-        next_context.get("startedAt")
-        or next_context.get("started_at")
-        or next_context.get("date")
+        next_context.get("startedAt") or next_context.get("started_at") or next_context.get("date")
     )
     return str(raw) if raw is not None else None
 
@@ -98,9 +96,7 @@ def _days_since_epoch(day: str | None) -> int | None:
 
 def _deadline_urgency(history: list[dict], next_context: dict[str, Any]) -> float:
     horizon = _planned_horizon(next_context)
-    deadline = _days_since_epoch(
-        str(horizon.get("deadline")) if horizon.get("deadline") else None
-    )
+    deadline = _days_since_epoch(str(horizon.get("deadline")) if horizon.get("deadline") else None)
     current = _days_since_epoch(_context_date(next_context))
     first = _days_since_epoch(_context_date(history[0])) if history else current
     if deadline is None or current is None or first is None:
@@ -229,9 +225,7 @@ class EnrichedShrinkageCalibrator:
         )
         residuals = y - x @ beta
         residual_variance = (
-            float(np.var(residuals, ddof=1))
-            if len(residuals) > 1
-            else BAYESIAN_PRIOR_VARIANCE
+            float(np.var(residuals, ddof=1)) if len(residuals) > 1 else BAYESIAN_PRIOR_VARIANCE
         )
         return EnrichedShrinkageFit(
             coefficients=tuple(float(value) for value in beta),
@@ -376,12 +370,12 @@ def production_calibrator() -> DualPriorWeightedCalibrator | EnrichedShrinkageCa
 
 
 __all__ = [
-    "DualPriorWeightedCalibrator",
     "ENRICHED_FEATURE_NAMES",
-    "EnrichedShrinkageCalibrator",
-    "EnrichedShrinkageFit",
     "FROZEN_POPULATION_PRIOR",
     "PRODUCTION_PRIOR_STRATEGY",
     "REALITY_POPULATION_PRIOR",
+    "DualPriorWeightedCalibrator",
+    "EnrichedShrinkageCalibrator",
+    "EnrichedShrinkageFit",
     "production_calibrator",
 ]

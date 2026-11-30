@@ -4,14 +4,15 @@ import type { GuideFrame, RevealResponse } from '../types'
 
 /** Test double for `GuideClientLike`: every method is a `vi.fn` by default. */
 export class FakeGuideClient implements GuideClientLike {
-  streamHint = vi.fn(
-    async (
-      _request: Parameters<GuideClientLike['streamHint']>[0],
-      _handlers: Parameters<GuideClientLike['streamHint']>[1],
-    ): Promise<void> => {
-      throw new Error('streamHint not scripted')
-    },
-  )
+  streamHint = vi.fn<
+    [
+      request: Parameters<GuideClientLike['streamHint']>[0],
+      handlers: Parameters<GuideClientLike['streamHint']>[1],
+    ],
+    Promise<void>
+  >(async () => {
+    throw new Error('streamHint not scripted')
+  })
 
   reveal = vi.fn(async (): Promise<RevealResponse> => {
     throw new Error('reveal not scripted')

@@ -118,32 +118,34 @@
   letter-spacing: 0.01em;
   border: none;
   cursor: pointer;
-  transition: background var(--duration-2) var(--ease-out), color var(--duration-2) var(--ease-out);
+  transition:
+    background var(--duration-2) var(--ease-out),
+    color var(--duration-2) var(--ease-out);
 }
 
-.swap-fab[data-state="idle"] {
+.swap-fab[data-state='idle'] {
   background: var(--surface-card);
   color: var(--text-primary);
   border: 1px solid var(--border-default);
 }
 
-.swap-fab[data-state="idle"]:hover {
+.swap-fab[data-state='idle']:hover {
   background: var(--surface-recessed);
 }
 
-.swap-fab[data-state="cancel"] {
+.swap-fab[data-state='cancel'] {
   background: var(--surface-card);
   color: var(--text-secondary);
   border: 1px solid var(--border-subtle);
 }
 
-.swap-fab[data-state="proceed"] {
+.swap-fab[data-state='proceed'] {
   background: var(--terracotta);
   color: var(--paper);
   border: 1px solid var(--terracotta-d);
 }
 
-.swap-fab[data-state="proceed"]:hover {
+.swap-fab[data-state='proceed']:hover {
   background: var(--terracotta-d);
 }
 

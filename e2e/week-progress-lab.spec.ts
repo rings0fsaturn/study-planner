@@ -47,10 +47,12 @@ async function createTestUser(email: string, password: string): Promise<void> {
     const request = httpsRequest(options, (result) => {
       const chunks: Buffer[] = []
       result.on('data', (chunk: Buffer) => chunks.push(chunk))
-      result.on('end', () => resolve({
-        status: result.statusCode ?? 0,
-        body: Buffer.concat(chunks).toString('utf8'),
-      }))
+      result.on('end', () =>
+        resolve({
+          status: result.statusCode ?? 0,
+          body: Buffer.concat(chunks).toString('utf8'),
+        }),
+      )
     })
     request.on('error', reject)
     request.end(payload)
@@ -83,11 +85,17 @@ async function openLab(page: Page): Promise<void> {
   await expect(opener).toBeVisible({ timeout: 10_000 })
   await opener.focus()
   await expect(opener).toHaveAttribute('aria-expanded', 'false')
-  await expect.poll(() => page.getByText('Open Progress Lab', { exact: true }).evaluate(
-    (element) => getComputedStyle(element).opacity,
-  )).toBe('1')
+  await expect
+    .poll(() =>
+      page
+        .getByText('Open Progress Lab', { exact: true })
+        .evaluate((element) => getComputedStyle(element).opacity),
+    )
+    .toBe('1')
   await opener.click()
-  await expect(page.getByRole('dialog', { name: 'Study trajectory and pace scenario' })).toBeVisible()
+  await expect(
+    page.getByRole('dialog', { name: 'Study trajectory and pace scenario' }),
+  ).toBeVisible()
   await expect(opener).toHaveAttribute('aria-expanded', 'true')
 }
 
@@ -174,7 +182,8 @@ test.use({
 
 test.describe('Week Progress Lab', () => {
   test.beforeEach(() => {
-    if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) test.skip()
+    if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY)
+      test.skip(true, 'SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not set')
   })
 
   test('current and historical inspection remain viewport-fit', async ({ page }, testInfo) => {
@@ -205,8 +214,9 @@ test.describe('Week Progress Lab', () => {
       await openLab(page)
       const lab = page.getByRole('dialog', { name: 'Study trajectory and pace scenario' })
 
-      const chart = lab
-        .locator('.progress-lab-chart-stage svg[aria-label="Hours studied versus plan"]')
+      const chart = lab.locator(
+        '.progress-lab-chart-stage svg[aria-label="Hours studied versus plan"]',
+      )
       const chartText = await chart.textContent()
       expect(chartText).toContain('0m')
       expect(chartText).toMatch(/\d+h/)
@@ -223,11 +233,20 @@ test.describe('Week Progress Lab', () => {
       await expect(lab.getByTestId('capacity-scenario-line')).toHaveCount(0)
       await expect(lab.getByTestId('finish-flag-scenario')).toHaveCount(0)
 
-      await expect(page.getByRole('button', { name: 'Full plan' })).toHaveAttribute('aria-pressed', 'true')
+      await expect(page.getByRole('button', { name: 'Full plan' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      )
       await page.getByRole('button', { name: '30 days' }).click()
-      await expect(page.getByRole('button', { name: '30 days' })).toHaveAttribute('aria-pressed', 'true')
+      await expect(page.getByRole('button', { name: '30 days' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      )
       await page.getByRole('button', { name: 'This week' }).click()
-      await expect(page.getByRole('button', { name: 'This week' })).toHaveAttribute('aria-pressed', 'true')
+      await expect(page.getByRole('button', { name: 'This week' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      )
 
       const confidence = page.getByRole('button', { name: 'Confidence band' })
       await confidence.click()
@@ -280,8 +299,9 @@ test.describe('Week Progress Lab', () => {
     await page.goto(`${APP_URL}/study/week`)
     await openLab(page)
     await page.getByRole('slider', { name: 'Extra minutes per study day' }).fill('30')
-    const scenarioFinish = (await page.getByTestId('finish-narrative-scenario').locator('strong').innerText())
-      .replace(/, \d{4}$/, '')
+    const scenarioFinish = (
+      await page.getByTestId('finish-narrative-scenario').locator('strong').innerText()
+    ).replace(/, \d{4}$/, '')
     await page.getByRole('link', { name: 'Replan with this pace' }).click()
     await page.waitForURL(/\/study\/replan\?paceDeltaMinutes=30$/)
     await expect(page.getByTestId('hours-per-day-value')).toContainText('2h')
@@ -297,7 +317,9 @@ test.describe('Week Progress Lab', () => {
     await expect(historicalLab.getByTestId('finish-flag-forecast')).toHaveCount(0)
     await expect(historicalLab.getByTestId('finish-narrative-plan')).toBeVisible()
     await expect(historicalLab.getByTestId('finish-narrative-forecast')).toHaveCount(0)
-    await expect(historicalLab.getByRole('slider', { name: 'Extra minutes per study day' })).toHaveCount(0)
+    await expect(
+      historicalLab.getByRole('slider', { name: 'Extra minutes per study day' }),
+    ).toHaveCount(0)
     await expect(historicalLab.getByRole('link', { name: 'Replan with this pace' })).toHaveCount(0)
     const historicalChart = historicalLab.locator(
       '.progress-lab-chart-stage svg[aria-label="Hours studied versus plan"]',

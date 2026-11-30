@@ -11,9 +11,7 @@ export function MetadataFetcherProvider({
   children: ReactNode
 }) {
   return (
-    <MetadataFetcherContext.Provider value={fetcher}>
-      {children}
-    </MetadataFetcherContext.Provider>
+    <MetadataFetcherContext.Provider value={fetcher}>{children}</MetadataFetcherContext.Provider>
   )
 }
 

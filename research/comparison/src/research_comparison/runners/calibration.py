@@ -9,11 +9,11 @@ from typing import Any
 import numpy as np
 
 from research_comparison.baselines.calibration import (
+    ENRICHED_FEATURE_NAMES,
+    FINGERPRINT_NAMES,
     ArchetypeRouterHardCalibrator,
     ArchetypeSoftCalibrator,
     CalibrationCandidate,
-    ENRICHED_FEATURE_NAMES,
-    FINGERPRINT_NAMES,
     DualPriorWeightedCalibrator,
     EnrichedShrinkageCalibrator,
     behavioral_fingerprint,
@@ -44,7 +44,6 @@ from research_comparison.runners.rigour import (
     latest_dataset_dir as _latest_dataset_dir,
 )
 from research_comparison.writers.results import manifest_from_dataset, write_stamped_json
-
 
 FROZEN_REFERENCE_DATASET_ID = "synthetic-21c2cdabfa91-seed0-n5400"
 REALITY_REFERENCE_DATASET_ID = "synthetic-reality-c545404bcacf-seed0-n5400"
@@ -410,11 +409,15 @@ def _prepare_calibration_candidates(
                 )
                 grid.append({"ridge": ridge, "shrink": shrink, "score": score})
         finite = [row for row in grid if math.isfinite(row["score"])]
-        selected = min(finite, key=lambda row: row["score"]) if finite else {
-            "ridge": 2.0,
-            "shrink": 6.0,
-            "score": math.inf,
-        }
+        selected = (
+            min(finite, key=lambda row: row["score"])
+            if finite
+            else {
+                "ridge": 2.0,
+                "shrink": 6.0,
+                "score": math.inf,
+            }
+        )
         temperature_grid = []
         for temperature in [0.5, 1.0, 2.0]:
             temperature_grid.append(
@@ -431,9 +434,7 @@ def _prepare_calibration_candidates(
                     ),
                 }
             )
-        finite_temperature = [
-            row for row in temperature_grid if math.isfinite(float(row["score"]))
-        ]
+        finite_temperature = [row for row in temperature_grid if math.isfinite(float(row["score"]))]
         selected_temperature = (
             min(finite_temperature, key=lambda row: row["score"])
             if finite_temperature
@@ -507,8 +508,7 @@ def _prepare_calibration_candidates(
                 },
                 "temperature_grid_scores": temperature_grid,
                 "type_priors": {
-                    key: list(value)
-                    for key, value in archetype_bundle["type_priors"].items()
+                    key: list(value) for key, value in archetype_bundle["type_priors"].items()
                 },
                 "prototype_fingerprints": {
                     key: list(value)
@@ -591,14 +591,9 @@ def _paired_by_candidate(
             result: dict[str, float] = {}
             for metric in metrics:
                 baseline = [
-                    _mean(
-                        by_band_seed_candidate_metric[
-                            (band, seed, baseline_candidate, metric)
-                        ]
-                    )
+                    _mean(by_band_seed_candidate_metric[(band, seed, baseline_candidate, metric)])
                     for seed in seeds
-                    if (band, seed, baseline_candidate, metric)
-                    in by_band_seed_candidate_metric
+                    if (band, seed, baseline_candidate, metric) in by_band_seed_candidate_metric
                 ]
                 challenger = [
                     _mean(by_band_seed_candidate_metric[(band, seed, candidate, metric)])

@@ -108,7 +108,11 @@ export function AssessmentConfig() {
   if (loadStatus === 'error' || !material) {
     return (
       <div className="materials-page">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('/materials')}>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          onClick={() => navigate('/materials')}
+        >
           ← Back to library
         </button>
         <div className="banner attention" style={{ marginTop: '1rem' }}>
@@ -131,7 +135,9 @@ export function AssessmentConfig() {
         >
           ← Back to material
         </button>
-        <h1 style={{ margin: '0.5rem 0 0.25rem', font: '2rem var(--font-display)', lineHeight: 1.1 }}>
+        <h1
+          style={{ margin: '0.5rem 0 0.25rem', font: '2rem var(--font-display)', lineHeight: 1.1 }}
+        >
           Generate assessment
         </h1>
         <div className="banner attention" style={{ marginTop: '1rem', maxWidth: '640px' }}>
@@ -226,16 +232,24 @@ export function AssessmentConfig() {
         // generation already stands server-side, so log and continue.
         logger.warn('[assessments] AssessmentCreated append failed', appendError)
       }
-      navigate(`/assessments/${assessmentId}`)
+      void navigate(`/assessments/${assessmentId}`)
     } catch (err) {
-      setError(err instanceof AssessmentServiceError ? err : new AssessmentServiceError('unknown', 'assessment request failed', false))
+      setError(
+        err instanceof AssessmentServiceError
+          ? err
+          : new AssessmentServiceError('unknown', 'assessment request failed', false),
+      )
       setSubmitting(false)
     }
   }
 
   return (
     <div className="materials-page">
-      <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate(`/materials/${material.id}`)}>
+      <button
+        type="button"
+        className="btn btn-ghost btn-sm"
+        onClick={() => navigate(`/materials/${material.id}`)}
+      >
         ← Back to material
       </button>
       <h1 style={{ margin: '0.5rem 0 0.25rem', font: '2rem var(--font-display)', lineHeight: 1.1 }}>
@@ -249,7 +263,7 @@ export function AssessmentConfig() {
         <div className="card-title">{material.title}</div>
         <div className="material-practice-options">
           <div className="field-group" style={{ maxWidth: '100%' }}>
-            <label className="field-label">Question family</label>
+            <span className="field-label">Question family</span>
             <div className="chip-row" role="group" aria-label="Question family">
               {FAMILY_OPTIONS.map((option) => (
                 <button
@@ -273,7 +287,7 @@ export function AssessmentConfig() {
             </p>
           </div>
           <div className="field-group" style={{ maxWidth: '100%' }}>
-            <label className="field-label">Difficulty band</label>
+            <span className="field-label">Difficulty band</span>
             <div className="chip-row">
               {DIFFICULTY_OPTIONS.map((option) => (
                 <button
@@ -305,7 +319,7 @@ export function AssessmentConfig() {
             </p>
           </div>
           <div className="field-group" style={{ maxWidth: '100%' }}>
-            <label className="field-label">Scope (optional)</label>
+            <span className="field-label">Scope (optional)</span>
             {outlineEntries.length > 0 && (
               <div className="chip-row" role="group" aria-label="Chapter scope">
                 <button
@@ -330,7 +344,14 @@ export function AssessmentConfig() {
               </div>
             )}
             {pageCount !== null ? (
-              <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-end', marginTop: '0.5rem' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  gap: '0.75rem',
+                  alignItems: 'flex-end',
+                  marginTop: '0.5rem',
+                }}
+              >
                 <div>
                   <label className="field-label" htmlFor="assessment-page-start">
                     From page

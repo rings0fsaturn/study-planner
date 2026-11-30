@@ -63,7 +63,7 @@ describe('Step1Deadline', () => {
         <OnboardingProvider>
           <Step1Deadline />
         </OnboardingProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     )
     await waitFor(() => {
       expect(screen.getByLabelText('Target date')).toBeInTheDocument()
@@ -78,7 +78,7 @@ describe('Step1Deadline', () => {
         <OnboardingProvider>
           <Step1Deadline />
         </OnboardingProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     )
     await waitFor(() => {
       expect(screen.getByLabelText('Target date')).toBeInTheDocument()
@@ -95,7 +95,7 @@ describe('Step1Deadline', () => {
         <OnboardingProvider>
           <Step1Deadline />
         </OnboardingProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     )
     await waitFor(() => {
       expect(screen.getByLabelText('Target date')).toBeInTheDocument()
@@ -113,7 +113,7 @@ describe('Step1Deadline', () => {
             <Route path="/onboarding/2" element={<div data-testid="step2">Step 2</div>} />
           </Routes>
         </OnboardingProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     )
     await waitFor(() => {
       expect(screen.getByLabelText('Target date')).toBeInTheDocument()

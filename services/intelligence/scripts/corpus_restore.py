@@ -148,9 +148,7 @@ def snapshot_library(client: httpx.Client, base: str, key: str, owner_id: str) -
     }
 
 
-def _delete_owner_rows(
-    client: httpx.Client, base: str, snapshot: dict
-) -> None:
+def _delete_owner_rows(client: httpx.Client, base: str, snapshot: dict) -> None:
     """Delete one owner's rows + storage objects via service-role (D-02).
 
     Order mirrors sidecar_e2e.py cleanup: chunks -> jobs -> telemetry ->
@@ -168,9 +166,7 @@ def _delete_owner_rows(
         client.delete(
             f"{base}/rest/v1/generation_telemetry?material_id=eq.{material_id}"
         ).raise_for_status()
-        client.delete(
-            f"{base}/rest/v1/materials?id=eq.{material_id}"
-        ).raise_for_status()
+        client.delete(f"{base}/rest/v1/materials?id=eq.{material_id}").raise_for_status()
     seen: set[str] = set()
     for obj in snapshot["storage_objects"]:
         name = obj["name"]
@@ -215,9 +211,7 @@ def cmd_wipe(args: argparse.Namespace) -> int:
     run = run_id()
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
     with _service_client(key) as client:
-        owner_id = args.owner_id or _find_owner(
-            client, base, key, os.getenv("E2E_LIVE_EMAIL")
-        )
+        owner_id = args.owner_id or _find_owner(client, base, key, os.getenv("E2E_LIVE_EMAIL"))
         snapshot = snapshot_library(client, base, key, owner_id)
         pre_path = EVIDENCE_DIR / f"{run}-pre-wipe.json"
         pre_path.write_text(
@@ -260,18 +254,14 @@ def cmd_wipe(args: argparse.Namespace) -> int:
             },
         }
         post_path = EVIDENCE_DIR / f"{run}-wipe.json"
-        post_path.write_text(
-            json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8"
-        )
+        post_path.write_text(json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8")
         print(f"WIPE OK: owner {owner_id} library cleared")
         print(f"pre-wipe snapshot: {pre_path}")
         print(f"wipe evidence:     {post_path}")
     return 0
 
 
-def _material_payload(
-    owner_id: str, material_id: str, title: str, pdf_name: str
-) -> dict:
+def _material_payload(owner_id: str, material_id: str, title: str, pdf_name: str) -> dict:
     return {
         "id": material_id,
         "user_id": owner_id,
@@ -345,8 +335,7 @@ def _check_vectors(
     skipped = [c for c in chunks if c.get("skipped")]
     if len(chunks) != expected_chunks:
         raise SystemExit(
-            f"chunk count {len(chunks)} != expected {expected_chunks} "
-            "(no auto-retry, D-08)"
+            f"chunk count {len(chunks)} != expected {expected_chunks} (no auto-retry, D-08)"
         )
     if nulls:
         raise SystemExit(f"{len(nulls)} NULL vectors remain (no auto-retry, D-08)")
@@ -392,9 +381,7 @@ def _verify_and_emit(
         raise SystemExit(f"material {material_id} not found after restore")
     post = post[0]
     if post.get("embedding_provider") != "qwen-sidecar":
-        raise SystemExit(
-            f"provider={post.get('embedding_provider')!r} (expected qwen-sidecar)"
-        )
+        raise SystemExit(f"provider={post.get('embedding_provider')!r} (expected qwen-sidecar)")
     jobs = client.get(
         f"{base}/rest/v1/ingestion_jobs",
         params={
@@ -456,12 +443,8 @@ def _verify_and_emit(
         "telemetry_report_md": report_text,
     }
     json_path = EVIDENCE_DIR / f"{run}-restore.json"
-    json_path.write_text(
-        json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8"
-    )
-    print(
-        f"RESTORE OK: {material_id} ready with {len(chunks)} chunks, 0 NULL"
-    )
+    json_path.write_text(json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8")
+    print(f"RESTORE OK: {material_id} ready with {len(chunks)} chunks, 0 NULL")
     print(f"evidence: {json_path}")
     return 0
 
@@ -497,17 +480,13 @@ def cmd_restore(args: argparse.Namespace) -> int:
                     f"material {args.material_id} already restored "
                     f"({row.get('chunk_count')} chunks); verifying and writing evidence"
                 )
-                return _verify_and_emit(
-                    client, base, key, args, args.material_id, run
-                )
+                return _verify_and_emit(client, base, key, args, args.material_id, run)
             raise SystemExit(
                 f"material {args.material_id} exists in state "
                 f"{row.get('ingestion_state')}/{row.get('embedding_provider')}; "
                 "run `wipe` first (no overwrite, D-08)"
             )
-        owner_id = args.owner_id or _find_owner(
-            client, base, key, os.getenv("E2E_LIVE_EMAIL")
-        )
+        owner_id = args.owner_id or _find_owner(client, base, key, os.getenv("E2E_LIVE_EMAIL"))
         object_path = f"{owner_id}/{args.material_id}/{pdf.name}"
         upload = client.post(
             f"{base}/storage/v1/object/material-raw/{object_path}",
@@ -519,9 +498,7 @@ def cmd_restore(args: argparse.Namespace) -> int:
             content=pdf.read_bytes(),
         )
         if upload.status_code >= 400:
-            raise SystemExit(
-                f"storage upload failed: {upload.status_code} {upload.text[:300]}"
-            )
+            raise SystemExit(f"storage upload failed: {upload.status_code} {upload.text[:300]}")
         client.post(
             f"{base}/rest/v1/materials",
             json=_material_payload(owner_id, args.material_id, args.title, pdf.name),

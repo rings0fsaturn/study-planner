@@ -12,10 +12,7 @@ export interface KalmanPhaseResult {
   slopeUncertainty: number
 }
 
-export function initKalman(
-  initialLevel: number,
-  initialVariance: number,
-): KalmanState {
+export function initKalman(initialLevel: number, initialVariance: number): KalmanState {
   return {
     x: [initialLevel, 0],
     P: [
@@ -34,24 +31,14 @@ export function kalmanPredict(state: KalmanState): KalmanState {
 
   // P_pred = F P F^T + Q
   const pPred: [[number, number], [number, number]] = [
-    [
-      p00 + p01 + p10 + p11 + KALMAN_LEVEL_NOISE,
-      p01 + p11,
-    ],
-    [
-      p10 + p11,
-      p11 + KALMAN_SLOPE_NOISE,
-    ],
+    [p00 + p01 + p10 + p11 + KALMAN_LEVEL_NOISE, p01 + p11],
+    [p10 + p11, p11 + KALMAN_SLOPE_NOISE],
   ]
 
   return { x: xPred, P: pPred }
 }
 
-export function kalmanUpdate(
-  state: KalmanState,
-  observation: number,
-  R: number,
-): KalmanState {
+export function kalmanUpdate(state: KalmanState, observation: number, R: number): KalmanState {
   const [predLevel, predSlope] = state.x
   const [[p00, p01], [p10, p11]] = state.P
 

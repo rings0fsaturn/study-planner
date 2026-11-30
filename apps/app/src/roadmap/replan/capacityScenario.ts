@@ -71,13 +71,9 @@ export function computeCapacityScenario(input: CapacityScenarioInput): CapacityS
   }
 
   const daySet = new Set(input.selectedStudyDays)
-  const requiredActiveMinutes = input.remainingEstimatedMinutes * Math.max(
-    0.1,
-    demonstratedThroughputFactor(input.sessions),
-  )
-  const points: CapacityScenarioResult['points'] = [
-    { date: input.today, minutes: startMinutes },
-  ]
+  const requiredActiveMinutes =
+    input.remainingEstimatedMinutes * Math.max(0.1, demonstratedThroughputFactor(input.sessions))
+  const points: CapacityScenarioResult['points'] = [{ date: input.today, minutes: startMinutes }]
   let accumulatedCapacity = 0
 
   for (let offset = 0; offset <= 3650; offset += 1) {
@@ -85,9 +81,10 @@ export function computeCapacityScenario(input: CapacityScenarioInput): CapacityS
     if (!daySet.has(dayOfWeekForISO(date))) continue
     accumulatedCapacity += dailyCapacity
     const progress = Math.min(1, accumulatedCapacity / requiredActiveMinutes)
-    const minutes = progress >= 1
-      ? finalMinutes
-      : Math.round(startMinutes + (finalMinutes - startMinutes) * progress)
+    const minutes =
+      progress >= 1
+        ? finalMinutes
+        : Math.round(startMinutes + (finalMinutes - startMinutes) * progress)
 
     if (date !== input.today || progress >= 1) {
       points.push({ date, minutes })

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import itertools
+
 from app.ingestion.chunking import (
     DEFAULT_OVERLAP_TOKENS,
     DEFAULT_TARGET_TOKENS,
@@ -42,7 +44,7 @@ def test_long_document_packs_paragraphs_and_bounds_chunks() -> None:
 def test_overlap_tail_is_carried_into_next_chunk() -> None:
     segments = [TextSegment(text=make_words(120)) for _ in range(8)]
     chunks = chunk_segments(segments, word_counter, target_tokens=400, overlap_tokens=60)
-    for previous, following in zip(chunks, chunks[1:]):
+    for previous, following in itertools.pairwise(chunks):
         tail = _overlap_tail(previous.text, word_counter, 60)
         assert tail, "expected a non-empty overlap tail"
         assert following.text.startswith(tail)
@@ -193,7 +195,7 @@ def test_real_token_overlap_tail_respects_budget() -> None:
     counter = TiktokenCounter()
     segments = [TextSegment(text=make_words(120)) for _ in range(8)]
     chunks = chunk_segments(segments, counter, target_tokens=400, overlap_tokens=60)
-    for previous, following in zip(chunks, chunks[1:]):
+    for previous, following in itertools.pairwise(chunks):
         tail = _overlap_tail(previous.text, counter, 60)
         assert tail
         assert following.text.startswith(tail)

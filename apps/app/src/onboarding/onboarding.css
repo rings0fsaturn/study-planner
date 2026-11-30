@@ -54,8 +54,12 @@
   box-sizing: border-box;
 }
 
-.onboarding-mobile-caption { display: block; }
-.onboarding-desktop-caption { display: none; }
+.onboarding-mobile-caption {
+  display: block;
+}
+.onboarding-desktop-caption {
+  display: none;
+}
 
 /* ============================================================
  * 3. Heading + lead typography
@@ -335,8 +339,12 @@
  * 7. Step 3 preview — visibility + stats + actions
  * ============================================================ */
 
-.onboarding-preview-mobile-only { display: block; }
-.onboarding-preview-desktop-only { display: none; }
+.onboarding-preview-mobile-only {
+  display: block;
+}
+.onboarding-preview-desktop-only {
+  display: none;
+}
 
 .onboarding-preview-stats {
   display: flex;
@@ -425,7 +433,7 @@
   transition: transform var(--duration-2) var(--ease-out);
 }
 
-.finish-toggle[aria-expanded="true"] .cal-chev {
+.finish-toggle[aria-expanded='true'] .cal-chev {
   transform: rotate(180deg);
 }
 
@@ -631,27 +639,26 @@
  * ============================================================ */
 
 @media (min-width: 1024px) {
-
   /* --- Caption visibility ---------------------------------- */
 
-  .onboarding-shell[data-shape="column"] .onboarding-mobile-caption,
-  .onboarding-shell[data-shape="fused"]  .onboarding-mobile-caption {
+  .onboarding-shell[data-shape='column'] .onboarding-mobile-caption,
+  .onboarding-shell[data-shape='fused'] .onboarding-mobile-caption {
     display: none;
   }
-  .onboarding-shell[data-shape="fused"] .onboarding-desktop-caption {
+  .onboarding-shell[data-shape='fused'] .onboarding-desktop-caption {
     display: block;
   }
 
   /* --- Column shape (steps 1, 2, 4) ------------------------ */
 
-  .onboarding-shell[data-shape="column"] .onboarding-stepdots-wrap {
+  .onboarding-shell[data-shape='column'] .onboarding-stepdots-wrap {
     justify-content: center;
     padding: 32px 48px 0;
     max-width: 1200px;
     margin-bottom: 24px;
   }
 
-  .onboarding-shell[data-shape="column"] .onboarding-content {
+  .onboarding-shell[data-shape='column'] .onboarding-content {
     max-width: 1200px;
     padding: 0 48px 40px;
     text-align: center;
@@ -659,113 +666,113 @@
     justify-content: center;
   }
 
-  .onboarding-shell[data-shape="column"] .onboarding-step {
+  .onboarding-shell[data-shape='column'] .onboarding-step {
     flex: initial;
   }
 
-  .onboarding-shell[data-shape="column"] .onboarding-h1 {
+  .onboarding-shell[data-shape='column'] .onboarding-h1 {
     font-size: 36px;
     letter-spacing: -0.02em;
     margin-bottom: 16px;
   }
 
-  .onboarding-shell[data-shape="column"] .onboarding-lead {
+  .onboarding-shell[data-shape='column'] .onboarding-lead {
     font-size: 15px;
     margin-bottom: 32px;
   }
 
   /* Form fields stay left-aligned even though the body is centered. */
-  .onboarding-shell[data-shape="column"] .field-group,
-  .onboarding-shell[data-shape="column"] .onboarding-hours-split {
+  .onboarding-shell[data-shape='column'] .field-group,
+  .onboarding-shell[data-shape='column'] .onboarding-hours-split {
     text-align: left;
   }
 
   /* Action row on desktop column: side-by-side, hugs content. */
-  .onboarding-shell[data-shape="column"] .onboarding-actions {
+  .onboarding-shell[data-shape='column'] .onboarding-actions {
     justify-content: space-between;
     margin-top: 32px;
   }
 
-  .onboarding-shell[data-shape="column"] .onboarding-continue-btn {
+  .onboarding-shell[data-shape='column'] .onboarding-continue-btn {
     flex: initial;
   }
 
   /* Spacer is a no-op on desktop column (content vertically centered). */
-  .onboarding-shell[data-shape="column"] .onboarding-spacer {
+  .onboarding-shell[data-shape='column'] .onboarding-spacer {
     display: none;
   }
 
   /* Step 2 hours display scales up on desktop column. */
-  .onboarding-shell[data-shape="column"] .onboarding-hours-number {
+  .onboarding-shell[data-shape='column'] .onboarding-hours-number {
     font-size: 88px;
     font-variation-settings: 'opsz' 144;
   }
-  .onboarding-shell[data-shape="column"] .onboarding-hours-suffix {
+  .onboarding-shell[data-shape='column'] .onboarding-hours-suffix {
     font-size: 28px;
   }
 
   /* --- Fused shape (step 3 only) --------------------------- */
 
-  .onboarding-shell[data-shape="fused"] .onboarding-stepdots-wrap {
+  .onboarding-shell[data-shape='fused'] .onboarding-stepdots-wrap {
     padding: 24px 48px 0;
     max-width: 1200px;
     margin-bottom: 24px;
   }
 
-  .onboarding-shell[data-shape="fused"] .onboarding-content {
+  .onboarding-shell[data-shape='fused'] .onboarding-content {
     max-width: 1200px;
     padding: 0 48px 48px;
   }
 
-  .onboarding-shell[data-shape="fused"] .onboarding-h1 {
+  .onboarding-shell[data-shape='fused'] .onboarding-h1 {
     font-size: 28px;
     margin-bottom: 8px;
   }
 
   /* Activate the two-column grid. */
-  .onboarding-shell[data-shape="fused"] .onboarding-materials-grid {
+  .onboarding-shell[data-shape='fused'] .onboarding-materials-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 48px;
     flex: 1;
   }
 
-  .onboarding-shell[data-shape="fused"] .onboarding-materials-form {
+  .onboarding-shell[data-shape='fused'] .onboarding-materials-form {
     display: flex;
     flex-direction: column;
     flex: initial;
   }
 
   /* Preview slot becomes visible. */
-  .onboarding-shell[data-shape="fused"] .onboarding-materials-preview-slot {
+  .onboarding-shell[data-shape='fused'] .onboarding-materials-preview-slot {
     display: block;
   }
 
   /* Form's "Build my plan" button hidden — preview has the commit. */
-  .onboarding-shell[data-shape="fused"] .onboarding-form-build-btn {
+  .onboarding-shell[data-shape='fused'] .onboarding-form-build-btn {
     display: none;
   }
 
   /* Flip preview visibility classes. */
-  .onboarding-shell[data-shape="fused"] .onboarding-preview-mobile-only {
+  .onboarding-shell[data-shape='fused'] .onboarding-preview-mobile-only {
     display: none;
   }
-  .onboarding-shell[data-shape="fused"] .onboarding-preview-desktop-only {
+  .onboarding-shell[data-shape='fused'] .onboarding-preview-desktop-only {
     display: block;
   }
 
   /* Preview stats are slightly more padded on desktop. */
-  .onboarding-shell[data-shape="fused"] .onboarding-preview-stats {
+  .onboarding-shell[data-shape='fused'] .onboarding-preview-stats {
     padding: 16px;
   }
 
   /* Preview's back button is hidden on desktop fused (we're already at /3). */
-  .onboarding-shell[data-shape="fused"] .onboarding-preview-back-btn {
+  .onboarding-shell[data-shape='fused'] .onboarding-preview-back-btn {
     display: none;
   }
 
   /* Preview's continue button hugs content on desktop. */
-  .onboarding-shell[data-shape="fused"] .onboarding-preview-actions .onboarding-continue-btn {
+  .onboarding-shell[data-shape='fused'] .onboarding-preview-actions .onboarding-continue-btn {
     flex: initial;
   }
 }

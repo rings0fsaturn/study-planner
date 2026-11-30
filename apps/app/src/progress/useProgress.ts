@@ -19,7 +19,7 @@ export function useProgressSnapshot(
       if (!roadmap) return null
       let sessions = mapSessions(events)
       if (referenceDate) {
-        sessions = sessions.filter(s => s.date <= referenceDate)
+        sessions = sessions.filter((s) => s.date <= referenceDate)
       }
       return computeProgress(sessions, roadmap, calibration, today)
     }, [eventStore, calibration, today]) ?? null

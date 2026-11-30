@@ -1,1 +1,6 @@
-{"frame":"delta","sequence":1,"correlationId":"corr-guide","text":"What value should this expression produce?"}
+{
+  "frame": "delta",
+  "sequence": 1,
+  "correlationId": "corr-guide",
+  "text": "What value should this expression produce?"
+}

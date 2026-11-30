@@ -116,7 +116,7 @@ def _estimate_ar1_phi(residuals: list[float]) -> float:
     right = residuals[1:]
     left_mean = sum(left) / len(left)
     right_mean = sum(right) / len(right)
-    numerator = sum((x - left_mean) * (y - right_mean) for x, y in zip(left, right))
+    numerator = sum((x - left_mean) * (y - right_mean) for x, y in zip(left, right, strict=False))
     denominator = sum((x - left_mean) ** 2 for x in left)
     if denominator <= 0:
         return 0.0

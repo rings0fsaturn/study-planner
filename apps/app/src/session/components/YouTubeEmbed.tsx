@@ -1,17 +1,18 @@
-import { useEffect, useRef } from 'react';
-import { YouTubePlayerAdapter, type YouTubePlayerState } from '../YouTubePlayerAdapter';
-import { loadYouTubeApi } from '../loadYouTubeApi';
+import { useEffect, useRef } from 'react'
+import { YouTubePlayerAdapter, type YouTubePlayerState } from '../YouTubePlayerAdapter'
+import { loadYouTubeApi } from '../loadYouTubeApi'
+import { logger } from '../../lib/logger'
 
 interface YouTubeEmbedProps {
-  videoId: string;
-  startSeconds?: number;
-  onStateChange?: (state: YouTubePlayerState) => void;
-  onReady?: () => void;
-  onError?: (errorCode: number) => void;
-  adapterRef?: React.MutableRefObject<YouTubePlayerAdapter | null>;
+  videoId: string
+  startSeconds?: number
+  onStateChange?: (state: YouTubePlayerState) => void
+  onReady?: () => void
+  onError?: (errorCode: number) => void
+  adapterRef?: React.MutableRefObject<YouTubePlayerAdapter | null>
 }
 
-let embedCounter = 0;
+let embedCounter = 0
 
 export function YouTubeEmbed({
   videoId,
@@ -21,22 +22,28 @@ export function YouTubeEmbed({
   onError,
   adapterRef,
 }: YouTubeEmbedProps) {
-  const containerIdRef = useRef(`yt-embed-${++embedCounter}`);
+  const containerIdRef = useRef(`yt-embed-${++embedCounter}`)
+  // The player is created once per videoId. Latest callbacks and the resume
+  // position are read through a ref so a prop change cannot rebuild the iframe
+  // mid-session.
+  const latestProps = useRef({ startSeconds, onStateChange, onReady, onError })
+  latestProps.current = { startSeconds, onStateChange, onReady, onError }
 
   useEffect(() => {
-    let adapter: YouTubePlayerAdapter | null = null;
-    let destroyed = false;
+    let adapter: YouTubePlayerAdapter | null = null
+    let destroyed = false
 
     const init = async () => {
       try {
-        await loadYouTubeApi();
+        await loadYouTubeApi()
       } catch {
-        onError?.(0);
-        return;
+        latestProps.current.onError?.(0)
+        return
       }
 
-      if (destroyed) return;
+      if (destroyed) return
 
+      const { startSeconds, onStateChange, onReady, onError } = latestProps.current
       adapter = new YouTubePlayerAdapter({
         containerId: containerIdRef.current,
         videoId,
@@ -44,29 +51,31 @@ export function YouTubeEmbed({
         onStateChange,
         onReady,
         onError,
-      });
+      })
 
       if (adapterRef) {
-        adapterRef.current = adapter;
+        adapterRef.current = adapter
       }
 
-      adapter.create();
-    };
+      adapter.create()
+    }
 
-    init();
+    void init().catch((error: unknown) => {
+      logger.error('[YouTubeEmbed] player initialization failed', error)
+    })
 
     return () => {
-      destroyed = true;
-      adapter?.destroy();
+      destroyed = true
+      adapter?.destroy()
       if (adapterRef) {
-        adapterRef.current = null;
+        adapterRef.current = null
       }
-    };
-  }, [videoId]);
+    }
+  }, [videoId, adapterRef])
 
   return (
     <div className="session-yt-embed-container">
       <div id={containerIdRef.current} />
     </div>
-  );
+  )
 }

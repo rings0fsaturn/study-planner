@@ -20,9 +20,7 @@ describe('runCUSUM', () => {
     const rng = mulberry32(17)
     const stable = Array.from({ length: 30 }, () => 1.0 + (rng() - 0.5) * 0.1)
     const mean = stable.reduce((s, r) => s + r, 0) / stable.length
-    const std = Math.sqrt(
-      stable.reduce((s, r) => s + (r - mean) ** 2, 0) / (stable.length - 1),
-    )
+    const std = Math.sqrt(stable.reduce((s, r) => s + (r - mean) ** 2, 0) / (stable.length - 1))
     const result = runCUSUM(stable, mean, std)
     expect(result.breakpoints.length).toBe(0)
   })
@@ -32,9 +30,7 @@ describe('runCUSUM', () => {
     const after = Array.from({ length: 20 }, () => 0.7)
     const signal = [...before, ...after]
     const mean = 1.0
-    const std = Math.sqrt(
-      signal.reduce((s, r) => s + (r - mean) ** 2, 0) / (signal.length - 1),
-    )
+    const std = Math.sqrt(signal.reduce((s, r) => s + (r - mean) ** 2, 0) / (signal.length - 1))
     const result = runCUSUM(signal, mean, std)
     expect(result.breakpoints.length).toBeGreaterThan(0)
     expect(result.breakpoints[0]).toBeGreaterThanOrEqual(18)
@@ -45,9 +41,7 @@ describe('runCUSUM', () => {
     const rng = mulberry32(42)
     const chaotic = Array.from({ length: 40 }, () => 1.0 + (rng() - 0.5) * 0.6)
     const mean = chaotic.reduce((s, r) => s + r, 0) / chaotic.length
-    const std = Math.sqrt(
-      chaotic.reduce((s, r) => s + (r - mean) ** 2, 0) / (chaotic.length - 1),
-    )
+    const std = Math.sqrt(chaotic.reduce((s, r) => s + (r - mean) ** 2, 0) / (chaotic.length - 1))
     const result = runCUSUM(chaotic, mean, std)
     expect(result.breakpoints.length).toBe(0)
   })
@@ -127,9 +121,7 @@ describe('detectRegimeShifts', () => {
         sessionId: `s-${i}`,
       }),
     )
-    const exceptionalIds = new Set(
-      Array.from({ length: 5 }, (_, i) => `s-${15 + i}`),
-    )
+    const exceptionalIds = new Set(Array.from({ length: 5 }, (_, i) => `s-${15 + i}`))
     const result = detectRegimeShifts(sessions, exceptionalIds, 1.0, [])
     expect(result.breakpoints.length).toBe(0)
     expect(result.promptNeeded).toBe(false)

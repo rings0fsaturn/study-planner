@@ -57,7 +57,9 @@ export function deriveBookingStatuses(
   return {
     bookings: bookings.map((booking) => {
       const matches = sessionsByBooking.get(booking.id) ?? []
-      const hasCompletingSession = matches.some(({ session }) => session.resolution !== 'interrupted')
+      const hasCompletingSession = matches.some(
+        ({ session }) => session.resolution !== 'interrupted',
+      )
       const status: BookingDerivedStatus = hasCompletingSession
         ? 'done'
         : booking.date < today

@@ -37,7 +37,10 @@ describe('HttpGuideClient.streamHint', () => {
       { frame: 'done', sequence: 2, correlationId: 'c' },
     ]
     const body = frames.map((frame) => `data: ${JSON.stringify(frame)}\n\n`).join('')
-    vi.stubGlobal('fetch', vi.fn(async () => streamResponse([body.slice(0, 20), body.slice(20)])))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => streamResponse([body.slice(0, 20), body.slice(20)])),
+    )
     const received: GuideFrame[] = []
     await client().streamHint(
       { questionId: 'q1', learnerWork: '', tier: 'nudge', correlationId: 'c' },
@@ -50,7 +53,9 @@ describe('HttpGuideClient.streamHint', () => {
     const good: GuideFrame = { frame: 'done', sequence: 0, correlationId: 'c' }
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => streamResponse(['data: {not json}\n\n', `data: ${JSON.stringify(good)}\n\n`])),
+      vi.fn(async () =>
+        streamResponse(['data: {not json}\n\n', `data: ${JSON.stringify(good)}\n\n`]),
+      ),
     )
     const received: GuideFrame[] = []
     await client().streamHint(
@@ -74,8 +79,10 @@ describe('HttpGuideClient.streamHint', () => {
   })
 
   it('sends the caller-owned X-Request-ID so a retried call stays joinable', async () => {
-    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
-      streamResponse([`data: ${JSON.stringify({ frame: 'done', sequence: 0, correlationId: 'c' })}\n\n`]),
+    const fetchMock = vi.fn<[url: string, init?: RequestInit], Promise<Response>>(async () =>
+      streamResponse([
+        `data: ${JSON.stringify({ frame: 'done', sequence: 0, correlationId: 'c' })}\n\n`,
+      ]),
     )
     vi.stubGlobal('fetch', fetchMock)
     await client().streamHint(
@@ -101,14 +108,27 @@ describe('HttpGuideClient.reveal', () => {
       ),
     )
     await expect(
-      client().reveal({ questionId: 'q1', attemptId: 'a1', confirmation: true, correlationId: 'c' }),
+      client().reveal({
+        questionId: 'q1',
+        attemptId: 'a1',
+        confirmation: true,
+        correlationId: 'c',
+      }),
     ).resolves.toMatchObject({ gateSatisfied: true })
   })
 
   it('maps a 403 to a non-retryable forbidden error', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ code: 'forbidden' }, 403)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse({ code: 'forbidden' }, 403)),
+    )
     await expect(
-      client().reveal({ questionId: 'q1', attemptId: 'a1', confirmation: true, correlationId: 'c' }),
+      client().reveal({
+        questionId: 'q1',
+        attemptId: 'a1',
+        confirmation: true,
+        correlationId: 'c',
+      }),
     ).rejects.toMatchObject({ code: 'forbidden', retryable: false })
   })
 })

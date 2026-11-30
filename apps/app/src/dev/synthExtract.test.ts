@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { computeProgress, type CalibrationState } from '@study-tracker/progress'
-import { adherenceTable, assertTraceable, collectTraceIds, masteryTable, verdictTable } from './synthExtract'
+import {
+  adherenceTable,
+  assertTraceable,
+  collectTraceIds,
+  masteryTable,
+  verdictTable,
+} from './synthExtract'
 import { buildSynthHistory } from './synthSeed'
 import type { Event } from '../events/EventStore'
 import { findRoadmap, mapSessions } from '../progress/mapEvents'
@@ -30,9 +36,9 @@ describe('assertTraceable', () => {
     expect(() =>
       assertTraceable([{ traceIds: ['server-attempt-1'] }], serverAttemptIds),
     ).not.toThrow()
-    expect(() =>
-      assertTraceable([{ traceIds: ['server-attempt-9'] }], serverAttemptIds),
-    ).toThrow(/not traceable/)
+    expect(() => assertTraceable([{ traceIds: ['server-attempt-9'] }], serverAttemptIds)).toThrow(
+      /not traceable/,
+    )
   })
 })
 
@@ -127,7 +133,12 @@ describe('engine parity', () => {
     if (!donor) throw new Error('expected a logged session to diverge from')
     const extra = {
       kind: 'SessionLogged',
-      payload: { ...donor.payload, sessionId: 'divergent-session', activeMinutes: 60, duration: 90 },
+      payload: {
+        ...donor.payload,
+        sessionId: 'divergent-session',
+        activeMinutes: 60,
+        duration: 90,
+      },
       createdAt: donor.createdAt,
     }
     const withExtra = [...events, extra]
@@ -173,9 +184,7 @@ describe('masteryTable', () => {
   })
   it('rows trace to the server attempt ids that produced them', () => {
     const rows = masteryTable('steady', 'book', correct3)
-    expect(() =>
-      assertTraceable(rows, new Set(['a1', 'a2', 'a3'])),
-    ).not.toThrow()
+    expect(() => assertTraceable(rows, new Set(['a1', 'a2', 'a3']))).not.toThrow()
     expect(() => assertTraceable(rows, new Set(['a1', 'a2']))).toThrow(/not traceable/)
   })
   it('emits no row without observations: no grades, no mastery claim', () => {

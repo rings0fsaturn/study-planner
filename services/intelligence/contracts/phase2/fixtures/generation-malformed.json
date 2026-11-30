@@ -1,1 +1,25 @@
-{"provider":"openrouter","model":"deepseek/deepseek-v4-flash-0731","traceId":"trace-malformed","correlationId":"corr-malformed","providerRequestId":"req-malformed","content":"```json\n{\"question\":\"According to Mendelow's matrix, which two characteristics are used to classify stakeholder groups?\",\"options\":[\"Power and interest\",\"Wealth and influence\",\"Legitimacy and urgency\",\"Authority and control\"],\"correctIndex\":0}\n```","finishReason":"stop","nativeFinishReason":"stop","usage":{"promptTokens":1575,"outputTokens":406,"totalTokens":1981,"reasoningTokens":281},"routedProvider":"Mancer 2","outcome":"malformed_output","error":{"code":"malformed_output","retryable":false,"message":"repair validation failed","requestId":"req-malformed","correlationId":"corr-malformed"}}
+{
+  "provider": "openrouter",
+  "model": "deepseek/deepseek-v4-flash-0731",
+  "traceId": "trace-malformed",
+  "correlationId": "corr-malformed",
+  "providerRequestId": "req-malformed",
+  "content": "```json\n{\"question\":\"According to Mendelow's matrix, which two characteristics are used to classify stakeholder groups?\",\"options\":[\"Power and interest\",\"Wealth and influence\",\"Legitimacy and urgency\",\"Authority and control\"],\"correctIndex\":0}\n```",
+  "finishReason": "stop",
+  "nativeFinishReason": "stop",
+  "usage": {
+    "promptTokens": 1575,
+    "outputTokens": 406,
+    "totalTokens": 1981,
+    "reasoningTokens": 281
+  },
+  "routedProvider": "Mancer 2",
+  "outcome": "malformed_output",
+  "error": {
+    "code": "malformed_output",
+    "retryable": false,
+    "message": "repair validation failed",
+    "requestId": "req-malformed",
+    "correlationId": "corr-malformed"
+  }
+}

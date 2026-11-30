@@ -29,11 +29,10 @@ Resolved open-code-question evidence locked for PA+.8:
 from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
-from typing import TypeAlias
 
 import numpy as np
 
-DeltaCI: TypeAlias = tuple[float, float, float]
+type DeltaCI = tuple[float, float, float]
 DEFAULT_HELDOUT_TRAIN_ARCHETYPES = frozenset(
     {"steady", "morning_lark", "marathon_runner", "crammer", "steady_improver"}
 )

@@ -1,4 +1,13 @@
-import { createContext, useContext, useReducer, useEffect, useRef, useState, useMemo, type ReactNode } from 'react'
+import {
+  createContext,
+  useContext,
+  useReducer,
+  useEffect,
+  useRef,
+  useState,
+  useMemo,
+  type ReactNode,
+} from 'react'
 import { useEventStore } from '../events/useEventStore'
 import type { DayOfWeek, MaterialRole } from '@study-tracker/roadmap-engine'
 import type { MaterialKind } from '../session/types'
@@ -76,7 +85,13 @@ const INITIAL_STATE: OnboardingState = {
 
 type OnboardingAction =
   | { type: 'SET_DEADLINE'; deadline: string | null; purpose?: string }
-  | { type: 'SET_HOURS'; weeklyHours: number; weekdayHours: number; weekendHours: number; selectedStudyDays: DayOfWeek[] }
+  | {
+      type: 'SET_HOURS'
+      weeklyHours: number
+      weekdayHours: number
+      weekendHours: number
+      selectedStudyDays: DayOfWeek[]
+    }
   | { type: 'ADD_MATERIAL'; material: Omit<OnboardingMaterial, 'additionOrder'> }
   | { type: 'UPDATE_MATERIAL'; id: string; updates: Partial<OnboardingMaterial> }
   | { type: 'REMOVE_MATERIAL'; id: string }
@@ -95,19 +110,19 @@ type OnboardingAction =
   | { type: 'RESET' }
 
 function recoverStuckLoading(restored: OnboardingState): OnboardingState {
-  const playlists = (restored.playlists ?? []).map(p => ({
+  const playlists = (restored.playlists ?? []).map((p) => ({
     ...p,
-    fetchStatus: p.fetchStatus === 'loading' ? 'error' as const : p.fetchStatus,
+    fetchStatus: p.fetchStatus === 'loading' ? ('error' as const) : p.fetchStatus,
     confirmed: p.confirmed ?? false,
     additionOrder: p.additionOrder ?? 0,
-    role: p.role ?? 'foundation' as const,
+    role: p.role ?? ('foundation' as const),
   }))
-  const materials = restored.materials.map(m =>
-    m.fetchStatus === 'loading' ? { ...m, fetchStatus: 'error' as const } : m
+  const materials = restored.materials.map((m) =>
+    m.fetchStatus === 'loading' ? { ...m, fetchStatus: 'error' as const } : m,
   )
   const maxOrder = Math.max(
-    ...materials.map(m => m.additionOrder),
-    ...playlists.map(p => p.additionOrder),
+    ...materials.map((m) => m.additionOrder),
+    ...playlists.map((p) => p.additionOrder),
     -1,
   )
   return {
@@ -120,10 +135,10 @@ function recoverStuckLoading(restored: OnboardingState): OnboardingState {
 
 export function expandPlaylistsToMaterials(playlists: PlaylistEntry[]): OnboardingMaterial[] {
   return playlists
-    .filter(p => p.confirmed)
-    .filter(p => p.videos.some(v => v.selected))
-    .map(p => {
-      const selectedVideos = p.videos.filter(v => v.selected)
+    .filter((p) => p.confirmed)
+    .filter((p) => p.videos.some((v) => v.selected))
+    .map((p) => {
+      const selectedVideos = p.videos.filter((v) => v.selected)
       const totalDuration = selectedVideos.reduce((sum, v) => sum + v.durationMinutes, 0)
       return {
         id: p.id,
@@ -136,7 +151,7 @@ export function expandPlaylistsToMaterials(playlists: PlaylistEntry[]): Onboardi
         kind: 'youtube' as const,
         fetchStatus: 'success' as const,
         playlistId: p.id,
-        playlistVideos: selectedVideos.map(v => ({
+        playlistVideos: selectedVideos.map((v) => ({
           youtubeVideoId: v.youtubeVideoId,
           title: v.title,
           durationMinutes: v.durationMinutes,
@@ -148,67 +163,149 @@ export function expandPlaylistsToMaterials(playlists: PlaylistEntry[]): Onboardi
 function onboardingReducer(state: OnboardingState, action: OnboardingAction): OnboardingState {
   switch (action.type) {
     case 'SET_DEADLINE':
-      return { ...state, deadline: action.deadline, purpose: action.purpose ?? state.purpose, stepReached: Math.max(state.stepReached, 1) }
+      return {
+        ...state,
+        deadline: action.deadline,
+        purpose: action.purpose ?? state.purpose,
+        stepReached: Math.max(state.stepReached, 1),
+      }
     case 'SET_HOURS':
-      return { ...state, weeklyHours: action.weeklyHours, weekdayHours: action.weekdayHours, weekendHours: action.weekendHours, selectedStudyDays: action.selectedStudyDays, stepReached: Math.max(state.stepReached, 2) }
+      return {
+        ...state,
+        weeklyHours: action.weeklyHours,
+        weekdayHours: action.weekdayHours,
+        weekendHours: action.weekendHours,
+        selectedStudyDays: action.selectedStudyDays,
+        stepReached: Math.max(state.stepReached, 2),
+      }
     case 'ADD_MATERIAL':
-      return { ...state, materials: [...state.materials, { ...action.material, additionOrder: state.nextAdditionOrder }], nextAdditionOrder: state.nextAdditionOrder + 1, previewEdits: [], stepReached: Math.max(state.stepReached, 3) }
+      return {
+        ...state,
+        materials: [
+          ...state.materials,
+          { ...action.material, additionOrder: state.nextAdditionOrder },
+        ],
+        nextAdditionOrder: state.nextAdditionOrder + 1,
+        previewEdits: [],
+        stepReached: Math.max(state.stepReached, 3),
+      }
     case 'UPDATE_MATERIAL':
-      return { ...state, materials: state.materials.map(m => m.id === action.id ? { ...m, ...action.updates } : m), previewEdits: [] }
+      return {
+        ...state,
+        materials: state.materials.map((m) =>
+          m.id === action.id ? { ...m, ...action.updates } : m,
+        ),
+        previewEdits: [],
+      }
     case 'REMOVE_MATERIAL':
-      return { ...state, materials: state.materials.filter(m => m.id !== action.id), previewEdits: [] }
+      return {
+        ...state,
+        materials: state.materials.filter((m) => m.id !== action.id),
+        previewEdits: [],
+      }
     case 'FETCH_STARTED':
-      return { ...state, materials: state.materials.map(m => m.id === action.id ? { ...m, fetchStatus: 'loading' } : m) }
+      return {
+        ...state,
+        materials: state.materials.map((m) =>
+          m.id === action.id ? { ...m, fetchStatus: 'loading' } : m,
+        ),
+      }
     case 'FETCH_SUCCEEDED': {
-      const hasTitle = !!(action.updates.title)
-      const hasDuration = !!(action.updates.estimatedDuration && action.updates.estimatedDuration > 0)
-      const fetchStatus = (hasTitle && hasDuration) ? 'success' as const : 'partial' as const
-      return { ...state, materials: state.materials.map(m => m.id === action.id ? { ...m, ...action.updates, fetchStatus } : m) }
+      const hasTitle = !!action.updates.title
+      const hasDuration = !!(
+        action.updates.estimatedDuration && action.updates.estimatedDuration > 0
+      )
+      const fetchStatus = hasTitle && hasDuration ? ('success' as const) : ('partial' as const)
+      return {
+        ...state,
+        materials: state.materials.map((m) =>
+          m.id === action.id ? { ...m, ...action.updates, fetchStatus } : m,
+        ),
+      }
     }
     case 'FETCH_FAILED':
-      return { ...state, materials: state.materials.map(m => m.id === action.id ? { ...m, fetchStatus: 'error' } : m) }
+      return {
+        ...state,
+        materials: state.materials.map((m) =>
+          m.id === action.id ? { ...m, fetchStatus: 'error' } : m,
+        ),
+      }
     case 'ADD_PLAYLIST':
       return {
         ...state,
-        playlists: [...state.playlists, { ...action.playlist, confirmed: false, additionOrder: state.nextAdditionOrder, role: 'foundation' as const }],
+        playlists: [
+          ...state.playlists,
+          {
+            ...action.playlist,
+            confirmed: false,
+            additionOrder: state.nextAdditionOrder,
+            role: 'foundation' as const,
+          },
+        ],
         nextAdditionOrder: state.nextAdditionOrder + 1,
         previewEdits: [],
         stepReached: Math.max(state.stepReached, 3),
       }
     case 'REMOVE_PLAYLIST':
-      return { ...state, playlists: state.playlists.filter(p => p.id !== action.playlistId), previewEdits: [] }
+      return {
+        ...state,
+        playlists: state.playlists.filter((p) => p.id !== action.playlistId),
+        previewEdits: [],
+      }
     case 'PLAYLIST_FETCH_SUCCEEDED':
-      return { ...state, playlists: state.playlists.map(p => p.id === action.playlistId ? { ...p, title: action.title, fetchStatus: 'success', videos: action.videos } : p) }
+      return {
+        ...state,
+        playlists: state.playlists.map((p) =>
+          p.id === action.playlistId
+            ? { ...p, title: action.title, fetchStatus: 'success', videos: action.videos }
+            : p,
+        ),
+      }
     case 'PLAYLIST_FETCH_FAILED':
-      return { ...state, playlists: state.playlists.map(p => p.id === action.playlistId ? { ...p, fetchStatus: 'error' } : p) }
+      return {
+        ...state,
+        playlists: state.playlists.map((p) =>
+          p.id === action.playlistId ? { ...p, fetchStatus: 'error' } : p,
+        ),
+      }
     case 'PLAYLIST_CONFIRM': {
-      const playlist = state.playlists.find(p => p.id === action.playlistId)
+      const playlist = state.playlists.find((p) => p.id === action.playlistId)
       if (!playlist) return state
       return {
         ...state,
-        playlists: state.playlists.map(p =>
+        playlists: state.playlists.map((p) =>
           p.id === action.playlistId
             ? {
                 ...p,
                 confirmed: true,
-                videos: p.videos.map(v => ({
+                videos: p.videos.map((v) => ({
                   ...v,
                   selected: action.selectedVideoIds.includes(v.youtubeVideoId),
                 })),
               }
-            : p
+            : p,
         ),
         previewEdits: [],
       }
     }
     case 'PLAYLIST_SET_ROLE':
-      return { ...state, playlists: state.playlists.map(p => p.id === action.playlistId ? { ...p, role: action.role } : p), previewEdits: [] }
+      return {
+        ...state,
+        playlists: state.playlists.map((p) =>
+          p.id === action.playlistId ? { ...p, role: action.role } : p,
+        ),
+        previewEdits: [],
+      }
     case 'SET_PREVIEW_EDITS':
       return { ...state, previewEdits: action.edits }
     case 'SET_STEP_REACHED':
       return { ...state, stepReached: Math.max(state.stepReached, action.step) }
     case 'RESTORE':
-      return recoverStuckLoading({ ...state, ...action.state, playlists: action.state.playlists ?? [] })
+      return recoverStuckLoading({
+        ...state,
+        ...action.state,
+        playlists: action.state.playlists ?? [],
+      })
     case 'RESET':
       return INITIAL_STATE
     default:
@@ -232,14 +329,17 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const table = eventStore.table('onboardingDraft')
-    table.get(1).then((row: { state: OnboardingState } | undefined) => {
-      if (row?.state) {
-        dispatch({ type: 'RESTORE', state: row.state })
-      }
-      setReady(true)
-    }).catch(() => {
-      setReady(true)
-    })
+    table
+      .get(1)
+      .then((row: { state: OnboardingState } | undefined) => {
+        if (row?.state) {
+          dispatch({ type: 'RESTORE', state: row.state })
+        }
+        setReady(true)
+      })
+      .catch(() => {
+        setReady(true)
+      })
   }, [eventStore])
 
   const isFirstRender = useRef(true)

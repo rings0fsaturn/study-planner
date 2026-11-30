@@ -91,8 +91,8 @@ def require_user(authorization: str | None = Header(default=None)) -> str:
     token = _bearer_token(authorization)
     try:
         claims = _decode_token(token)
-    except AuthConfigurationError:
-        raise HTTPException(status_code=500, detail="auth not configured")
+    except AuthConfigurationError as exc:
+        raise HTTPException(status_code=500, detail="auth not configured") from exc
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="invalid token") from None
 
@@ -125,3 +125,8 @@ def rate_limit_user(request: Request, user_id: str = Depends(require_user)) -> N
         raise HTTPException(status_code=429, detail="rate limit exceeded")
 
     bucket.count += 1
+
+
+def reset_rate_limits() -> None:
+    """Clear the in-memory buckets. Tests call this between cases."""
+    _RATE_LIMITS.clear()

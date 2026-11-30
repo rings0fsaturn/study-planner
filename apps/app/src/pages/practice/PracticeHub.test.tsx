@@ -6,7 +6,11 @@ import { EventStoreProvider, createEventStore } from '../../events/EventStorePro
 import { PRACTICE_RUN_FINISHED, PRACTICE_RUN_STARTED } from '../../events/EventStore'
 import { AssessmentProvider } from '../../assessments/AssessmentProvider'
 import { MaterialsProvider } from '../../materials/MaterialsProvider'
-import { FakeAssessmentClient, readyAssessment, attemptRecord } from '../../assessments/testing/fakeAssessmentClient'
+import {
+  FakeAssessmentClient,
+  readyAssessment,
+  attemptRecord,
+} from '../../assessments/testing/fakeAssessmentClient'
 import { FakeMaterialClient } from '../../materials/testing/fakeMaterialClient'
 import type { MaterialRecord } from '../../materials/types'
 import type { Assessment } from '../../assessments/types'
@@ -68,7 +72,12 @@ async function seedCached(envelopes: Assessment[]) {
   store.close()
 }
 
-function startedPayload(runId: string, materialId: string, assessmentIds: string[], extra: Record<string, unknown> = {}) {
+function startedPayload(
+  runId: string,
+  materialId: string,
+  assessmentIds: string[],
+  extra: Record<string, unknown> = {},
+) {
   return {
     runId,
     materialIds: [materialId],
@@ -92,8 +101,14 @@ function renderHub(
           <AssessmentProvider client={assessments}>
             <Routes>
               <Route path="/practice" element={<PracticeHub />} />
-              <Route path="/materials/:materialId/practice/:runId" element={<div data-testid="run-detail" />} />
-              <Route path="/materials/:materialId/practice" element={<div data-testid="new-run" />} />
+              <Route
+                path="/materials/:materialId/practice/:runId"
+                element={<div data-testid="run-detail" />}
+              />
+              <Route
+                path="/materials/:materialId/practice"
+                element={<div data-testid="new-run" />}
+              />
               <Route path="/materials" element={<div data-testid="library-page" />} />
             </Routes>
           </AssessmentProvider>
@@ -104,7 +119,9 @@ function renderHub(
 }
 
 function scriptReady(assessments: FakeAssessmentClient) {
-  assessments.getAssessment.mockImplementation(async (id) => readyAssessment({ id, materialIds: ['mat-1'] }))
+  assessments.getAssessment.mockImplementation(async (id) =>
+    readyAssessment({ id, materialIds: ['mat-1'] }),
+  )
   assessments.listAssessmentAttempts.mockResolvedValue([])
 }
 
@@ -147,7 +164,10 @@ describe('PracticeHub', () => {
     assessments.listAssessmentAttempts.mockResolvedValue([])
     renderHub(
       assessments,
-      new FakeMaterialClient([material('mat-1', 'Operating Systems'), material('mat-2', 'Databases')]),
+      new FakeMaterialClient([
+        material('mat-1', 'Operating Systems'),
+        material('mat-2', 'Databases'),
+      ]),
     )
     const resume = await screen.findByRole('region', { name: /Resume/i })
     const titles = within(resume)
@@ -167,7 +187,10 @@ describe('PracticeHub', () => {
     const assessments = new FakeAssessmentClient()
     let release: ((assessment: Assessment) => void) | null = null
     assessments.getAssessment.mockImplementation(
-      () => new Promise<Assessment>((resolve) => { release = resolve }),
+      () =>
+        new Promise<Assessment>((resolve) => {
+          release = resolve
+        }),
     )
     assessments.listAssessmentAttempts.mockResolvedValue([])
     renderHub(assessments, new FakeMaterialClient([material('mat-1', 'Operating Systems')]))
@@ -236,7 +259,9 @@ describe('PracticeHub', () => {
       { kind: PRACTICE_RUN_FINISHED, payload: { runId: 'run-1', outcome: 'completed' } },
     ])
     const assessments = new FakeAssessmentClient()
-    assessments.getAssessment.mockResolvedValue(readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }))
+    assessments.getAssessment.mockResolvedValue(
+      readyAssessment({ id: 'a-1', materialIds: ['mat-1'] }),
+    )
     assessments.listAssessmentAttempts.mockResolvedValue([
       attemptRecord({
         assessmentId: 'a-1',

@@ -395,8 +395,7 @@ class IngestionWorker:
         started = time.perf_counter()
         chunks = chunk_segments(document_segments(content), self.token_counter)
         chunks = [
-            replace(chunk, material_id=material.id, chunk_id=uuid.uuid4().hex)
-            for chunk in chunks
+            replace(chunk, material_id=material.id, chunk_id=uuid.uuid4().hex) for chunk in chunks
         ]
         self._emit_telemetry(
             [
@@ -422,6 +421,7 @@ class IngestionWorker:
         # only pays for the missing vectors instead of the whole book again.
         # Chunks are still replaced (not merged) whenever the text differs.
         existing_chunks = self.repo.list_chunks(material.id)
+
         # Page provenance is part of the reuse key: rows written before the
         # page columns existed have identical text but NULL pages, and reusing
         # them would silently publish a material that cannot be scoped.
@@ -467,11 +467,7 @@ class IngestionWorker:
         payload = message.payload
         material, job_id, correlation_id = self._guard(payload, {"chunking", "embedding"})
         provider = getattr(self.embedder, "provider_name", None)
-        if (
-            provider
-            and material.embedding_provider
-            and material.embedding_provider != provider
-        ):
+        if provider and material.embedding_provider and material.embedding_provider != provider:
             # Vectors from different models do not share an embedding space;
             # a material must be re-embedded wholesale before a new provider
             # may write into it (reembed_materials.py nulls chunk vectors and
@@ -485,7 +481,9 @@ class IngestionWorker:
         self.repo.set_material_state(material.id, "embedding", PROGRESS_BY_STAGE["embedding"])
         if provider:
             self.repo.set_material_state(
-                material.id, "embedding", PROGRESS_BY_STAGE["embedding"],
+                material.id,
+                "embedding",
+                PROGRESS_BY_STAGE["embedding"],
                 embedding_provider=provider,
             )
 
@@ -514,7 +512,7 @@ class IngestionWorker:
                     "internal_error", "embedder returned the wrong number of vectors"
                 )
             embedded: list[tuple[str, list[float]]] = []
-            for chunk, vector in zip(batch, vectors):
+            for chunk, vector in zip(batch, vectors, strict=False):
                 if vector is None:
                     # A provider zero vector is garbage for one chunk: flag it
                     # so the NULL-scan stops returning it, and let the rest of
@@ -625,9 +623,7 @@ class IngestionWorker:
             # Every chunk was flagged (provider zero vectors): nothing is
             # embeddable, so the attempt fails validation instead of
             # publishing an empty grounding set.
-            raise IngestionError(
-                "validation_failed", "no embeddable chunks were produced"
-            )
+            raise IngestionError("validation_failed", "no embeddable chunks were produced")
 
         # Publish must be atomic in the store: the material flips to ready and
         # the job succeeds as one operation (DB-level transaction in the

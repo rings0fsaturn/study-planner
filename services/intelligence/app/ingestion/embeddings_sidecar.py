@@ -108,14 +108,10 @@ class SidecarEmbedder:
             raise IngestionError("malformed_output", "embedding response is not json") from exc
 
     def _retry_delay(self, attempt: int) -> float:
-        cap_ms = min(
-            _BASE_RETRY_DELAY_MS * (2**attempt), _MAX_RETRY_SLEEP_SECONDS * 1000.0
-        )
+        cap_ms = min(_BASE_RETRY_DELAY_MS * (2**attempt), _MAX_RETRY_SLEEP_SECONDS * 1000.0)
         return self._random(0.0, cap_ms / 1000.0)
 
-    def embed(
-        self, texts: list[str], is_query: bool = False
-    ) -> list[list[float] | None]:
+    def embed(self, texts: list[str], is_query: bool = False) -> list[list[float] | None]:
         """Embed one batch of texts; passage-side by default, query-side on request.
 
         Returns one vector (or `None` for a provider zero vector) per input
@@ -169,9 +165,7 @@ class SidecarEmbedder:
         finally:
             self._notify(texts, started, attempts, outcome)
 
-    def _notify(
-        self, texts: list[str], started: float, attempts: int, outcome: str
-    ) -> None:
+    def _notify(self, texts: list[str], started: float, attempts: int, outcome: str) -> None:
         """Report one completed provider call to the observer (best-effort)."""
         if self.observer is None:
             return

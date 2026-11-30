@@ -3,19 +3,19 @@
 // "inline" decision). The escalation ladder is a VERTICAL STEPPER — every tier you've seen
 // stays visible above the current one, so the Socratic trail is legible at a glance.
 
-import { useEffect, useState } from 'react';
-import { EditorSurface } from './EditorSurface';
-import { KindChip } from './TierBits';
-import { triggerLabel } from './useHintEngine';
-import type { VariantProps } from './variant-props';
+import { useEffect, useState } from 'react'
+import { EditorSurface } from './EditorSurface'
+import { KindChip } from './TierBits'
+import { triggerLabel } from './useHintEngine'
+import type { VariantProps } from './variant-props'
 
-export const VARIANT_NAME = 'Margin coach rail';
+export const VARIANT_NAME = 'Margin coach rail'
 
 export function VariantB(props: VariantProps) {
-  const { example, engine } = props;
-  const isProse = example.id === 'written';
-  const [activeLine, setActiveLine] = useState(example.defaultActiveLine);
-  useEffect(() => setActiveLine(example.defaultActiveLine), [example.id, example.defaultActiveLine]);
+  const { example, engine } = props
+  const isProse = example.id === 'written'
+  const [activeLine, setActiveLine] = useState(example.defaultActiveLine)
+  useEffect(() => setActiveLine(example.defaultActiveLine), [example.id, example.defaultActiveLine])
 
   return (
     <div className="pgp-split">
@@ -35,17 +35,21 @@ export function VariantB(props: VariantProps) {
 
       <aside className="pgp-rail">
         <div className="pgp-rail-head">
-          <span className="pgp-kind" data-kind="nudge">Guide</span>
+          <span className="pgp-kind" data-kind="nudge">
+            Guide
+          </span>
           <span className="pgp-rail-title">Coach</span>
-          {example.lineNumbers && (engine.status !== 'idle') && (
-            <span className="pgp-mini" style={{ marginLeft: 'auto' }}>re: line {activeLine}</span>
+          {example.lineNumbers && engine.status !== 'idle' && (
+            <span className="pgp-mini" style={{ marginLeft: 'auto' }}>
+              re: line {activeLine}
+            </span>
           )}
         </div>
 
         {engine.status === 'idle' && (
           <p className="pgp-rail-empty">
-            I&apos;m watching quietly. Ask any time, or I&apos;ll offer a nudge if you stall
-            or a test fails. I&apos;ll walk you toward it — I won&apos;t hand it over.
+            I&apos;m watching quietly. Ask any time, or I&apos;ll offer a nudge if you stall or a
+            test fails. I&apos;ll walk you toward it — I won&apos;t hand it over.
           </p>
         )}
 
@@ -69,9 +73,9 @@ export function VariantB(props: VariantProps) {
             {/* the ladder as a stepper: seen tiers stay visible */}
             <div className="pgp-stepper">
               {example.ladder.map((t, i) => {
-                if (i > engine.tierIndex) return null;
-                const isCurrent = i === engine.tierIndex;
-                const isRevealTier = t.kind === 'reveal';
+                if (i > engine.tierIndex) return null
+                const isCurrent = i === engine.tierIndex
+                const isRevealTier = t.kind === 'reveal'
                 return (
                   <div
                     className="pgp-step"
@@ -96,7 +100,7 @@ export function VariantB(props: VariantProps) {
                       )}
                     </div>
                   </div>
-                );
+                )
               })}
             </div>
 
@@ -123,5 +127,5 @@ export function VariantB(props: VariantProps) {
         )}
       </aside>
     </div>
-  );
+  )
 }

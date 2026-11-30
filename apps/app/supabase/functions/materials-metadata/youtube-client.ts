@@ -42,7 +42,9 @@ export class YouTubeDataApiClient implements YouTubeClient {
     }
   }
 
-  async getPlaylistItems(playlistId: string): Promise<{ playlistTitle: string; items: PlaylistItem[] }> {
+  async getPlaylistItems(
+    playlistId: string,
+  ): Promise<{ playlistTitle: string; items: PlaylistItem[] }> {
     const allVideoIds: string[] = []
     const snippetMap = new Map<string, { title: string; author: string }>()
     let pageToken: string | undefined
@@ -103,8 +105,8 @@ export class YouTubeDataApiClient implements YouTubeClient {
     }
 
     const items: PlaylistItem[] = allVideoIds
-      .filter(id => snippetMap.has(id))
-      .map(id => ({
+      .filter((id) => snippetMap.has(id))
+      .map((id) => ({
         youtubeVideoId: id,
         title: snippetMap.get(id)!.title,
         author: snippetMap.get(id)!.author,

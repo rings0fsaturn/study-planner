@@ -1,15 +1,15 @@
 /// <reference types="vitest/globals" />
 /// <reference types="@testing-library/jest-dom" />
 
-import '@testing-library/jest-dom/vitest';
-import 'fake-indexeddb/auto';
+import '@testing-library/jest-dom/vitest'
+import 'fake-indexeddb/auto'
 
 if (typeof globalThis.ResizeObserver === 'undefined') {
   globalThis.ResizeObserver = class ResizeObserver {
     observe() {}
     unobserve() {}
     disconnect() {}
-  } as unknown as typeof ResizeObserver
+  }
 }
 
 Object.defineProperty(window, 'matchMedia', {
@@ -35,8 +35,12 @@ if (typeof localStorage.getItem !== 'function') {
     clear: () => store.clear(),
     getItem: (key) => store.get(key) ?? null,
     key: (index) => Array.from(store.keys())[index] ?? null,
-    removeItem: (key) => { store.delete(key) },
-    setItem: (key, value) => { store.set(key, value) },
+    removeItem: (key) => {
+      store.delete(key)
+    },
+    setItem: (key, value) => {
+      store.set(key, value)
+    },
   }
   Object.defineProperty(window, 'localStorage', {
     configurable: true,

@@ -5,7 +5,9 @@ export function Roadmap() {
   const [params] = useSearchParams()
   const roadmapCreatedAt = params.get('roadmap')
 
-  return roadmapCreatedAt
-    ? <RoadmapCalendar roadmapCreatedAt={roadmapCreatedAt} readOnly />
-    : <RoadmapCalendar />
+  return roadmapCreatedAt ? (
+    <RoadmapCalendar roadmapCreatedAt={roadmapCreatedAt} readOnly />
+  ) : (
+    <RoadmapCalendar />
+  )
 }

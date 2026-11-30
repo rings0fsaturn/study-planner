@@ -29,10 +29,7 @@ export interface MetadataError {
 }
 
 export type MetadataResult =
-  | YouTubeVideoResult
-  | YouTubePlaylistResult
-  | ArticleResult
-  | MetadataError
+  YouTubeVideoResult | YouTubePlaylistResult | ArticleResult | MetadataError
 
 export interface MetadataFetcher {
   fetchMetadata(url: string): Promise<MetadataResult>

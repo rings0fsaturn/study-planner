@@ -48,7 +48,9 @@ describe('RoadmapEndedBanner', () => {
     )
 
     expect(screen.getByRole('status', { name: 'Roadmap ended' })).toBeInTheDocument()
-    expect(screen.getByText("Your plan 'Algorithms' reached its end date on Jun 1, 2026.")).toBeInTheDocument()
+    expect(
+      screen.getByText("Your plan 'Algorithms' reached its end date on Jun 1, 2026."),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /dismiss|close/i })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Mark complete' }))
@@ -58,17 +60,16 @@ describe('RoadmapEndedBanner', () => {
     expect(onMarkComplete).toHaveBeenCalledTimes(1)
     expect(onExtendDeadline).toHaveBeenCalledTimes(1)
     expect(onAbandon).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('link', { name: 'Extend deadline' })).toHaveAttribute('href', '/replan?intent=extend')
+    expect(screen.getByRole('link', { name: 'Extend deadline' })).toHaveAttribute(
+      'href',
+      '/replan?intent=extend',
+    )
   })
 
   it('carries no accent button, so the Up-next card keeps the screen accent', () => {
     const { container } = render(
       <MemoryRouter>
-        <RoadmapEndedBanner
-          entry={endedEntry()}
-          onMarkComplete={vi.fn()}
-          onAbandon={vi.fn()}
-        />
+        <RoadmapEndedBanner entry={endedEntry()} onMarkComplete={vi.fn()} onAbandon={vi.fn()} />
       </MemoryRouter>,
     )
 

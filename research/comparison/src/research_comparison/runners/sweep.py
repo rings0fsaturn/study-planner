@@ -76,11 +76,7 @@ def ranking_stability(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
 
 
 def flip_cells(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    return [
-        row
-        for row in rows
-        if row["ranking_status"] == "flipped"
-    ]
+    return [row for row in rows if row["ranking_status"] == "flipped"]
 
 
 def per_archetype_worst_case(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -281,9 +277,7 @@ def run_sweep(
             )
         processed = point_index + 1
         if progress and (
-            processed == 1
-            or processed == len(points)
-            or processed % max(1, len(points) // 20) == 0
+            processed == 1 or processed == len(points) or processed % max(1, len(points) // 20) == 0
         ):
             progress.log(
                 10 + (processed / max(1, len(points))) * 80,

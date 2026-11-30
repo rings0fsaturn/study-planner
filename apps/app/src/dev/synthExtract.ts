@@ -76,7 +76,10 @@ export function adherenceTable(user: string, events: Event[]): AdherenceRow[] {
   const weekByDate = new Map(roadmap.slots.map((slot) => [slot.date, slot.weekIndex]))
   const plannedByWeek = new Map<number, number>()
   for (const slot of roadmap.slots) {
-    plannedByWeek.set(slot.weekIndex, (plannedByWeek.get(slot.weekIndex) ?? 0) + slot.plannedMinutes)
+    plannedByWeek.set(
+      slot.weekIndex,
+      (plannedByWeek.get(slot.weekIndex) ?? 0) + slot.plannedMinutes,
+    )
   }
   const createdAt = events.find((e) => e.kind === 'RoadmapCreated')?.createdAt
   const bookings = createdAt ? mapBookings(events, createdAt) : []
@@ -100,7 +103,10 @@ export function adherenceTable(user: string, events: Event[]): AdherenceRow[] {
       (session.bookingId ? weekByBooking.get(session.bookingId) : undefined) ??
       weekByDate.get(session.date) ??
       weekIndexForDate(roadmap.startDate, session.date)
-    actualByWeek.set(week, (actualByWeek.get(week) ?? 0) + (session.activeMinutes ?? session.duration))
+    actualByWeek.set(
+      week,
+      (actualByWeek.get(week) ?? 0) + (session.activeMinutes ?? session.duration),
+    )
     trace(week, session.sessionId)
   }
   return [...plannedByWeek.entries()]
@@ -197,8 +203,11 @@ export function verdictTable(
     .sort((a, b) => {
       if (a.entry.decidedAt && b.entry.decidedAt) {
         return (
-          (a.entry.decidedAt < b.entry.decidedAt ? -1 : a.entry.decidedAt > b.entry.decidedAt ? 1 : 0) ||
-          a.index - b.index
+          (a.entry.decidedAt < b.entry.decidedAt
+            ? -1
+            : a.entry.decidedAt > b.entry.decidedAt
+              ? 1
+              : 0) || a.index - b.index
         )
       }
       if (a.entry.decidedAt) return -1

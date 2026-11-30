@@ -56,7 +56,10 @@ export interface BktForwardResult {
   pCorrectBefore: number[]
 }
 
-export function bktForward(observations: MasteryObservation[], params: BktParams = DEFAULT_PARAMS): BktForwardResult {
+export function bktForward(
+  observations: MasteryObservation[],
+  params: BktParams = DEFAULT_PARAMS,
+): BktForwardResult {
   const masteryAfter: number[] = []
   const pCorrectBefore: number[] = []
   let belief = params.pInit

@@ -29,12 +29,38 @@ function roadmapPayload(): RoadmapCreatedPayload {
 
 function baseEvents(): Event[] {
   return [
-    event('MaterialAdded', { materialId: 'mat-1', title: 'Algo Book', estimatedDuration: 60, role: 'anchor' }, '2026-05-30T09:00:00.000Z'),
-    event('MaterialAdded', { materialId: 'mat-2', title: 'Practice Set', estimatedDuration: 60, role: 'practice' }, '2026-05-30T09:01:00.000Z'),
+    event(
+      'MaterialAdded',
+      { materialId: 'mat-1', title: 'Algo Book', estimatedDuration: 60, role: 'anchor' },
+      '2026-05-30T09:00:00.000Z',
+    ),
+    event(
+      'MaterialAdded',
+      { materialId: 'mat-2', title: 'Practice Set', estimatedDuration: 60, role: 'practice' },
+      '2026-05-30T09:01:00.000Z',
+    ),
     event('RoadmapCreated', roadmapPayload(), ROADMAP_CREATED_AT),
     // Two future bookings from onboarding
-    event('SessionBooked', { roadmapCreatedAt: ROADMAP_CREATED_AT, bookingId: 'planned:0:2026-06-10', date: '2026-06-10', estimatedDuration: 60 }, '2026-05-31T10:01:00.000Z'),
-    event('SessionBooked', { roadmapCreatedAt: ROADMAP_CREATED_AT, bookingId: 'planned:1:2026-06-12', date: '2026-06-12', estimatedDuration: 60 }, '2026-05-31T10:02:00.000Z'),
+    event(
+      'SessionBooked',
+      {
+        roadmapCreatedAt: ROADMAP_CREATED_AT,
+        bookingId: 'planned:0:2026-06-10',
+        date: '2026-06-10',
+        estimatedDuration: 60,
+      },
+      '2026-05-31T10:01:00.000Z',
+    ),
+    event(
+      'SessionBooked',
+      {
+        roadmapCreatedAt: ROADMAP_CREATED_AT,
+        bookingId: 'planned:1:2026-06-12',
+        date: '2026-06-12',
+        estimatedDuration: 60,
+      },
+      '2026-05-31T10:02:00.000Z',
+    ),
   ]
 }
 
@@ -52,7 +78,7 @@ describe('commitReplan', () => {
       roadmapCreatedAt: ROADMAP_CREATED_AT,
       logEvent,
       today: TODAY,
-      deadline: '2026-07-07',  // +1 week
+      deadline: '2026-07-07', // +1 week
       weekdayHours: 1.5,
       weekendHours: 1.5,
       selectedStudyDays: ['Mon', 'Wed', 'Fri'],
@@ -127,7 +153,9 @@ describe('commitReplan', () => {
       weekendHours: 0,
       selectedStudyDays: ['Mon', 'Wed'],
       materialIds: ['mat-1'],
-      materials: [{ materialId: 'mat-1', title: 'Algo Book', role: 'anchor', remainingMinutes: 60 }],
+      materials: [
+        { materialId: 'mat-1', title: 'Algo Book', role: 'anchor', remainingMinutes: 60 },
+      ],
     })
 
     const payload = logEvent.mock.calls.find((c) => c[0] === 'RoadmapReplanned')![1]
@@ -267,7 +295,10 @@ describe('commitReplan', () => {
       selectedStudyDays: ['Mon', 'Wed'],
       materialIds: ['mat-1', 'mat-2'],
       materialDurationOverrides: { 'mat-1': 30 },
-      materials: [{ materialId: 'mat-1', title: 'Algo Book', role: 'anchor', remainingMinutes: 30 }, materials[1]],
+      materials: [
+        { materialId: 'mat-1', title: 'Algo Book', role: 'anchor', remainingMinutes: 30 },
+        materials[1],
+      ],
     })
 
     const payload = logEvent.mock.calls.find((c) => c[0] === 'RoadmapReplanned')![1]
@@ -294,7 +325,10 @@ describe('commitReplan', () => {
       selectedStudyDays: ['Mon', 'Wed'],
       materialIds: ['mat-1', 'mat-2'],
       materialDurationOverrides: { 'mat-1': 60 },
-      materials: [{ materialId: 'mat-1', title: 'Algo Book', role: 'anchor', remainingMinutes: 60 }, materials[1]],
+      materials: [
+        { materialId: 'mat-1', title: 'Algo Book', role: 'anchor', remainingMinutes: 60 },
+        materials[1],
+      ],
     })
 
     const payload = logEvent.mock.calls.find((c) => c[0] === 'RoadmapReplanned')![1]
@@ -360,9 +394,11 @@ describe('commitReplan', () => {
       weekdayHours: 1,
       weekendHours: 0,
       selectedStudyDays: ['Mon', 'Wed'],
-      materialIds: ['mat-1'],  // mat-2 dropped
+      materialIds: ['mat-1'], // mat-2 dropped
       materialDurationOverrides: { 'mat-1': 30 },
-      materials: [{ materialId: 'mat-1', title: 'Algo Book', role: 'anchor', remainingMinutes: 30 }],
+      materials: [
+        { materialId: 'mat-1', title: 'Algo Book', role: 'anchor', remainingMinutes: 30 },
+      ],
     })
 
     const replanCall = logEvent.mock.calls.find((c) => c[0] === 'RoadmapReplanned')

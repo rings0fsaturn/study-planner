@@ -85,7 +85,9 @@ export function OutputPredictionTaker({
         disabled={!editing}
         onChange={(event) => setValue(event.target.value)}
       />
-      <p className="field-hint">The snippet prints exactly one numeric value. Graded on the server.</p>
+      <p className="field-hint">
+        The snippet prints exactly one numeric value. Graded on the server.
+      </p>
 
       {editing && (
         <div className="material-practice-actions" style={{ marginTop: '1rem' }}>

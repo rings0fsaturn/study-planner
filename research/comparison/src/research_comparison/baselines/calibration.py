@@ -102,9 +102,7 @@ FINGERPRINT_NAMES = (
 
 def _context_timestamp(next_context: dict[str, Any]) -> str | None:
     raw = (
-        next_context.get("startedAt")
-        or next_context.get("started_at")
-        or next_context.get("date")
+        next_context.get("startedAt") or next_context.get("started_at") or next_context.get("date")
     )
     return str(raw) if raw is not None else None
 
@@ -233,7 +231,9 @@ def _mean_or(values: list[float], fallback: float) -> float:
 
 def behavioral_fingerprint(sessions: list[dict]) -> tuple[float, ...]:
     active = _active_sessions(sessions)
-    ratios = [float(session["activeMinutes"]) / float(session["plannedMinutes"]) for session in active]
+    ratios = [
+        float(session["activeMinutes"]) / float(session["plannedMinutes"]) for session in active
+    ]
     fallback = _mean_or(ratios, BAYESIAN_PRIOR_MEAN)
     by_time = {"morning": [], "evening": []}
     by_day = {"weekday": [], "weekend": []}
@@ -347,10 +347,7 @@ def _eb_effects(
 ) -> dict[str, float]:
     if not values_by_group:
         return {}
-    group_means = {
-        group: sum(values) / len(values)
-        for group, values in values_by_group.items()
-    }
+    group_means = {group: sum(values) / len(values) for group, values in values_by_group.items()}
     tau_sq = _sample_variance(list(group_means.values()))
     effects: dict[str, float] = {}
     for group, values in values_by_group.items():
@@ -525,15 +522,11 @@ class CovariateBayesCalibrator:
 
         x = np.asarray(rows, dtype=float)
         y = np.asarray(targets, dtype=float)
-        penalty = np.diag(
-            [0.0, self.ridge, self.ridge, self.ridge, self.ridge, self.ridge]
-        )
+        penalty = np.diag([0.0, self.ridge, self.ridge, self.ridge, self.ridge, self.ridge])
         beta = np.linalg.solve(x.T @ x + penalty, x.T @ y)
         residuals = y - x @ beta
         residual_variance = (
-            float(np.var(residuals, ddof=1))
-            if len(residuals) > 1
-            else BAYESIAN_PRIOR_VARIANCE
+            float(np.var(residuals, ddof=1)) if len(residuals) > 1 else BAYESIAN_PRIOR_VARIANCE
         )
         return CovariateEffectFit(
             global_multiplier=float(math.exp(beta[0])),
@@ -620,9 +613,7 @@ class EnrichedShrinkageCalibrator:
         )
         residuals = y - x @ beta
         residual_variance = (
-            float(np.var(residuals, ddof=1))
-            if len(residuals) > 1
-            else BAYESIAN_PRIOR_VARIANCE
+            float(np.var(residuals, ddof=1)) if len(residuals) > 1 else BAYESIAN_PRIOR_VARIANCE
         )
         return EnrichedShrinkageFit(
             coefficients=tuple(float(value) for value in beta),
@@ -793,7 +784,9 @@ class ArchetypeSoftCalibrator:
             self.fingerprint_center,
             self.fingerprint_scale,
         )
-        labels = [label for label in sorted(self.prototype_fingerprints) if label in self.type_priors]
+        labels = [
+            label for label in sorted(self.prototype_fingerprints) if label in self.type_priors
+        ]
         if not labels:
             return self.population_prior or _default_enriched_prior()
         distances = np.asarray(
@@ -902,9 +895,7 @@ class EBPartialPoolCalibrator:
             time_multipliers={
                 time: float(math.exp(effect)) for time, effect in time_effects.items()
             },
-            day_multipliers={
-                day: float(math.exp(effect)) for day, effect in day_effects.items()
-            },
+            day_multipliers={day: float(math.exp(effect)) for day, effect in day_effects.items()},
             residual_variance=residual_variance,
             session_count=len(observations),
         )

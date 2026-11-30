@@ -83,9 +83,7 @@ def coding_submission(answer: Any) -> tuple[str, int, int]:
     if not isinstance(source, str) or not source.strip():
         raise GraderInputError("coding answer has no source")
     if len(source) > CODING_SOURCE_MAX_LENGTH:
-        raise GraderInputError(
-            f"coding source exceeds {CODING_SOURCE_MAX_LENGTH} characters"
-        )
+        raise GraderInputError(f"coding source exceeds {CODING_SOURCE_MAX_LENGTH} characters")
     config = answer.get("config")
     if not isinstance(config, dict):
         raise GraderInputError("coding answer has no config")
@@ -153,9 +151,7 @@ def hidden_tests(answer_block: Any) -> list[dict]:
     """The server-only hidden tests from `answer_block` (D-09 boundary)."""
     if not isinstance(answer_block, dict):
         raise GraderInputError("coding question has no answer_block")
-    return _validate_tests(
-        answer_block.get("hiddenTests"), "hidden test", maximum=MAX_HIDDEN_TESTS
-    )
+    return _validate_tests(answer_block.get("hiddenTests"), "hidden test", maximum=MAX_HIDDEN_TESTS)
 
 
 def _feedback(verdicts: list[TestVerdict], passed: int, total: int) -> str:

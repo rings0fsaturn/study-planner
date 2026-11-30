@@ -4,10 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { format, parseISO } from 'date-fns'
 import { useEventStore } from '../events/useEventStore'
 import { deriveRoadmapDraft, type RoadmapDraftSummary } from '../roadmap/roadmapDraft'
-import {
-  deriveRoadmapLifecycle,
-  type RoadmapLifecycleEntry,
-} from '../roadmap/roadmapLifecycle'
+import { deriveRoadmapLifecycle, type RoadmapLifecycleEntry } from '../roadmap/roadmapLifecycle'
 import { resolveRoadmap, type RoadmapResolutionKind } from '../roadmap/resolveRoadmap'
 import { RoadmapEndedBanner } from '../roadmap/RoadmapEndedBanner'
 import { summarizeRoadmapProgress } from '../roadmap/roadmapProgress'
@@ -32,11 +29,7 @@ function onboardingPath(draft: RoadmapDraftSummary): string {
   return `/onboarding/${draft.stepReached}?new=1`
 }
 
-function HistoryRows({
-  entries,
-}: {
-  entries: RoadmapLifecycleEntry[]
-}) {
+function HistoryRows({ entries }: { entries: RoadmapLifecycleEntry[] }) {
   if (entries.length === 0) {
     return <p className="roadmaps-muted">Completed and abandoned plans will settle here.</p>
   }
@@ -55,9 +48,7 @@ function HistoryRows({
               {formatRange(entry)} · {entry.weeks} weeks
             </span>
           </span>
-          <span className={`rmd-status-pill rmd-status-${entry.status}`}>
-            {entry.status}
-          </span>
+          <span className={`rmd-status-pill rmd-status-${entry.status}`}>{entry.status}</span>
         </Link>
       ))}
     </div>
@@ -69,26 +60,21 @@ export function Roadmaps() {
   const navigate = useNavigate()
   const { logEvent } = useSync()
   const events = useLiveQuery(() => eventStore.getAll(), [eventStore])
-  const loadedEvents = events ?? []
+  const loadedEvents = useMemo(() => events ?? [], [events])
   const hasCompletedOnboarding = loadedEvents.some((event) => event.kind === 'OnboardingCompleted')
-  const draft = useLiveQuery(
-    () => deriveRoadmapDraft(eventStore, hasCompletedOnboarding),
-    [eventStore, hasCompletedOnboarding],
-  ) ?? null
+  const draft =
+    useLiveQuery(
+      () => deriveRoadmapDraft(eventStore, hasCompletedOnboarding),
+      [eventStore, hasCompletedOnboarding],
+    ) ?? null
   const [showCloseControls, setShowCloseControls] = useState(false)
   const [closePromptDraft, setClosePromptDraft] = useState<RoadmapDraftSummary | null>(null)
 
-  const lifecycle = useMemo(
-    () => deriveRoadmapLifecycle(loadedEvents),
-    [loadedEvents],
-  )
-  const roadmapEnded = useMemo(
-    () => deriveRoadmapEndedState(loadedEvents),
-    [loadedEvents],
-  )
+  const lifecycle = useMemo(() => deriveRoadmapLifecycle(loadedEvents), [loadedEvents])
+  const roadmapEnded = useMemo(() => deriveRoadmapEndedState(loadedEvents), [loadedEvents])
   const activeEntry = lifecycle.active[0] ?? null
-  const activeEnded = roadmapEnded.ended &&
-    roadmapEnded.entry?.roadmapCreatedAt === activeEntry?.roadmapCreatedAt
+  const activeEnded =
+    roadmapEnded.ended && roadmapEnded.entry?.roadmapCreatedAt === activeEntry?.roadmapCreatedAt
   const historyEntries = lifecycle.all.filter((entry) => entry.status !== 'active')
   const activeStats = activeEntry ? summarizeRoadmapProgress(activeEntry, loadedEvents) : null
 
@@ -136,7 +122,9 @@ export function Roadmaps() {
         <div className="rmd-zone-head">
           <h2>Active</h2>
           {activeEntry && (
-            <span className={`rmd-status-pill ${activeEnded ? 'rmd-status-ended' : 'rmd-status-active'}`}>
+            <span
+              className={`rmd-status-pill ${activeEnded ? 'rmd-status-ended' : 'rmd-status-active'}`}
+            >
               {activeEnded ? <>&bull; Ended &mdash; needs review</> : 'active'}
             </span>
           )}
@@ -153,19 +141,30 @@ export function Roadmaps() {
             )}
 
             <div className="rmd-hero-main">
-              <div className="mono-caps">{formatRange(activeEntry)} · {activeEntry.weeks} weeks</div>
+              <div className="mono-caps">
+                {formatRange(activeEntry)} · {activeEntry.weeks} weeks
+              </div>
               <h2 className="rmd-hero-title">{activeEntry.title}</h2>
               <div className="rmd-progress-row">
                 <span className="mono-caps">Progress</span>
                 <span className="rmd-progress-number">{activeStats.percentComplete}%</span>
               </div>
               <div className="progress" aria-label={`${activeStats.percentComplete}% complete`}>
-                <div className="progress-fill" style={{ width: `${activeStats.percentComplete}%` }} />
+                <div
+                  className="progress-fill"
+                  style={{ width: `${activeStats.percentComplete}%` }}
+                />
               </div>
               <div className="rmd-stat-strip" aria-label="Active roadmap stats">
-                <span><strong>{activeStats.sessionsCount}</strong> sessions</span>
-                <span><strong>{formatMinutes(activeStats.loggedMinutes)}</strong> logged</span>
-                <span><strong>{activeStats.percentComplete}%</strong> complete</span>
+                <span>
+                  <strong>{activeStats.sessionsCount}</strong> sessions
+                </span>
+                <span>
+                  <strong>{formatMinutes(activeStats.loggedMinutes)}</strong> logged
+                </span>
+                <span>
+                  <strong>{activeStats.percentComplete}%</strong> complete
+                </span>
               </div>
             </div>
             <div className="rmd-actions">
@@ -246,7 +245,9 @@ export function Roadmaps() {
         {draft ? (
           <div className="rmd-draft" data-testid="roadmaps-draft-card">
             <div>
-              <div className="mono-caps">Paused at step {draft.stepReached} · {draft.stepLabel}</div>
+              <div className="mono-caps">
+                Paused at step {draft.stepReached} · {draft.stepLabel}
+              </div>
               <h3>{draft.title}</h3>
               {activeEntry && (
                 <p className="rmd-lock-note">Start unlocks when the current plan is closed.</p>

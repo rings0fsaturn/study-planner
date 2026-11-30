@@ -115,10 +115,7 @@ function bookingsForWindow(start: Date, end: Date, materials: SeedMaterial[]): B
       date: dateStr(cur),
       estimatedDuration,
       materialId: materials[materialIndex].id,
-      weekIndex: Math.max(
-        0,
-        Math.floor(localDayDiff(start, cur) / 7),
-      ),
+      weekIndex: Math.max(0, Math.floor(localDayDiff(start, cur) / 7)),
     })
   }
 
@@ -145,10 +142,7 @@ function roadmapEvent(
   args: { start: Date; deadline: Date; materials: SeedMaterial[]; purpose: string },
   createdAt: string,
 ): OmitId {
-  const weeks = Math.max(
-    1,
-    Math.ceil(localDayDiff(args.start, args.deadline) / 7),
-  )
+  const weeks = Math.max(1, Math.ceil(localDayDiff(args.start, args.deadline) / 7))
   const payload: RoadmapCreatedPayload = {
     startDate: dateStr(args.start),
     deadline: dateStr(args.deadline),
@@ -281,7 +275,7 @@ export function buildSeedDemoEvents(now = new Date()): SeedBuildResult {
     }
     events.push({
       kind: 'RoadmapMarkedComplete',
-      payload: terminal as unknown as Record<string, unknown>,
+      payload: terminal,
       createdAt: resolvedAt,
     })
   }
@@ -336,7 +330,7 @@ export function buildSeedDemoEvents(now = new Date()): SeedBuildResult {
     }
     events.push({
       kind: 'RoadmapMarkedAbandoned',
-      payload: terminal as unknown as Record<string, unknown>,
+      payload: terminal,
       createdAt: resolvedAt,
     })
   }
@@ -346,7 +340,13 @@ export function buildSeedDemoEvents(now = new Date()): SeedBuildResult {
   const activeCreatedAt = iso(addDays(activeStart, -1))
   const activeMaterials: SeedMaterial[] = [
     { id: uuid(), title: 'React 19 Deep Dive', duration: 1080, role: 'anchor', kind: 'youtube' },
-    { id: uuid(), title: 'TypeScript Patterns', duration: 780, role: 'foundation', kind: 'article' },
+    {
+      id: uuid(),
+      title: 'TypeScript Patterns',
+      duration: 780,
+      role: 'foundation',
+      kind: 'article',
+    },
     { id: uuid(), title: 'Practice Problems Set', duration: 540, role: 'practice', kind: 'manual' },
   ]
 
@@ -405,7 +405,8 @@ export async function seedTestData(eventStore: EventStore): Promise<void> {
     await eventStore.wipe()
   }
 
-  const { events, activeBookings, activeStartDate, activeDeadlineDate, loggedCount } = buildSeedDemoEvents()
+  const { events, activeBookings, activeStartDate, activeDeadlineDate, loggedCount } =
+    buildSeedDemoEvents()
 
   await eventStore.bulkAppend(events)
 

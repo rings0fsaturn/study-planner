@@ -5,5 +5,23 @@
   "type": "object",
   "additionalProperties": false,
   "required": ["score", "correct", "rubricVersion", "feedback", "perSkill", "outcome"],
-  "properties": { "score": { "type": "number", "minimum": 0, "maximum": 1 }, "correct": { "type": "boolean" }, "rubricVersion": { "type": "string", "minLength": 1 }, "feedback": { "type": "string" }, "perSkill": { "type": "array", "items": { "type": "object", "required": ["skillTag", "score", "correct"], "properties": { "skillTag": { "type": "string" }, "score": { "type": "number", "minimum": 0, "maximum": 1 }, "correct": { "type": "boolean" } } } }, "outcome": { "enum": ["ok", "malformed_output", "safety_block", "quota_failure", "timeout"] } }
+  "properties": {
+    "score": { "type": "number", "minimum": 0, "maximum": 1 },
+    "correct": { "type": "boolean" },
+    "rubricVersion": { "type": "string", "minLength": 1 },
+    "feedback": { "type": "string" },
+    "perSkill": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["skillTag", "score", "correct"],
+        "properties": {
+          "skillTag": { "type": "string" },
+          "score": { "type": "number", "minimum": 0, "maximum": 1 },
+          "correct": { "type": "boolean" }
+        }
+      }
+    },
+    "outcome": { "enum": ["ok", "malformed_output", "safety_block", "quota_failure", "timeout"] }
+  }
 }

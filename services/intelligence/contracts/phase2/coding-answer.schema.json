@@ -6,10 +6,14 @@
   "additionalProperties": false,
   "required": ["language", "source", "config"],
   "properties": {
-    "language": { "type": "string", "enum": ["python", "javascript", "typescript", "java", "cpp", "csharp", "go", "rust"] },
+    "language": {
+      "type": "string",
+      "enum": ["python", "javascript", "typescript", "java", "cpp", "csharp", "go", "rust"]
+    },
     "source": { "type": "string", "minLength": 1, "maxLength": 100000 },
     "config": {
-      "type": "object", "additionalProperties": false,
+      "type": "object",
+      "additionalProperties": false,
       "required": ["stdin", "timeLimitMs", "memoryLimitMb"],
       "properties": {
         "stdin": { "type": "string", "maxLength": 20000 },

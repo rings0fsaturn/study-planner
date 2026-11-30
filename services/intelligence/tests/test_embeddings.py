@@ -15,10 +15,7 @@ from app.ingestion.models import IngestionError
 
 def _embedding_response(vectors: list[list[float]]) -> dict:
     return {
-        "embeddings": [
-            {"values": vector, "dimension": EMBEDDING_DIMENSIONS}
-            for vector in vectors
-        ]
+        "embeddings": [{"values": vector, "dimension": EMBEDDING_DIMENSIONS} for vector in vectors]
     }
 
 
@@ -154,16 +151,14 @@ def test_gemini_embedder_request_contract() -> None:
     assert len(captured) == 1
     request = captured[0]
     assert request["method"] == "POST"
-    assert request["url"].endswith(
-        "/v1beta/models/gemini-embedding-001:batchEmbedContents"
-    )
+    assert request["url"].endswith("/v1beta/models/gemini-embedding-001:batchEmbedContents")
     assert request["key"] == "test-key"
     import json
 
     body = json.loads(request["body"])
     requests = body["requests"]
     assert len(requests) == 2
-    for item, text in zip(requests, ["alpha", "beta"]):
+    for item, text in zip(requests, ["alpha", "beta"], strict=False):
         assert item["model"] == "models/gemini-embedding-001"
         assert item["outputDimensionality"] == EMBEDDING_DIMENSIONS
         assert item["content"]["parts"] == [{"text": text}]
@@ -234,9 +229,7 @@ def test_gemini_embedder_zero_vector_returns_none_for_that_item() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
             200,
-            json=_embedding_response(
-                [[0.0] * EMBEDDING_DIMENSIONS, _make_vectors(1)[0]]
-            ),
+            json=_embedding_response([[0.0] * EMBEDDING_DIMENSIONS, _make_vectors(1)[0]]),
         )
 
     client = httpx.Client(transport=httpx.MockTransport(handler))
@@ -334,9 +327,7 @@ def test_gemini_embedder_daily_quota_is_terminal() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         nonlocal calls
         calls += 1
-        return httpx.Response(
-            429, json={"error": {"message": "You exceeded your current quota"}}
-        )
+        return httpx.Response(429, json={"error": {"message": "You exceeded your current quota"}})
 
     client = httpx.Client(transport=httpx.MockTransport(handler))
     embedder = GeminiEmbedder(api_key="test-key", client=client)

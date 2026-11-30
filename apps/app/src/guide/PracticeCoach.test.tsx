@@ -64,11 +64,7 @@ describe('PracticeCoach', () => {
 
   it('offers help without forcing it', () => {
     const accept = vi.fn()
-    render(
-      <PracticeCoach
-        guide={makeGuide({ status: 'offered', trigger: 'idle', accept })}
-      />,
-    )
+    render(<PracticeCoach guide={makeGuide({ status: 'offered', trigger: 'idle', accept })} />)
     expect(screen.getByText(/want a hint/i)).toBeInTheDocument()
     expect(screen.getByText("You've paused for a bit")).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Yes, help me' }))
@@ -83,9 +79,7 @@ describe('PracticeCoach', () => {
   })
 
   it('shows the processing dots while streaming before the first token', () => {
-    const { container } = render(
-      <PracticeCoach guide={makeGuide({ streaming: true, text: '' })} />,
-    )
+    const { container } = render(<PracticeCoach guide={makeGuide({ streaming: true, text: '' })} />)
     expect(container.querySelectorAll('.processing-dot')).toHaveLength(3)
   })
 
@@ -111,7 +105,12 @@ describe('PracticeCoach', () => {
   it('tells the learner to submit first when the gate is unavailable', () => {
     render(
       <PracticeCoach
-        guide={makeGuide({ tier: 'worked_step', tierIndex: 3, atReveal: true, revealAvailable: false })}
+        guide={makeGuide({
+          tier: 'worked_step',
+          tierIndex: 3,
+          atReveal: true,
+          revealAvailable: false,
+        })}
       />,
     )
     expect(screen.getByText(/submit an attempt first/i)).toBeInTheDocument()

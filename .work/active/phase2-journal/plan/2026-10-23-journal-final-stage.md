@@ -761,4 +761,4 @@ Per-file `git checkout -- <file>` for any file this phase touched. The audit fil
 - Brief + patterns: `.work/active/phase2-journal/research/journal-content-brief.md`, `springer-sample-pattern.md`, `sn-template-structure.md`
 - Prose: `.work/specs/phase2-prose-review-ste-humanizer.md`, `.agents/skills/ste-writing/SKILL.md`, `.agents/skills/humanizer/SKILL.md`, `.agents/skills/ai-writing-pattern-audit/SKILL.md`
 - Records: `.work/active/phase2-journal/state.md`, `.work/active/phase2-journal/SCRATCHPAD.md`, `.work/STATUS.md`
-- Rules: `.agents/rules/60-latex-report-build.agents.md` (TinyTeX `/tmp` workflow), `.agents/rules/61-tikz-flow-diagrams.agents.md` (figure precedent)
+- Rules: `.agents/rules/reference/60-latex-report-build.agents.md` (TinyTeX `/tmp` workflow), `.agents/rules/reference/61-tikz-flow-diagrams.agents.md` (figure precedent)

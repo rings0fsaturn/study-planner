@@ -82,12 +82,7 @@ describe('fitBurnUpGP', () => {
       minutes: (i + 1) * 60,
     }))
 
-    const result = fitBurnUpGP(
-      actualPoints,
-      '2026-01-01',
-      '2026-01-20',
-      '2026-01-10',
-    )
+    const result = fitBurnUpGP(actualPoints, '2026-01-01', '2026-01-20', '2026-01-10')
 
     expect(result.length).toBeGreaterThan(0)
     expect(result[0].date).toBe('2026-01-01')
@@ -97,11 +92,11 @@ describe('fitBurnUpGP', () => {
     expect(todayPoint).toBeDefined()
     expect(futurePoint).toBeDefined()
 
-    if (todayPoint && futurePoint) {
-      const todayWidth = todayPoint.upper - todayPoint.lower
-      const futureWidth = futurePoint.upper - futurePoint.lower
-      expect(futureWidth).toBeGreaterThan(todayWidth)
-    }
+    expect(todayPoint).toBeTruthy()
+    expect(futurePoint).toBeTruthy()
+    const todayWidth = todayPoint!.upper - todayPoint!.lower
+    const futureWidth = futurePoint!.upper - futurePoint!.lower
+    expect(futureWidth).toBeGreaterThan(todayWidth)
   })
 
   it('detrending works — cumulative data produces smooth curve, not wiggly', () => {
@@ -127,16 +122,9 @@ describe('fitBurnUpGP', () => {
       minutes: (i + 1) * 45 + (i % 3) * 10,
     }))
 
-    const result = fitBurnUpGP(
-      actualPoints,
-      '2026-01-01',
-      '2026-01-28',
-      '2026-01-14',
-    )
+    const result = fitBurnUpGP(actualPoints, '2026-01-01', '2026-01-28', '2026-01-14')
 
-    const meansInTraining = result
-      .filter((p) => p.date <= '2026-01-14')
-      .map((p) => p.mean)
+    const meansInTraining = result.filter((p) => p.date <= '2026-01-14').map((p) => p.mean)
 
     // Means should be monotonically non-decreasing (cumulative data)
     for (let i = 1; i < meansInTraining.length; i++) {

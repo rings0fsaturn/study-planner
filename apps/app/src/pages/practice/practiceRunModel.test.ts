@@ -84,10 +84,7 @@ function row(
   }
 }
 
-function startedEvent(
-  payload: Partial<PracticeRunStartedPayload> = {},
-  id = 1,
-): Event {
+function startedEvent(payload: Partial<PracticeRunStartedPayload> = {}, id = 1): Event {
   return {
     id,
     kind: 'PracticeRunStarted',
@@ -103,10 +100,7 @@ function startedEvent(
   }
 }
 
-function finishedEvent(
-  payload: Partial<PracticeRunFinishedPayload> = {},
-  id = 2,
-): Event {
+function finishedEvent(payload: Partial<PracticeRunFinishedPayload> = {}, id = 2): Event {
   return {
     id,
     kind: 'PracticeRunFinished',
@@ -398,7 +392,11 @@ describe('buildPracticeRunModel', () => {
   describe('per-problem material attribution (D-10)', () => {
     it('alternates across the chosen materials when they match the problems', () => {
       const result = model({
-        started: { materialIds: ['mat-1', 'mat-2'], assessmentIds: ['a-1', 'a-2', 'a-3', 'a-4'], count: 4 },
+        started: {
+          materialIds: ['mat-1', 'mat-2'],
+          assessmentIds: ['a-1', 'a-2', 'a-3', 'a-4'],
+          count: 4,
+        },
         assessments: [
           assessmentRecord('a-1', 'mat-1', 'generating'),
           assessmentRecord('a-2', 'mat-2', 'generating'),
@@ -417,7 +415,11 @@ describe('buildPracticeRunModel', () => {
 
     it('uses only the first N materials when there are more materials than problems', () => {
       const result = model({
-        started: { materialIds: ['mat-1', 'mat-2', 'mat-3'], assessmentIds: ['a-1', 'a-2'], count: 2 },
+        started: {
+          materialIds: ['mat-1', 'mat-2', 'mat-3'],
+          assessmentIds: ['a-1', 'a-2'],
+          count: 2,
+        },
         assessments: [
           assessmentRecord('a-1', 'mat-1', 'generating'),
           assessmentRecord('a-2', 'mat-2', 'generating'),

@@ -35,13 +35,13 @@ services:
     group_add:
       - video
     ipc: host
-    shm_size: "8g"
+    shm_size: '8g'
     volumes:
       - /usr/lib/wsl:/usr/lib/wsl
       - /usr/lib/wsl/lib/libdxcore.so:/usr/lib/libdxcore.so
       - /opt/rocm/lib:/opt/rocm/lib:ro
     ports:
-      - "${EMBEDDER_PORT:-8200}:8000"
+      - '${EMBEDDER_PORT:-8200}:8000'
     # Upstream ROCm bug (ROCm/librocdxg#60): on WSL2 DXG there are no GPU
     # interrupts, so ROCr's AsyncEventsLoop falls into a no-sleep polling loop
     # and burns two full CPU cores (~200%) for the whole lifetime of the GPU
@@ -55,9 +55,15 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "4"
+          cpus: '4'
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0) if urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=5).status==200 else sys.exit(1)"]
+      test:
+        [
+          'CMD',
+          'python',
+          '-c',
+          "import urllib.request,sys; sys.exit(0) if urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=5).status==200 else sys.exit(1)",
+        ]
       interval: 10s
       timeout: 5s
       retries: 5

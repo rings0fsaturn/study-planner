@@ -27,9 +27,7 @@ function isFeedbackCopy(value: unknown): value is FeedbackCopy {
   return (
     typeof value === 'object' &&
     value !== null &&
-    COPY_FIELDS.every(
-      (field) => typeof (value as Record<string, unknown>)[field] === 'string',
-    )
+    COPY_FIELDS.every((field) => typeof (value as Record<string, unknown>)[field] === 'string')
   )
 }
 

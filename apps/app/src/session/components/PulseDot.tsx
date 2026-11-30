@@ -1,7 +1,7 @@
-import type { SessionState } from '../types';
+import type { SessionState } from '../types'
 
 interface PulseDotProps {
-  state: SessionState;
+  state: SessionState
 }
 
 const stateClasses: Record<string, string> = {
@@ -10,8 +10,8 @@ const stateClasses: Record<string, string> = {
   paused: 'session-pulse-dot paused',
   recovery: 'session-pulse-dot attention',
   idle: 'session-pulse-dot paused',
-};
+}
 
 export function PulseDot({ state }: PulseDotProps) {
-  return <span className={stateClasses[state] ?? 'session-pulse-dot'} />;
+  return <span className={stateClasses[state] ?? 'session-pulse-dot'} />
 }

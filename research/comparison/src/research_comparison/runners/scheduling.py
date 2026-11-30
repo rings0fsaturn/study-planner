@@ -65,9 +65,7 @@ def schedule_greedy(input_data: RoadmapInput) -> RoadmapOutput:
         ),
     )
     selected_days = sorted(input_data.selectedStudyDays, key=DAY_NAMES.index)
-    return generate_roadmap(
-        replace(input_data, materials=ordered, selectedStudyDays=selected_days)
-    )
+    return generate_roadmap(replace(input_data, materials=ordered, selectedStudyDays=selected_days))
 
 
 def skipped_scheduling_candidates() -> list[dict[str, str]]:

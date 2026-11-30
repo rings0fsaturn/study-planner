@@ -34,12 +34,7 @@ export function computeCalibration(
     resolutions,
   )
 
-  const trend = analyzeTrend(
-    sessions,
-    exceptionalIds,
-    bayesianResult,
-    cusumResult,
-  )
+  const trend = analyzeTrend(sessions, exceptionalIds, bayesianResult, cusumResult)
 
   return {
     globalMultiplier: bayesianResult.globalMultiplier,
@@ -72,10 +67,7 @@ export function getPromptDetail(
     Math.min(activeSessions.length, windowStart + 10),
   )
 
-  const beforeBreakpoint = activeSessions.slice(
-    Math.max(0, lastBreakpoint - 5),
-    lastBreakpoint + 1,
-  )
+  const beforeBreakpoint = activeSessions.slice(Math.max(0, lastBreakpoint - 5), lastBreakpoint + 1)
   const afterBreakpoint = activeSessions.slice(lastBreakpoint + 1)
 
   const previousPace =

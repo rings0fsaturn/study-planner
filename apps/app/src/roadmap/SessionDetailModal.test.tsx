@@ -48,12 +48,7 @@ describe('SessionDetailModal', () => {
   })
 
   it('renders date, material link, and logged vs planned body', () => {
-    render(
-      <SessionDetailModal
-        bubble={makeBubble()}
-        onClose={vi.fn()}
-      />,
-    )
+    render(<SessionDetailModal bubble={makeBubble()} onClose={vi.fn()} />)
 
     expect(screen.getByText('Friday, Jun 26')).toBeInTheDocument()
     expect(screen.getByText('Distributed systems')).toBeInTheDocument()
@@ -66,12 +61,7 @@ describe('SessionDetailModal', () => {
 
   it('closes from the close button', () => {
     const onClose = vi.fn()
-    render(
-      <SessionDetailModal
-        bubble={makeBubble()}
-        onClose={onClose}
-      />,
-    )
+    render(<SessionDetailModal bubble={makeBubble()} onClose={onClose} />)
 
     fireEvent.click(screen.getByLabelText('Close modal'))
     expect(onClose).toHaveBeenCalledTimes(1)
@@ -81,14 +71,11 @@ describe('SessionDetailModal', () => {
     document.body.style.overflow = 'auto'
 
     const { container, unmount } = render(
-      <SessionDetailModal
-        bubble={makeBubble()}
-        onClose={vi.fn()}
-      />,
+      <SessionDetailModal bubble={makeBubble()} onClose={vi.fn()} />,
     )
 
     const dialog = screen.getByRole('dialog', { name: 'Roadmap session detail' })
-    expect(dialog.parentElement).toBe(document.body)
+    expect(dialog.closest('[role="presentation"]')?.parentElement).toBe(document.body)
     expect(container).toBeEmptyDOMElement()
     expect(document.body.style.overflow).toBe('auto')
 
@@ -98,9 +85,7 @@ describe('SessionDetailModal', () => {
   })
 
   it('renders nothing without a selected bubble', () => {
-    const { container } = render(
-      <SessionDetailModal bubble={null} onClose={vi.fn()} />,
-    )
+    const { container } = render(<SessionDetailModal bubble={null} onClose={vi.fn()} />)
 
     expect(container).toBeEmptyDOMElement()
   })

@@ -1,8 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { PreSessionSetup } from './PreSessionSetup';
-import type { SessionSlotData } from './types';
-import type { SessionMaterialOption } from './sessionPlanning';
+import { describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { PreSessionSetup } from './PreSessionSetup'
+import type { SessionSlotData } from './types'
+import type { SessionMaterialOption } from './sessionPlanning'
 
 const materials: SessionMaterialOption[] = [
   {
@@ -27,7 +27,7 @@ const materials: SessionMaterialOption[] = [
     started: false,
     done: false,
   },
-];
+]
 
 const initialSlotData: SessionSlotData = {
   bookingId: 'booking-1',
@@ -42,11 +42,11 @@ const initialSlotData: SessionSlotData = {
   role: 'anchor',
   kind: 'youtube',
   youtubeVideoId: 'abc123',
-};
+}
 
 describe('PreSessionSetup', () => {
   it('uses the dial value when starting a session', async () => {
-    const onStart = vi.fn();
+    const onStart = vi.fn()
     render(
       <PreSessionSetup
         initialSlotData={initialSlotData}
@@ -54,21 +54,23 @@ describe('PreSessionSetup', () => {
         onStart={onStart}
         onCancel={vi.fn()}
       />,
-    );
+    )
 
-    fireEvent.change(screen.getByLabelText('Planned session length'), { target: { value: '35' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Start session' }));
+    fireEvent.change(screen.getByLabelText('Planned session length'), { target: { value: '35' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Start session' }))
 
-    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({
-      materialId: 'mat-1',
-      plannedMinutes: 35,
-      plannedSessionMinutes: 35,
-      bookingId: 'booking-1',
-    }));
-  });
+    expect(onStart).toHaveBeenCalledWith(
+      expect.objectContaining({
+        materialId: 'mat-1',
+        plannedMinutes: 35,
+        plannedSessionMinutes: 35,
+        bookingId: 'booking-1',
+      }),
+    )
+  })
 
   it('starts with a changed material from the picker', async () => {
-    const onStart = vi.fn();
+    const onStart = vi.fn()
     render(
       <PreSessionSetup
         initialSlotData={initialSlotData}
@@ -76,18 +78,20 @@ describe('PreSessionSetup', () => {
         onStart={onStart}
         onCancel={vi.fn()}
       />,
-    );
+    )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Pick a different material' }));
-    fireEvent.click(screen.getByRole('button', { name: /Problem set 4/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Use this material' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Start session' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pick a different material' }))
+    fireEvent.click(screen.getByRole('button', { name: /Problem set 4/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Use this material' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start session' }))
 
-    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({
-      materialId: 'mat-2',
-      sessionTitle: 'Problem set 4',
-      materialEstimatedMinutes: 45,
-      kind: 'manual',
-    }));
-  });
-});
+    expect(onStart).toHaveBeenCalledWith(
+      expect.objectContaining({
+        materialId: 'mat-2',
+        sessionTitle: 'Problem set 4',
+        materialEstimatedMinutes: 45,
+        kind: 'manual',
+      }),
+    )
+  })
+})

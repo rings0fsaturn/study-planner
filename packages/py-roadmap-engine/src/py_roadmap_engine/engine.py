@@ -17,6 +17,7 @@ from py_roadmap_engine.constants import (
 )
 from py_roadmap_engine.types import (
     CapacityCheck,
+    CapacityStatus,
     DayOfWeek,
     Material,
     MaterialRole,
@@ -27,7 +28,6 @@ from py_roadmap_engine.types import (
     RoadmapWeek,
     Slot,
     Warning,
-    WarningKind,
 )
 
 OccupiedSlot = dict[str, Any]
@@ -52,7 +52,10 @@ def infer_role(
 
     if _regex_search(rules.practiceKeywords, title):
         return "practice"
-    if _regex_search(rules.interviewKeyword, title) and estimated_minutes < rules.interviewSizeThreshold:
+    if (
+        _regex_search(rules.interviewKeyword, title)
+        and estimated_minutes < rules.interviewSizeThreshold
+    ):
         return "practice"
 
     existing = [_material(m) for m in existing_materials]
@@ -116,12 +119,10 @@ def add_material_to_roadmap(
             )
         )
 
-    session = 0
     remaining = material.totalMinutes
-    for slot in to_place:
+    for session, slot in enumerate(to_place, start=1):
         if remaining <= 0:
             break
-        session += 1
         slot.role = material.role
         slot.candidateMaterialIds = [material.id]
         allocated = min(slot.capacityMinutes, remaining)
@@ -149,7 +150,9 @@ def remove_material_from_roadmap(
         if key in pinned_keys:
             continue
         if material_id in slot.candidateMaterialIds:
-            slot.candidateMaterialIds = [mid for mid in slot.candidateMaterialIds if mid != material_id]
+            slot.candidateMaterialIds = [
+                mid for mid in slot.candidateMaterialIds if mid != material_id
+            ]
             if len(slot.candidateMaterialIds) == 0:
                 slot.role = None
                 slot.plannedMinutes = 0
@@ -170,7 +173,9 @@ def regenerate_roadmap(
     pinned_minutes: dict[str, int | float] = {}
     for pin in pin_set:
         if pin.materialId:
-            pinned_minutes[pin.materialId] = pinned_minutes.get(pin.materialId, 0) + pin.plannedMinutes
+            pinned_minutes[pin.materialId] = (
+                pinned_minutes.get(pin.materialId, 0) + pin.plannedMinutes
+            )
 
     adjusted_materials = [
         replace(m, totalMinutes=max(0, m.totalMinutes - pinned_minutes.get(m.id, 0)))
@@ -193,11 +198,7 @@ def regenerate_roadmap(
     pin_overflow_minutes: int | float = 0
     for pin in pin_set:
         slot = next(
-            (
-                s
-                for s in flat
-                if s.weekIndex == pin.weekIndex and s.dayOfWeek == pin.dayOfWeek
-            ),
+            (s for s in flat if s.weekIndex == pin.weekIndex and s.dayOfWeek == pin.dayOfWeek),
             None,
         )
         if slot is None:
@@ -211,7 +212,9 @@ def regenerate_roadmap(
 
     warnings = _copy_warnings(result.warnings)
     if pin_overflow_minutes > 0:
-        warnings.append(Warning(kind="pin-overflow", detail={"overflowMinutes": pin_overflow_minutes}))
+        warnings.append(
+            Warning(kind="pin-overflow", detail={"overflowMinutes": pin_overflow_minutes})
+        )
 
     return _rebuild_roadmap_output(flat, warnings, cfg)
 
@@ -268,14 +271,22 @@ def _generate_roadmap_core(
             warnings.append(
                 Warning(
                     kind="material-overfilled",
-                    detail={"materialId": material.id, "allocated": allocated, "total": material.totalMinutes},
+                    detail={
+                        "materialId": material.id,
+                        "allocated": allocated,
+                        "total": material.totalMinutes,
+                    },
                 )
             )
         elif ratio < 1 - cfg.materialTotalTolerance and allocated > 0:
             warnings.append(
                 Warning(
                     kind="material-underfilled",
-                    detail={"materialId": material.id, "allocated": allocated, "total": material.totalMinutes},
+                    detail={
+                        "materialId": material.id,
+                        "allocated": allocated,
+                        "total": material.totalMinutes,
+                    },
                 )
             )
 
@@ -532,7 +543,8 @@ def _assign_materials_to_slots(
     remaining: dict[str, int | float] = {m.id: m.totalMinutes for m in materials}
     session_counter: dict[str, int] = {m.id: 0 for m in materials}
 
-    for role in ["foundation", "anchor", "practice"]:
+    role_order: tuple[MaterialRole, ...] = ("foundation", "anchor", "practice")
+    for role in role_order:
         queue = list(by_role[role])
         role_slots = sorted([s for s in out if s.role == role], key=_slot_sort_key)
 
@@ -600,11 +612,7 @@ def _retrofit_session_titles(slots: list[Slot]) -> None:
 
 
 def _sum_planned_for_material(slots: list[Slot], material_id: str) -> int | float:
-    return sum(
-        slot.plannedMinutes
-        for slot in slots
-        if material_id in slot.candidateMaterialIds
-    )
+    return sum(slot.plannedMinutes for slot in slots if material_id in slot.candidateMaterialIds)
 
 
 def _group_slots_into_weeks(slots: list[Slot], input_obj: RoadmapInput) -> list[RoadmapWeek]:
@@ -631,7 +639,9 @@ def _rebuild_roadmap_output(
     week_indices = {slot.weekIndex for slot in flat_slots}
     weeks: list[RoadmapWeek] = []
     for week_index in sorted(week_indices):
-        week_slots = sorted([s for s in flat_slots if s.weekIndex == week_index], key=_slot_sort_key)
+        week_slots = sorted(
+            [s for s in flat_slots if s.weekIndex == week_index], key=_slot_sort_key
+        )
         weeks.append(
             RoadmapWeek(
                 weekIndex=week_index,
@@ -642,14 +652,12 @@ def _rebuild_roadmap_output(
 
     total_capacity = sum(slot.capacityMinutes for slot in flat_slots)
     total_material = sum(
-        slot.plannedMinutes
-        for slot in flat_slots
-        if len(slot.candidateMaterialIds) > 0
+        slot.plannedMinutes for slot in flat_slots if len(slot.candidateMaterialIds) > 0
     )
 
     is_over_capacity = total_material > total_capacity
     is_under_capacity_buffer = total_capacity > total_material * cfg.underCapacityBufferThreshold
-    status = (
+    status: CapacityStatus = (
         "over-capacity"
         if is_over_capacity
         else "under-capacity-buffer"
@@ -677,9 +685,9 @@ def _pick_evenly_across_weeks(slots: list[Slot], count: int) -> list[Slot]:
     result: list[Slot] = []
     for idx in chosen_weeks:
         week = weeks[idx]
-        slot = by_week.get(week, [None])[0]
-        if slot:
-            result.append(slot)
+        first_slot = by_week.get(week)
+        if first_slot:
+            result.append(first_slot[0])
         if len(result) >= count:
             break
     return result

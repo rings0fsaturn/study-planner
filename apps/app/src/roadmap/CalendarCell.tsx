@@ -85,7 +85,9 @@ export function CalendarCell({
     isDeadline && 'roadmap-day-deadline',
     isCompact && 'roadmap-day-compact',
     canOpenDay && 'roadmap-day-tappable',
-  ].filter(Boolean).join(' ')
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <div
@@ -112,7 +114,9 @@ export function CalendarCell({
           className="roadmap-mobile-day-button"
           disabled={!canOpenDay}
           onClick={() => onDayClick(day)}
-          aria-label={day.bubbles.length > 0 ? `Open ${day.date} sessions` : `Open ${day.date} day options`}
+          aria-label={
+            day.bubbles.length > 0 ? `Open ${day.date} sessions` : `Open ${day.date} day options`
+          }
         >
           <span className="roadmap-mobile-dot-stack" aria-hidden="true">
             {dotBubbles.map((bubble) => {
@@ -177,7 +181,6 @@ export function CalendarCell({
           )}
         </div>
       )}
-
     </div>
   )
 }

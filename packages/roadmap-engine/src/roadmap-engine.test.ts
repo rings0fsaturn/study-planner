@@ -13,9 +13,21 @@ import type { BookingLayoutInput, Material, RoadmapInput } from './roadmap-engin
 describe('generateRoadmap', () => {
   const canonicalInput: RoadmapInput = {
     materials: [
-      { id: 'ddia', title: 'Designing Data-Intensive Applications', totalMinutes: 600, role: 'anchor', additionOrder: 0 },
+      {
+        id: 'ddia',
+        title: 'Designing Data-Intensive Applications',
+        totalMinutes: 600,
+        role: 'anchor',
+        additionOrder: 0,
+      },
       { id: 'cap', title: 'CAP theorem', totalMinutes: 200, role: 'foundation', additionOrder: 1 },
-      { id: 'mocks', title: 'Mock interviews', totalMinutes: 300, role: 'practice', additionOrder: 2 },
+      {
+        id: 'mocks',
+        title: 'Mock interviews',
+        totalMinutes: 300,
+        role: 'practice',
+        additionOrder: 2,
+      },
     ],
     weeks: 8,
     startDate: '2026-04-29',
@@ -54,7 +66,7 @@ describe('generateRoadmap', () => {
   it('assigns foundation slots in early weeks', () => {
     const result = generateRoadmap(canonicalInput)
     const week0 = result.weeks[0]
-    const foundationSlots = week0.slots.filter(s => s.role === 'foundation')
+    const foundationSlots = week0.slots.filter((s) => s.role === 'foundation')
     expect(foundationSlots.length).toBeGreaterThan(0)
   })
 
@@ -62,18 +74,17 @@ describe('generateRoadmap', () => {
     const result = generateRoadmap(canonicalInput)
     // Anchor material (DDIA, 600m) gets ~4 Saturday slots (180+180+180+60)
     // So first 4 weeks have anchor on Sat, remaining may be rest days
-    const anchorSatSlots = result.weeks.filter(w => 
-      w.slots.find(s => s.dayOfWeek === 'Sat')?.role === 'anchor'
+    const anchorSatSlots = result.weeks.filter(
+      (w) => w.slots.find((s) => s.dayOfWeek === 'Sat')?.role === 'anchor',
     )
     expect(anchorSatSlots.length).toBeGreaterThan(0)
-    
+
     // All anchor slots should be on Saturdays (the largest-capacity day)
-    for (const week of result.weeks) {
-      const satSlot = week.slots.find(s => s.dayOfWeek === 'Sat')
-      if (satSlot?.role === 'anchor') {
-        expect(satSlot.candidateMaterialIds).toContain('ddia')
-      }
-    }
+    const anchorSats = result.weeks.flatMap((w) =>
+      w.slots.filter((s) => s.dayOfWeek === 'Sat' && s.role === 'anchor'),
+    )
+    expect(anchorSats.length).toBeGreaterThan(0)
+    expect(anchorSats.every((s) => s.candidateMaterialIds.includes('ddia'))).toBe(true)
   })
 
   it('assigns practice slots in late weeks (weeks 2-4)', () => {
@@ -83,28 +94,33 @@ describe('generateRoadmap', () => {
     const week3 = result.weeks[3]
     const week4 = result.weeks[4]
     const practiceSlots = [
-      ...week2.slots.filter(s => s.role === 'practice'),
-      ...week3.slots.filter(s => s.role === 'practice'),
-      ...week4.slots.filter(s => s.role === 'practice'),
+      ...week2.slots.filter((s) => s.role === 'practice'),
+      ...week3.slots.filter((s) => s.role === 'practice'),
+      ...week4.slots.filter((s) => s.role === 'practice'),
     ]
     expect(practiceSlots.length).toBeGreaterThan(0)
   })
 
   it('produces session titles with X of Y format', () => {
     const result = generateRoadmap(canonicalInput)
-    const allSlots = result.weeks.flatMap(w => w.slots)
-    const assignedSlots = allSlots.filter(s => s.candidateMaterialIds.length === 1)
-    
+    const allSlots = result.weeks.flatMap((w) => w.slots)
+    const assignedSlots = allSlots.filter((s) => s.candidateMaterialIds.length === 1)
+
     // Find problematic slots
-    const noTitle = assignedSlots.filter(s => !s.sessionTitle)
+    const noTitle = assignedSlots.filter((s) => !s.sessionTitle)
     if (noTitle.length > 0) {
-      console.log('Slots without title:', noTitle.map(s => `${s.weekIndex}:${s.dayOfWeek} candidates=${s.candidateMaterialIds.join(',')}`))
+      console.log(
+        'Slots without title:',
+        noTitle.map(
+          (s) => `${s.weekIndex}:${s.dayOfWeek} candidates=${s.candidateMaterialIds.join(',')}`,
+        ),
+      )
     }
-    
+
     // Should have assigned slots
     expect(assignedSlots.length).toBeGreaterThan(0)
     expect(noTitle.length).toBe(0) // All should have titles
-    
+
     // Each should have a session title that's a string
     for (const slot of assignedSlots) {
       expect(typeof slot.sessionTitle).toBe('string')
@@ -114,11 +130,13 @@ describe('generateRoadmap', () => {
 
   it('DDIA is allocated exactly 600 min via partial-slot filling', () => {
     const result = generateRoadmap(canonicalInput)
-    const ddiaSlots = result.weeks.flatMap(w => w.slots).filter(s => s.candidateMaterialIds.includes('ddia'))
+    const ddiaSlots = result.weeks
+      .flatMap((w) => w.slots)
+      .filter((s) => s.candidateMaterialIds.includes('ddia'))
     const totalAllocated = ddiaSlots.reduce((sum, s) => sum + s.plannedMinutes, 0)
     expect(totalAllocated).toBe(600)
     // No overfill warning because partial-slot filling prevents it
-    const overfilled = result.warnings.find(w => w.kind === 'material-overfilled')
+    const overfilled = result.warnings.find((w) => w.kind === 'material-overfilled')
     expect(overfilled).toBeUndefined()
   })
 })
@@ -189,11 +207,13 @@ describe('suggestMaterialForBooking', () => {
   ]
 
   it('prefers an already-started unfinished material', () => {
-    expect(suggestMaterialForBooking(
-      materials,
-      [{ materialId: 'anchor', started: true, done: false }],
-      [],
-    )).toBe('anchor')
+    expect(
+      suggestMaterialForBooking(
+        materials,
+        [{ materialId: 'anchor', started: true, done: false }],
+        [],
+      ),
+    ).toBe('anchor')
   })
 
   it('otherwise uses foundation, anchor, practice ordering and skips used material ids', () => {
@@ -203,11 +223,13 @@ describe('suggestMaterialForBooking', () => {
   })
 
   it('skips completed materials', () => {
-    expect(suggestMaterialForBooking(
-      materials,
-      [{ materialId: 'foundation', started: true, done: true }],
-      [],
-    )).toBe('anchor')
+    expect(
+      suggestMaterialForBooking(
+        materials,
+        [{ materialId: 'foundation', started: true, done: true }],
+        [],
+      ),
+    ).toBe('anchor')
   })
 })
 
@@ -221,12 +243,16 @@ describe('inferRole', () => {
   })
 
   it('returns anchor for largest material', () => {
-    const existing: Material[] = [{ id: 'x', title: 'X', totalMinutes: 100, role: 'anchor', additionOrder: 0 }]
+    const existing: Material[] = [
+      { id: 'x', title: 'X', totalMinutes: 100, role: 'anchor', additionOrder: 0 },
+    ]
     expect(inferRole('DDIA', 600, existing)).toBe('anchor')
   })
 
   it('returns foundation for smaller than anchor', () => {
-    const existing: Material[] = [{ id: 'x', title: 'X', totalMinutes: 600, role: 'anchor', additionOrder: 0 }]
+    const existing: Material[] = [
+      { id: 'x', title: 'X', totalMinutes: 600, role: 'anchor', additionOrder: 0 },
+    ]
     expect(inferRole('CAP', 200, existing)).toBe('foundation')
   })
 })
@@ -235,7 +261,9 @@ describe('addMaterialToRoadmap', () => {
   it('adds material to rest-day slots only', () => {
     // Use smaller material that fits, leaving rest-day slots
     const input: RoadmapInput = {
-      materials: [{ id: 'ddia', title: 'DDIA', totalMinutes: 180, role: 'anchor', additionOrder: 0 }],
+      materials: [
+        { id: 'ddia', title: 'DDIA', totalMinutes: 180, role: 'anchor', additionOrder: 0 },
+      ],
       weeks: 4,
       startDate: '2026-04-29',
       selectedStudyDays: ['Mon', 'Wed'],
@@ -243,19 +271,29 @@ describe('addMaterialToRoadmap', () => {
       weekendHours: 0,
     }
     const roadmap = generateRoadmap(input)
-    const newMaterial: Material = { id: 'cap', title: 'CAP', totalMinutes: 60, role: 'foundation', additionOrder: 1 }
-    
+    const newMaterial: Material = {
+      id: 'cap',
+      title: 'CAP',
+      totalMinutes: 60,
+      role: 'foundation',
+      additionOrder: 1,
+    }
+
     const result = addMaterialToRoadmap(roadmap, newMaterial, [])
-    
+
     // Should find rest-day slots - if over-capacity, there may be none
-    const capSlots = result.weeks.flatMap(w => w.slots).filter(s => s.candidateMaterialIds.includes('cap'))
+    const capSlots = result.weeks
+      .flatMap((w) => w.slots)
+      .filter((s) => s.candidateMaterialIds.includes('cap'))
     expect(capSlots.length).toBeGreaterThan(0)
   })
 
   it('recomputes capacityCheck after add', () => {
     // Use smaller material that fits, leaving rest-day slots
     const input: RoadmapInput = {
-      materials: [{ id: 'ddia', title: 'DDIA', totalMinutes: 180, role: 'anchor', additionOrder: 0 }],
+      materials: [
+        { id: 'ddia', title: 'DDIA', totalMinutes: 180, role: 'anchor', additionOrder: 0 },
+      ],
       weeks: 4,
       startDate: '2026-04-29',
       selectedStudyDays: ['Mon', 'Wed'],
@@ -263,10 +301,16 @@ describe('addMaterialToRoadmap', () => {
       weekendHours: 0,
     }
     const roadmap = generateRoadmap(input)
-    const newMaterial: Material = { id: 'cap', title: 'CAP', totalMinutes: 60, role: 'foundation', additionOrder: 1 }
-    
+    const newMaterial: Material = {
+      id: 'cap',
+      title: 'CAP',
+      totalMinutes: 60,
+      role: 'foundation',
+      additionOrder: 1,
+    }
+
     const result = addMaterialToRoadmap(roadmap, newMaterial, [])
-    
+
     expect(result.capacityCheck.totalMaterialMinutes).toBe(240)
   })
 })
@@ -285,10 +329,12 @@ describe('removeMaterialFromRoadmap', () => {
       weekendHours: 0,
     }
     const roadmap = generateRoadmap(input)
-    
+
     const result = removeMaterialFromRoadmap(roadmap, 'cap', [])
-    
-    const capSlots = result.weeks.flatMap(w => w.slots).filter(s => s.candidateMaterialIds.includes('cap'))
+
+    const capSlots = result.weeks
+      .flatMap((w) => w.slots)
+      .filter((s) => s.candidateMaterialIds.includes('cap'))
     expect(capSlots.length).toBe(0)
   })
 })
@@ -296,21 +342,30 @@ describe('removeMaterialFromRoadmap', () => {
 describe('regenerateRoadmap', () => {
   it('preserves pinned slots', () => {
     const input: RoadmapInput = {
-      materials: [{ id: 'ddia', title: 'DDIA', totalMinutes: 600, role: 'anchor', additionOrder: 0 }],
+      materials: [
+        { id: 'ddia', title: 'DDIA', totalMinutes: 600, role: 'anchor', additionOrder: 0 },
+      ],
       weeks: 4,
       startDate: '2026-04-29',
       selectedStudyDays: ['Mon', 'Wed'],
       weekdayHours: 2,
       weekendHours: 0,
     }
-    
+
     const pins: import('./roadmap-engine').Pin[] = [
-      { weekIndex: 0, dayOfWeek: 'Mon', materialId: 'ddia', sessionTitle: 'DDIA · session 1', plannedMinutes: 120, reason: 'completed' },
+      {
+        weekIndex: 0,
+        dayOfWeek: 'Mon',
+        materialId: 'ddia',
+        sessionTitle: 'DDIA · session 1',
+        plannedMinutes: 120,
+        reason: 'completed',
+      },
     ]
-    
+
     const result = regenerateRoadmap(input, pins)
-    
-    const pinnedSlot = result.weeks[0].slots.find(s => s.dayOfWeek === 'Mon')
+
+    const pinnedSlot = result.weeks[0].slots.find((s) => s.dayOfWeek === 'Mon')
     expect(pinnedSlot?.candidateMaterialIds).toContain('ddia')
   })
 })
@@ -318,76 +373,74 @@ describe('regenerateRoadmap', () => {
 import fc from 'fast-check'
 
 describe('property tests', () => {
-  const validInputArbitrary = fc.record({
-    materials: fc.array(
-      fc.record({
-        id: fc.string({ minLength: 1, maxLength: 10 }),
-        title: fc.string({ minLength: 1, maxLength: 30 }),
-        totalMinutes: fc.integer({ min: 30, max: 2000 }),
-        role: fc.constantFrom('anchor', 'foundation', 'practice'),
-        additionOrder: fc.integer({ min: 0, max: 100 }),
+  const validInputArbitrary = fc
+    .record({
+      materials: fc.array(
+        fc.record({
+          id: fc.string({ minLength: 1, maxLength: 10 }),
+          title: fc.string({ minLength: 1, maxLength: 30 }),
+          totalMinutes: fc.integer({ min: 30, max: 2000 }),
+          role: fc.constantFrom('anchor', 'foundation', 'practice'),
+          additionOrder: fc.integer({ min: 0, max: 100 }),
+        }),
+        { minLength: 1, maxLength: 5 },
+      ),
+      weeks: fc.integer({ min: 1, max: 16 }),
+      startDate: fc.constant('2026-04-29'),
+      selectedStudyDays: fc.subarray(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const, {
+        minLength: 1,
+        maxLength: 6,
       }),
-      { minLength: 1, maxLength: 5 }
-    ),
-    weeks: fc.integer({ min: 1, max: 16 }),
-    startDate: fc.constant('2026-04-29'),
-    selectedStudyDays: fc.subarray(
-      ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const,
-      { minLength: 1, maxLength: 6 }
-    ),
-    weekdayHours: fc.integer({ min: 0, max: 8 }),
-    weekendHours: fc.integer({ min: 0, max: 8 }),
-  }).map(input => ({
-    ...input,
-    // Ensure at least one day has hours > 0
-    weekdayHours: input.weekdayHours === 0 && input.weekendHours === 0 ? 2 : input.weekdayHours,
-  }))
+      weekdayHours: fc.integer({ min: 0, max: 8 }),
+      weekendHours: fc.integer({ min: 0, max: 8 }),
+    })
+    .map((input) => ({
+      ...input,
+      // Ensure at least one day has hours > 0
+      weekdayHours: input.weekdayHours === 0 && input.weekendHours === 0 ? 2 : input.weekdayHours,
+    }))
 
   it('determinism: same input produces same output', () => {
-    fc.assert(fc.property(validInputArbitrary, (rawInput) => {
-      const input = rawInput as RoadmapInput
-      const a = generateRoadmap(input)
-      const b = generateRoadmap(input)
-      expect(a).toEqual(b)
-    }))
+    fc.assert(
+      fc.property(validInputArbitrary, (rawInput) => {
+        const input = rawInput as RoadmapInput
+        const a = generateRoadmap(input)
+        const b = generateRoadmap(input)
+        expect(a).toEqual(b)
+      }),
+    )
   })
 
   it('foundation never appears in last third for N >= 3', () => {
-    fc.assert(fc.property(validInputArbitrary, (rawInput) => {
-      const input = rawInput as RoadmapInput
-      if (input.weeks < 3) return true
-      const cutoff = Math.floor(2 * input.weeks / 3)
-      const result = generateRoadmap(input)
-      for (const week of result.weeks) {
-        if (week.weekIndex >= cutoff) {
-          for (const slot of week.slots) {
-            if (slot.role === 'foundation') {
-              return false
-            }
-          }
-        }
-      }
-      return true
-    }))
+    fc.assert(
+      fc.property(validInputArbitrary, (rawInput) => {
+        const input = rawInput as RoadmapInput
+        if (input.weeks < 3) return
+        const cutoff = Math.floor((2 * input.weeks) / 3)
+        const result = generateRoadmap(input)
+        const lateFoundation = result.weeks
+          .filter((week) => week.weekIndex >= cutoff)
+          .flatMap((week) => week.slots)
+          .filter((slot) => slot.role === 'foundation')
+        expect(lateFoundation).toEqual([])
+      }),
+    )
   })
 
   it('practice never appears in first third for N >= 3', () => {
-    fc.assert(fc.property(validInputArbitrary, (rawInput) => {
-      const input = rawInput as RoadmapInput
-      if (input.weeks < 3) return true
-      const cutoff = Math.floor(input.weeks / 3)
-      const result = generateRoadmap(input)
-      for (const week of result.weeks) {
-        if (week.weekIndex < cutoff) {
-          for (const slot of week.slots) {
-            if (slot.role === 'practice') {
-              return false
-            }
-          }
-        }
-      }
-      return true
-    }))
+    fc.assert(
+      fc.property(validInputArbitrary, (rawInput) => {
+        const input = rawInput as RoadmapInput
+        if (input.weeks < 3) return
+        const cutoff = Math.floor(input.weeks / 3)
+        const result = generateRoadmap(input)
+        const earlyPractice = result.weeks
+          .filter((week) => week.weekIndex < cutoff)
+          .flatMap((week) => week.slots)
+          .filter((slot) => slot.role === 'practice')
+        expect(earlyPractice).toEqual([])
+      }),
+    )
   })
 })
 
@@ -395,9 +448,27 @@ describe('snapshot tests', () => {
   it('canonical: DDIA + CAP + Mocks, 8 weeks', () => {
     const input: RoadmapInput = {
       materials: [
-        { id: 'ddia', title: 'Designing Data-Intensive Applications', totalMinutes: 600, role: 'anchor', additionOrder: 0 },
-        { id: 'cap', title: 'CAP theorem', totalMinutes: 200, role: 'foundation', additionOrder: 1 },
-        { id: 'mocks', title: 'Mock interviews', totalMinutes: 300, role: 'practice', additionOrder: 2 },
+        {
+          id: 'ddia',
+          title: 'Designing Data-Intensive Applications',
+          totalMinutes: 600,
+          role: 'anchor',
+          additionOrder: 0,
+        },
+        {
+          id: 'cap',
+          title: 'CAP theorem',
+          totalMinutes: 200,
+          role: 'foundation',
+          additionOrder: 1,
+        },
+        {
+          id: 'mocks',
+          title: 'Mock interviews',
+          totalMinutes: 300,
+          role: 'practice',
+          additionOrder: 2,
+        },
       ],
       weeks: 8,
       startDate: '2026-04-29',
@@ -410,7 +481,9 @@ describe('snapshot tests', () => {
 
   it('single material, 4 weeks', () => {
     const input: RoadmapInput = {
-      materials: [{ id: 'ddia', title: 'DDIA', totalMinutes: 600, role: 'anchor', additionOrder: 0 }],
+      materials: [
+        { id: 'ddia', title: 'DDIA', totalMinutes: 600, role: 'anchor', additionOrder: 0 },
+      ],
       weeks: 4,
       startDate: '2026-04-29',
       selectedStudyDays: ['Mon', 'Wed'],
@@ -424,7 +497,13 @@ describe('snapshot tests', () => {
     const input: RoadmapInput = {
       materials: [
         { id: 'ddia', title: 'DDIA', totalMinutes: 600, role: 'anchor', additionOrder: 0 },
-        { id: 'alex', title: 'Alex Xu System Design', totalMinutes: 400, role: 'anchor', additionOrder: 1 },
+        {
+          id: 'alex',
+          title: 'Alex Xu System Design',
+          totalMinutes: 400,
+          role: 'anchor',
+          additionOrder: 1,
+        },
       ],
       weeks: 6,
       startDate: '2026-04-29',
@@ -505,14 +584,23 @@ describe('snapshot tests', () => {
       weekendHours: 0,
     }
     const pins: import('./roadmap-engine').Pin[] = [
-      { weekIndex: 0, dayOfWeek: 'Mon', materialId: 'ddia', sessionTitle: 'DDIA · session 1', plannedMinutes: 60, reason: 'completed' },
+      {
+        weekIndex: 0,
+        dayOfWeek: 'Mon',
+        materialId: 'ddia',
+        sessionTitle: 'DDIA · session 1',
+        plannedMinutes: 60,
+        reason: 'completed',
+      },
     ]
     expect(regenerateRoadmap(input, pins)).toMatchSnapshot()
   })
 
   it('addMaterial fits into rest days', () => {
     const input: RoadmapInput = {
-      materials: [{ id: 'ddia', title: 'DDIA', totalMinutes: 180, role: 'anchor', additionOrder: 0 }],
+      materials: [
+        { id: 'ddia', title: 'DDIA', totalMinutes: 180, role: 'anchor', additionOrder: 0 },
+      ],
       weeks: 4,
       startDate: '2026-04-29',
       selectedStudyDays: ['Mon', 'Wed'],
@@ -520,7 +608,13 @@ describe('snapshot tests', () => {
       weekendHours: 0,
     }
     const roadmap = generateRoadmap(input)
-    const newMaterial: Material = { id: 'cap', title: 'CAP', totalMinutes: 60, role: 'foundation', additionOrder: 1 }
+    const newMaterial: Material = {
+      id: 'cap',
+      title: 'CAP',
+      totalMinutes: 60,
+      role: 'foundation',
+      additionOrder: 1,
+    }
     expect(addMaterialToRoadmap(roadmap, newMaterial, [])).toMatchSnapshot()
   })
 

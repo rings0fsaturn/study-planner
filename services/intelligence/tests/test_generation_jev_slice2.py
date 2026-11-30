@@ -395,4 +395,4 @@ def test_locked_passage_thresholds_and_enforce_verdicts() -> None:
         "relevant_min": 0.45,
         "evidence_min": 0.55,
     }
-    assert PASSAGE_ENFORCE_VERDICTS == frozenset({"include"})
+    assert frozenset({"include"}) == PASSAGE_ENFORCE_VERDICTS

@@ -4,13 +4,12 @@ import { AssessmentServiceError } from '../../assessments/types'
 import { ASSESSMENT_DELETED, type EventStore } from '../../events/EventStore'
 import { useEventStoreContext } from '../../events/EventStoreProvider'
 import { logger } from '../../lib/logger'
-import { AssessmentDeleteDialog, type AssessmentDeleteTarget } from '../../library/AssessmentDeleteDialog'
-import { AssessmentCard, assessmentMeta } from '../../library/LibraryCards'
 import {
-  LibraryHubError,
-  LibraryHubLoading,
-  LibraryHubShell,
-} from '../../library/LibraryHubShell'
+  AssessmentDeleteDialog,
+  type AssessmentDeleteTarget,
+} from '../../library/AssessmentDeleteDialog'
+import { AssessmentCard, assessmentMeta } from '../../library/LibraryCards'
+import { LibraryHubError, LibraryHubLoading, LibraryHubShell } from '../../library/LibraryHubShell'
 import {
   MATERIAL_TITLE_PENDING,
   POLL_INTERVAL_MS,
@@ -19,7 +18,8 @@ import {
 
 const DELETE_FAILED_COPY = 'Could not delete this assessment. Try again.'
 const JOB_DELETE_FAILED_COPY = 'The deletion job failed. The assessment is still here.'
-const RECORD_FAILED_COPY = 'Deleted on the server, but this device could not record it. Reload to refresh.'
+const RECORD_FAILED_COPY =
+  'Deleted on the server, but this device could not record it. Reload to refresh.'
 const CONFIRM_FAILED_COPY = 'Could not confirm the deletion. Reload to check.'
 
 /**

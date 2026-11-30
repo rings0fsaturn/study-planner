@@ -39,7 +39,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).parent))
-from live_client import (  # noqa: E402
+from live_client import (
     as_dict,
     call,
     headers_for,

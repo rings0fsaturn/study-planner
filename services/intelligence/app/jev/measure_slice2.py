@@ -45,8 +45,8 @@ def summarize_passage(
     verdicts = [_verdict(c, thresholds) for c in scored]
     predicted = [v == "include" for v in verdicts]
     actual = [str(c.get("label") or "") == "include" for c in scored]
-    tp = sum(p and a for p, a in zip(predicted, actual))
-    by_row = {str(c.get("row_id") or ""): v for c, v in zip(scored, verdicts)}
+    tp = sum(p and a for p, a in zip(predicted, actual, strict=False))
+    by_row = {str(c.get("row_id") or ""): v for c, v in zip(scored, verdicts, strict=False)}
     starved: int | None = None
     if windows is not None:
         starved = sum(

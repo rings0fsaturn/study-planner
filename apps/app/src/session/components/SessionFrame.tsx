@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from 'react'
 
 interface SessionFrameProps {
-  overrun?: boolean;
-  isBreak?: boolean;
-  isPaused?: boolean;
-  children: ReactNode;
+  overrun?: boolean
+  isBreak?: boolean
+  isPaused?: boolean
+  children: ReactNode
 }
 
 export function SessionFrame({ overrun, isBreak, isPaused, children }: SessionFrameProps) {
@@ -13,7 +13,9 @@ export function SessionFrame({ overrun, isBreak, isPaused, children }: SessionFr
     overrun && 'is-overrun',
     isBreak && 'is-break',
     isPaused && 'is-paused',
-  ].filter(Boolean).join(' ');
+  ]
+    .filter(Boolean)
+    .join(' ')
 
-  return <div className={className}>{children}</div>;
+  return <div className={className}>{children}</div>
 }

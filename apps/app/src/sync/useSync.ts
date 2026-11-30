@@ -1,5 +1,5 @@
-import { useSyncContext } from './SyncProvider';
+import { useSyncContext } from './SyncProvider'
 
 export function useSync() {
-  return useSyncContext();
+  return useSyncContext()
 }

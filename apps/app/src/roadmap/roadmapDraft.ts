@@ -24,7 +24,8 @@ export async function deriveRoadmapDraft(
 ): Promise<RoadmapDraftSummary | null> {
   if (!hasCompletedOnboarding) return null
 
-  const row = await eventStore.table('onboardingDraft').get(1) as { state?: Partial<OnboardingState> } | undefined
+  const row = (await eventStore.table('onboardingDraft').get(1)) as
+    { state?: Partial<OnboardingState> } | undefined
   const state = row?.state
   const stepReached = resumableStep(Number(state?.stepReached ?? 1))
 

@@ -9,12 +9,12 @@ services:
         VITE_INTELLIGENCE_URL: ${VITE_INTELLIGENCE_URL:-/api}
         VITE_INITIAL_RESTORE_TIMEOUT_MS: ${VITE_INITIAL_RESTORE_TIMEOUT_MS:-8000}
     ports:
-      - "${WEB_PORT:-8080}:80"
+      - '${WEB_PORT:-8080}:80'
     depends_on:
       intelligence:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null 2>&1 || exit 1"]
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1/ >/dev/null 2>&1 || exit 1']
       interval: 10s
       timeout: 4s
       retries: 5
@@ -46,11 +46,17 @@ services:
       GENERATION_TEMPERATURE: ${GENERATION_TEMPERATURE:-0.3}
       GENERATION_REASONING_EFFORT: ${GENERATION_REASONING_EFFORT:-off}
     extra_hosts:
-      - "host.docker.internal:host-gateway"
+      - 'host.docker.internal:host-gateway'
     ports:
-      - "${INTELLIGENCE_PORT:-8000}:8000"
+      - '${INTELLIGENCE_PORT:-8000}:8000'
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0) if urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=3).status==200 else sys.exit(1)"]
+      test:
+        [
+          'CMD',
+          'python',
+          '-c',
+          "import urllib.request,sys; sys.exit(0) if urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=3).status==200 else sys.exit(1)",
+        ]
       interval: 10s
       timeout: 4s
       retries: 5
@@ -62,7 +68,7 @@ services:
       args:
         PYTHON_IMAGE: ${PYTHON_IMAGE:-python:3.12-slim}
         UV_IMAGE: ${UV_IMAGE:-ghcr.io/astral-sh/uv:0.11.19}
-    command: ["python", "-m", "app.worker_main"]
+    command: ['python', '-m', 'app.worker_main']
     environment:
       SUPABASE_URL: ${SUPABASE_URL:-}
       SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
@@ -89,12 +95,16 @@ services:
       # profile is running; a stopped sandbox makes coding grades retryable.
       PISTON_URL: ${PISTON_URL:-http://piston:2000}
     extra_hosts:
-      - "host.docker.internal:host-gateway"
+      - 'host.docker.internal:host-gateway'
     depends_on:
       intelligence:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "python -c \"import os,sys; sys.exit(0 if os.getenv('SUPABASE_URL') else 1)\" || exit 1"]
+      test:
+        [
+          'CMD-SHELL',
+          'python -c "import os,sys; sys.exit(0 if os.getenv(''SUPABASE_URL'') else 1)" || exit 1',
+        ]
       interval: 30s
       timeout: 4s
       retries: 3
@@ -121,7 +131,7 @@ services:
   #     -H 'Content-Type: application/json' -d '{"language":"python","version":"3.12.0"}'
   piston:
     image: ghcr.io/engineer-man/piston
-    profiles: ["sandbox"]
+    profiles: ['sandbox']
     privileged: true
     environment:
       PORT: 2000
@@ -131,19 +141,23 @@ services:
       PISTON_RUN_CPU_TIME: 20000
       PISTON_RUN_MEMORY_LIMIT: 268435456
     ports:
-      - "127.0.0.1:2000:2000"
+      - '127.0.0.1:2000:2000'
     # Operator-local egress workaround: this host's network filters some GitHub
     # CDN IPs (rule 52 pattern); node keeps resolving the package index to
     # 185.199.109.133 (refused). Pin a working CDN IP for the install-time
     # download only. Re-check with: curl -sI https://release-assets.githubusercontent.com/
     extra_hosts:
-      - "release-assets.githubusercontent.com:185.199.108.133"
+      - 'release-assets.githubusercontent.com:185.199.108.133'
     volumes:
       - piston-packages:/piston/packages
     tmpfs:
       - /tmp:exec
     healthcheck:
-      test: ["CMD-SHELL", "node -e \"require('http').get('http://127.0.0.1:2000/api/v2/runtimes',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))\""]
+      test:
+        [
+          'CMD-SHELL',
+          'node -e "require(''http'').get(''http://127.0.0.1:2000/api/v2/runtimes'',r=>process.exit(r.statusCode===200?0:1)).on(''error'',()=>process.exit(1))"',
+        ]
       interval: 10s
       timeout: 4s
       retries: 12

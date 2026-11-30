@@ -70,7 +70,7 @@ def test_format_gate_rejects_each_failure_kind(mutator, expected: str) -> None:
 
 
 def test_format_gate_rejects_non_object() -> None:
-    assert format_failures("not-a-dict", blueprint())[0] == "not_an_object"  # type: ignore[arg-type]
+    assert format_failures("not-a-dict", blueprint())[0] == "not_an_object"
 
 
 def test_validate_question_accepts_in_context_citations() -> None:
@@ -146,7 +146,7 @@ def test_validate_question_difficulty_mismatch_is_repairable_not_citation() -> N
 
 
 def test_validate_question_non_object_is_malformed() -> None:
-    accepted, warnings = validate_question({}, blueprint(), CONTEXT_IDS, CHUNK_TEXTS)  # type: ignore[arg-type]
+    accepted, warnings = validate_question({}, blueprint(), CONTEXT_IDS, CHUNK_TEXTS)
     assert accepted is None
     assert warnings[0]["code"] == "malformed_output"
 
@@ -241,7 +241,7 @@ def test_written_format_gate_rejects_each_failure_kind(mutator, expected: str) -
 
 
 def test_written_format_gate_rejects_non_object() -> None:
-    assert written_format_failures("not-a-dict", blueprint())[0] == "not_an_object"  # type: ignore[arg-type]
+    assert written_format_failures("not-a-dict", blueprint())[0] == "not_an_object"
 
 
 def test_written_format_gate_tolerates_rounding_in_weights() -> None:
@@ -311,6 +311,6 @@ def test_validate_written_format_failure_is_repairable_not_citation() -> None:
 
 
 def test_validate_written_non_object_is_malformed() -> None:
-    accepted, warnings = validate_written({}, blueprint(), CONTEXT_IDS, CHUNK_TEXTS)  # type: ignore[arg-type]
+    accepted, warnings = validate_written({}, blueprint(), CONTEXT_IDS, CHUNK_TEXTS)
     assert accepted is None
     assert warnings[0]["code"] == "malformed_output"

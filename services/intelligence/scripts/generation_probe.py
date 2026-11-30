@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import os
 import random
 import re
@@ -28,6 +29,8 @@ from openai import APIError, APIStatusError, APITimeoutError, OpenAI
 
 sys.path.insert(0, str(Path(__file__).parent))
 from retrieval_probe import embed_query_sidecar, fetch_chunks, load_env_file, rank_with_rpc
+
+logger = logging.getLogger("generation_probe")
 
 MATERIAL_ID = "80c8b138-b544-4095-8dc0-1c390ac70da2"
 SLUG = "deepseek/deepseek-v4-flash-0731"
@@ -101,13 +104,13 @@ def reasoning_extra(tier: str) -> dict:
 
 
 def build_kwargs(tier: str, messages: list[dict]) -> dict:
-    kwargs: dict[str, Any] = dict(
-        model=SLUG,
-        messages=messages,
-        seed=SEED,
-        max_tokens=MAX_TOKENS,
-        timeout=CALL_TIMEOUT_S,
-    )
+    kwargs: dict[str, Any] = {
+        "model": SLUG,
+        "messages": messages,
+        "seed": SEED,
+        "max_tokens": MAX_TOKENS,
+        "timeout": CALL_TIMEOUT_S,
+    }
     if tier == "json":
         kwargs["response_format"] = {"type": "json_object"}
         kwargs["extra_body"] = {
@@ -167,7 +170,7 @@ def shingles(text: str, n: int = 12) -> set[str]:
 def cosine(a: list[float], b: list[float]) -> float:
     if not a or not b or len(a) != len(b):
         return 0.0
-    dot = sum(x * y for x, y in zip(a, b))
+    dot = sum(x * y for x, y in zip(a, b, strict=False))
     na = sum(x * x for x in a) ** 0.5
     nb = sum(y * y for y in b) ** 0.5
     if na == 0.0 or nb == 0.0:
@@ -256,6 +259,7 @@ def load_done_keys() -> set[str]:
         try:
             keys.add(json.loads(line)["key"])
         except Exception:
+            logger.warning("skipping malformed raw line", exc_info=True)
             continue
     return keys
 
@@ -599,9 +603,7 @@ def metric_row(rows: list[dict], contexts: dict[str, dict]) -> dict:
         nmcq = normalize_mcq(r["mcq"])
         ctx = contexts.get(f"{r['layer']}:{r['index']}", {})
         ids = {c["chunkId"] for c in ctx.get("context", [])}
-        cites = [
-            c if isinstance(c, dict) else {"chunkId": c} for c in (nmcq["citations"] or [])
-        ]
+        cites = [c if isinstance(c, dict) else {"chunkId": c} for c in (nmcq["citations"] or [])]
         cited_ids = {c.get("chunkId") for c in cites}
         if cites and all(c.get("chunkId") in ids for c in cites):
             citation_valid += 1

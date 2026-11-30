@@ -70,6 +70,6 @@ def test_factory_unknown_provider_raises(monkeypatch):
 
     try:
         get_embedder()
-        assert False, "expected SystemExit"
+        raise AssertionError("expected SystemExit")
     except SystemExit as exc:
         assert "unknown EMBEDDING_PROVIDER" in str(exc)

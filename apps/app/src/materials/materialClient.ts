@@ -134,25 +134,32 @@ export function normalizeMaterialError(err: unknown): MaterialServiceError {
   return new MaterialServiceError('unknown', 'material request failed', false)
 }
 
+/** Reads a text column from a realtime row; non-scalar values degrade to the fallback. */
+function cellText(value: unknown, fallback = ''): string {
+  if (typeof value === 'string') return value
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value)
+  return fallback
+}
+
 /** Maps a raw Supabase row to the typed record (shared with realtime). */
 export function materialRowToRecord(row: Record<string, unknown>): MaterialRecord {
   return {
     id: String(row.id),
     ownerId: String(row.user_id),
-    title: String(row.title ?? ''),
+    title: cellText(row.title),
     kind: row.kind as MaterialRecord['kind'],
-    source: String(row.source ?? ''),
+    source: cellText(row.source),
     ingestionState: row.ingestion_state as IngestionState,
     ingestionProgress: Number(row.ingestion_progress ?? 0),
-    ingestionError: row.ingestion_error == null ? null : String(row.ingestion_error),
+    ingestionError: row.ingestion_error == null ? null : cellText(row.ingestion_error),
     archived: Boolean(row.archived),
-    contentVersion: String(row.content_version ?? ''),
-    replacedAt: row.replaced_at == null ? null : String(row.replaced_at),
+    contentVersion: cellText(row.content_version),
+    replacedAt: row.replaced_at == null ? null : cellText(row.replaced_at),
     estimatedMinutes: row.estimated_minutes == null ? null : Number(row.estimated_minutes),
-    uploadCompleteAt: row.upload_complete_at == null ? null : String(row.upload_complete_at),
+    uploadCompleteAt: row.upload_complete_at == null ? null : cellText(row.upload_complete_at),
     chunkCount: Number(row.chunk_count ?? 0),
-    groundingVersion: row.grounding_version == null ? null : String(row.grounding_version),
-    extractedTextPath: row.extracted_text_path == null ? null : String(row.extracted_text_path),
+    groundingVersion: row.grounding_version == null ? null : cellText(row.grounding_version),
+    extractedTextPath: row.extracted_text_path == null ? null : cellText(row.extracted_text_path),
     outline: outlineFromRow(row.outline),
     pageCount: row.page_count == null ? null : Number(row.page_count),
     pageOffset: row.page_offset == null ? null : Number(row.page_offset),
@@ -160,8 +167,8 @@ export function materialRowToRecord(row: Record<string, unknown>): MaterialRecor
     codeLanguages: Array.isArray(row.code_languages)
       ? (row.code_languages as unknown[]).map(String)
       : null,
-    createdAt: String(row.created_at ?? ''),
-    updatedAt: String(row.updated_at ?? ''),
+    createdAt: cellText(row.created_at),
+    updatedAt: cellText(row.updated_at),
   }
 }
 
@@ -222,17 +229,13 @@ export class MaterialClient implements MaterialClientLike {
     return this.run(async () => {
       const { data, error } = await this.selectChain(options).limit(200)
       if (error) throw normalizeMaterialError(error)
-      return (data as DbRow[] | null)?.map(toRecord) ?? []
+      return data?.map(toRecord) ?? []
     })
   }
 
   getMaterial(id: string): Promise<MaterialRecord> {
     return this.run(async () => {
-      const { data, error } = await this.db
-        .from('materials')
-        .select('*')
-        .eq('id', id)
-        .maybeSingle()
+      const { data, error } = await this.db.from('materials').select('*').eq('id', id).maybeSingle()
       if (error) throw normalizeMaterialError(error)
       if (!data) throw new MaterialServiceError('not_found', 'material not found')
       return toRecord(data)
@@ -265,7 +268,7 @@ export class MaterialClient implements MaterialClientLike {
       }
       const { error } = await this.db.from('materials').insert(row)
       if (error) throw normalizeMaterialError(error)
-      return toRecord({ ...row, user_id: '' } as DbRow)
+      return toRecord({ ...row, user_id: '' })
     })
   }
 

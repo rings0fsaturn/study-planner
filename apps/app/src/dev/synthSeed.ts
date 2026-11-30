@@ -21,8 +21,19 @@ export interface ArchetypeParams {
 export const ARCHETYPES: Record<ArchetypeParams['key'], ArchetypeParams> = {
   steady: { key: 'steady', weeklyPace: [0.9, 0.92, 0.88, 0.95, 0.93], skipProbability: 0.05 },
   crammer: { key: 'crammer', weeklyPace: [0.4, 0.45, 0.5, 1.1, 1.2], skipProbability: 0.25 },
-  struggling: { key: 'struggling', weeklyPace: [0.6, 0.55, 0.5, 0.62, 0.8], skipProbability: 0.3, replan: { afterWeek: 2, option: 'increase-hours' } },
-  returning: { key: 'returning', weeklyPace: [0.85, 0.0, 0.0, 0.7, 0.9], skipProbability: 0.05, gapWeeks: [1, 2], replan: { afterWeek: 2, option: 'extend-deadline' } },
+  struggling: {
+    key: 'struggling',
+    weeklyPace: [0.6, 0.55, 0.5, 0.62, 0.8],
+    skipProbability: 0.3,
+    replan: { afterWeek: 2, option: 'increase-hours' },
+  },
+  returning: {
+    key: 'returning',
+    weeklyPace: [0.85, 0.0, 0.0, 0.7, 0.9],
+    skipProbability: 0.05,
+    gapWeeks: [1, 2],
+    replan: { afterWeek: 2, option: 'extend-deadline' },
+  },
 }
 
 type OmitId = Omit<Event, 'id'>
@@ -286,7 +297,8 @@ export function buildSynthHistory(
   if (params.replan) {
     const replan = params.replan
     const weekBookings = bookings.filter((b) => b.weekIndex === replan.afterWeek)
-    const anchorDateStr = weekBookings.length > 0 ? weekBookings[weekBookings.length - 1].date : undefined
+    const anchorDateStr =
+      weekBookings.length > 0 ? weekBookings[weekBookings.length - 1].date : undefined
     if (anchorDateStr !== undefined && anchorDateStr < todayStr) {
       const replannedAt = dateFromDateStr(anchorDateStr)
       replannedAt.setHours(22, 0, 0, 0)
@@ -307,7 +319,11 @@ export function buildSynthHistory(
   return events
 }
 
-export function countAnalyzable(events: OmitId[]): { logged: number; runs: number; graded: number } {
+export function countAnalyzable(events: OmitId[]): {
+  logged: number
+  runs: number
+  graded: number
+} {
   return {
     logged: events.filter((e) => e.kind === 'SessionLogged').length,
     runs: events.filter((e) => e.kind === 'PracticeRunFinished').length,

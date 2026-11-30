@@ -14,7 +14,7 @@ export class FakeMetadataFetcher implements MetadataFetcher {
 
   async fetchMetadata(url: string): Promise<MetadataResult> {
     if (this.delayMs > 0) {
-      await new Promise(r => setTimeout(r, this.delayMs))
+      await new Promise((r) => setTimeout(r, this.delayMs))
     }
     return this.responses.get(url) ?? { type: 'error', message: 'No canned response for URL' }
   }

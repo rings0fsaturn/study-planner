@@ -91,9 +91,7 @@ def test_sidecar_embedder_empty_input_makes_no_request() -> None:
 def test_sidecar_embedder_zero_vector_becomes_none() -> None:
     zero = [0.0] * EMBEDDING_DIMENSIONS
     good = _make_vectors(1)[0]
-    client = _client(
-        httpx.MockTransport(_sidecar_handler({"embeddings": [zero, good]}))
-    )
+    client = _client(httpx.MockTransport(_sidecar_handler({"embeddings": [zero, good]})))
     result = client.embed(["bad", "good"])
     assert result[0] is None
     assert result[1] is not None

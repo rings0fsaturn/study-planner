@@ -6,8 +6,11 @@ import type { BurnUpData } from '@study-tracker/progress'
 import { ProgressLabModal } from './ProgressLabModal'
 
 vi.mock('@visx/responsive', () => ({
-  ParentSize: ({ children }: { children: (size: { width: number; height: number }) => ReactNode }) =>
-    children({ width: 760, height: 360 }),
+  ParentSize: ({
+    children,
+  }: {
+    children: (size: { width: number; height: number }) => ReactNode
+  }) => children({ width: 760, height: 360 }),
 }))
 
 function data(): BurnUpData {
@@ -64,11 +67,19 @@ describe('ProgressLabModal', () => {
     renderModal()
 
     const dialog = screen.getByRole('dialog', { name: 'Study trajectory and pace scenario' })
-    expect(dialog.parentElement).toBe(document.body)
-    expect(dialog).toHaveAccessibleDescription('Inspect your cumulative progress and compare it with the original plan.')
-    expect(screen.getByRole('button', { name: 'Full plan' })).toHaveAttribute('aria-pressed', 'true')
+    expect(dialog.closest('[role="presentation"]')?.parentElement).toBe(document.body)
+    expect(dialog).toHaveAccessibleDescription(
+      'Inspect your cumulative progress and compare it with the original plan.',
+    )
+    expect(screen.getByRole('button', { name: 'Full plan' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
     expect(screen.getByRole('button', { name: '30 days' })).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.getByRole('button', { name: 'This week' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'This week' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
 
     const planned = screen.getByRole('button', { name: 'Planned staircase' })
     const projection = screen.getByRole('button', { name: 'GP pace projection' })
@@ -83,7 +94,9 @@ describe('ProgressLabModal', () => {
     expect(projection).toHaveAttribute('aria-pressed', 'true')
     expect(confidence).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByTestId('checkpoint-2026-07-15')).toBeInTheDocument()
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Close Progress Lab' })).toHaveFocus())
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Close Progress Lab' })).toHaveFocus(),
+    )
   })
 
   it('selects visible checkpoints with pointer, Enter, and Space and shows signed summaries', () => {
@@ -140,7 +153,9 @@ describe('ProgressLabModal', () => {
     expect(slider).toHaveValue('0')
     expect(screen.getByTestId('finish-narrative-plan')).toHaveTextContent('Aug 31, 2026')
     expect(screen.getByTestId('finish-narrative-forecast')).toHaveTextContent('Sep 12, 2026')
-    expect(screen.getByTestId('finish-narrative-forecast')).toHaveTextContent('12 days late vs deadline')
+    expect(screen.getByTestId('finish-narrative-forecast')).toHaveTextContent(
+      '12 days late vs deadline',
+    )
     expect(screen.getByTestId('finish-narrative-forecast')).toHaveTextContent('current trajectory')
     expect(screen.getByText('estimate')).toBeInTheDocument()
     expect(screen.queryByTestId('capacity-scenario-line')).not.toBeInTheDocument()
@@ -154,7 +169,9 @@ describe('ProgressLabModal', () => {
     expect(screen.getByTestId('capacity-scenario-line')).toBeInTheDocument()
     expect(screen.getByTestId('finish-flag-scenario')).toHaveTextContent('Your pace · Jul 29')
     expect(screen.getByTestId('finish-narrative-scenario')).toHaveTextContent('Jul 29, 2026')
-    expect(screen.getByTestId('finish-narrative-scenario')).toHaveTextContent('33 days early vs deadline')
+    expect(screen.getByTestId('finish-narrative-scenario')).toHaveTextContent(
+      '33 days early vs deadline',
+    )
     expect(screen.getByRole('link', { name: 'Replan with this pace' })).toHaveAttribute(
       'href',
       '/replan?paceDeltaMinutes=15',
@@ -169,13 +186,21 @@ describe('ProgressLabModal', () => {
     })
     expect(screen.getByRole('slider', { name: 'Extra minutes per study day' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Replan with this pace' })).toBeDisabled()
-    expect(screen.getByText('Pace scenario is unavailable until roadmap capacity is ready.')).toBeInTheDocument()
-    expect(screen.getByTestId('finish-narrative-plan')).toHaveTextContent('roadmap deadline is missing')
-    expect(screen.getByTestId('finish-narrative-forecast')).toHaveTextContent('projection finish is ready')
+    expect(
+      screen.getByText('Pace scenario is unavailable until roadmap capacity is ready.'),
+    ).toBeInTheDocument()
+    expect(screen.getByTestId('finish-narrative-plan')).toHaveTextContent(
+      'roadmap deadline is missing',
+    )
+    expect(screen.getByTestId('finish-narrative-forecast')).toHaveTextContent(
+      'projection finish is ready',
+    )
 
     view.unmount()
     renderModal({ historical: true })
-    expect(screen.queryByRole('slider', { name: 'Extra minutes per study day' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('slider', { name: 'Extra minutes per study day' }),
+    ).not.toBeInTheDocument()
     expect(screen.queryByText('Try a pace')).not.toBeInTheDocument()
     expect(screen.getByTestId('finish-narrative-plan')).toHaveTextContent('Aug 31, 2026')
     expect(screen.queryByTestId('finish-narrative-forecast')).not.toBeInTheDocument()
@@ -191,7 +216,9 @@ describe('ProgressLabModal', () => {
 
     view.unmount()
     renderModal({ totalPlannedMinutes: undefined })
-    expect(screen.getByTestId('finish-narrative-plan')).toHaveTextContent('planned total is missing')
+    expect(screen.getByTestId('finish-narrative-plan')).toHaveTextContent(
+      'planned total is missing',
+    )
   })
 
   it('traps focus and restores the opener after backdrop dismissal', async () => {
@@ -200,7 +227,9 @@ describe('ProgressLabModal', () => {
       const openerRef = useRef<HTMLButtonElement>(null)
       return (
         <>
-          <button ref={openerRef} type="button" onClick={() => setOpen(true)}>Open lab</button>
+          <button ref={openerRef} type="button" onClick={() => setOpen(true)}>
+            Open lab
+          </button>
           <ProgressLabModal
             open={open}
             onClose={() => setOpen(false)}
@@ -215,7 +244,11 @@ describe('ProgressLabModal', () => {
       )
     }
 
-    render(<MemoryRouter><Harness /></MemoryRouter>)
+    render(
+      <MemoryRouter>
+        <Harness />
+      </MemoryRouter>,
+    )
     const close = screen.getByRole('button', { name: 'Close Progress Lab' })
     await waitFor(() => expect(close).toHaveFocus())
 

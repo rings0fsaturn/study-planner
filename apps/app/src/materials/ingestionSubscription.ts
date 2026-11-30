@@ -39,16 +39,21 @@ export function subscribeMaterialStatus(
     return () => {}
   }
   const channel = supabaseLike.channel('materials-live-status')
-  channel.on('postgres_changes', { event: '*', schema: 'public', table: 'materials' }, (payload) => {
-    if (payload.eventType === 'DELETE') {
-      const id = String(payload.old?.id ?? payload.new?.id ?? '')
-      if (id) onChange({ upserts: [], removed: [id] })
-      return
-    }
-    if (payload.new && payload.new.id != null) {
-      onChange({ upserts: [materialRowToRecord(payload.new)], removed: [] })
-    }
-  })
+  channel.on(
+    'postgres_changes',
+    { event: '*', schema: 'public', table: 'materials' },
+    (payload) => {
+      if (payload.eventType === 'DELETE') {
+        const rawId = payload.old?.id ?? payload.new?.id
+        const id = typeof rawId === 'string' ? rawId : ''
+        if (id) onChange({ upserts: [], removed: [id] })
+        return
+      }
+      if (payload.new && payload.new.id != null) {
+        onChange({ upserts: [materialRowToRecord(payload.new)], removed: [] })
+      }
+    },
+  )
   channel.subscribe((status) => onStatus?.(status))
   return () => {
     supabaseLike.removeChannel(channel)

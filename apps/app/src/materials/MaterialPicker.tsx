@@ -67,7 +67,8 @@ export function MaterialPicker({
         if (!cancelled) setMaterials(list)
       })
       .catch((err) => {
-        if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Failed to load materials')
+        if (!cancelled)
+          setLoadError(err instanceof Error ? err.message : 'Failed to load materials')
       })
     return () => {
       cancelled = true
@@ -92,10 +93,7 @@ export function MaterialPicker({
     return selectable
   }, [materials, purpose])
 
-  const readyCount = useMemo(
-    () => materials?.filter((m) => isReady(m)).length ?? 0,
-    [materials],
-  )
+  const readyCount = useMemo(() => materials?.filter((m) => isReady(m)).length ?? 0, [materials])
 
   if (!open) return null
 
@@ -122,10 +120,7 @@ export function MaterialPicker({
     }
   }
 
-  const editPlan = (
-    materialId: string,
-    patch: { minutes?: number; role?: MaterialRole },
-  ) => {
+  const editPlan = (materialId: string, patch: { minutes?: number; role?: MaterialRole }) => {
     setPlanEdits((current) => ({ ...current, [materialId]: { ...current[materialId], ...patch } }))
   }
 
@@ -153,7 +148,11 @@ export function MaterialPicker({
         className="material-sheet"
         role="dialog"
         aria-modal="true"
-        aria-label={purpose === 'generation' ? 'Choose materials for assessment' : 'Choose materials for planning'}
+        aria-label={
+          purpose === 'generation'
+            ? 'Choose materials for assessment'
+            : 'Choose materials for planning'
+        }
       >
         <div className="material-picker">
           <div className="material-picker-header">
@@ -208,73 +207,73 @@ export function MaterialPicker({
                 const plan = planFor(material)
                 return (
                   <div className="checkbox-entry" key={material.id}>
-                  <label
-                    className={`checkbox-row${checked ? ' checked' : ''}${!selectable ? ' is-disabled' : ''}`}
-                  >
-                    <input
-                      type="checkbox"
-                      className="sr-only"
-                      checked={checked}
-                      disabled={!selectable}
-                      onChange={() => toggle(material.id)}
-                    />
-                    <span className="checkbox-box" aria-hidden="true" />
-                    <div className="checkbox-body">
-                      <div className="checkbox-title">{material.title}</div>
-                      <div className="checkbox-desc">
-                        {SOURCE_LABELS[material.kind]} ·{' '}
-                        {selectable
-                          ? 'Ready for generation'
-                          : `Generation disabled · ${isProcessing(material) ? 'Processing' : 'Not ready'}`}
+                    <label
+                      className={`checkbox-row${checked ? ' checked' : ''}${!selectable ? ' is-disabled' : ''}`}
+                    >
+                      <input
+                        type="checkbox"
+                        className="sr-only"
+                        checked={checked}
+                        disabled={!selectable}
+                        onChange={() => toggle(material.id)}
+                      />
+                      <span className="checkbox-box" aria-hidden="true" />
+                      <div className="checkbox-body">
+                        <div className="checkbox-title">{material.title}</div>
+                        <div className="checkbox-desc">
+                          {SOURCE_LABELS[material.kind]} ·{' '}
+                          {selectable
+                            ? 'Ready for generation'
+                            : `Generation disabled · ${isProcessing(material) ? 'Processing' : 'Not ready'}`}
+                        </div>
                       </div>
-                    </div>
-                    {!selectable && (
-                      <Link
-                        className="btn btn-ghost btn-sm"
-                        to={`/materials/${material.id}`}
-                        onClick={onClose}
-                      >
-                        View
-                      </Link>
-                    )}
-                    {checked && <span className="tag tag-sm tag-moss">Selected</span>}
-                  </label>
-                  {withPlan && checked && (
-                    <div className="checkbox-plan">
-                      <label className="checkbox-plan-field">
-                        <span className="checkbox-plan-label">Minutes</span>
-                        <input
-                          className="field"
-                          type="number"
-                          min={15}
-                          step={15}
-                          inputMode="numeric"
-                          aria-label={`Minutes for ${material.title}`}
-                          value={plan.minutes}
-                          onChange={(event) =>
-                            editPlan(material.id, { minutes: Number(event.target.value) })
-                          }
-                        />
-                      </label>
-                      <label className="checkbox-plan-field">
-                        <span className="checkbox-plan-label">Role</span>
-                        <select
-                          className="field"
-                          aria-label={`Role for ${material.title}`}
-                          value={plan.role}
-                          onChange={(event) =>
-                            editPlan(material.id, { role: event.target.value as MaterialRole })
-                          }
+                      {!selectable && (
+                        <Link
+                          className="btn btn-ghost btn-sm"
+                          to={`/materials/${material.id}`}
+                          onClick={onClose}
                         >
-                          {PLAN_ROLES.map((role) => (
-                            <option key={role} value={role}>
-                              {ROLE_TO_LABEL[role]}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    </div>
-                  )}
+                          View
+                        </Link>
+                      )}
+                      {checked && <span className="tag tag-sm tag-moss">Selected</span>}
+                    </label>
+                    {withPlan && checked && (
+                      <div className="checkbox-plan">
+                        <label className="checkbox-plan-field">
+                          <span className="checkbox-plan-label">Minutes</span>
+                          <input
+                            className="field"
+                            type="number"
+                            min={15}
+                            step={15}
+                            inputMode="numeric"
+                            aria-label={`Minutes for ${material.title}`}
+                            value={plan.minutes}
+                            onChange={(event) =>
+                              editPlan(material.id, { minutes: Number(event.target.value) })
+                            }
+                          />
+                        </label>
+                        <label className="checkbox-plan-field">
+                          <span className="checkbox-plan-label">Role</span>
+                          <select
+                            className="field"
+                            aria-label={`Role for ${material.title}`}
+                            value={plan.role}
+                            onChange={(event) =>
+                              editPlan(material.id, { role: event.target.value as MaterialRole })
+                            }
+                          >
+                            {PLAN_ROLES.map((role) => (
+                              <option key={role} value={role}>
+                                {ROLE_TO_LABEL[role]}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      </div>
+                    )}
                   </div>
                 )
               })}
@@ -289,11 +288,7 @@ export function MaterialPicker({
               <button className="btn btn-ghost" onClick={onClose}>
                 Cancel
               </button>
-              <button
-                className="btn btn-accent"
-                disabled={!canContinue}
-                onClick={handleContinue}
-              >
+              <button className="btn btn-accent" disabled={!canContinue} onClick={handleContinue}>
                 Continue
               </button>
             </div>

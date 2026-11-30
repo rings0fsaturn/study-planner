@@ -1,46 +1,46 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useAuth } from '../auth/useAuth';
-import Card from '../components/Card';
-import Button from '../components/Button';
-import { FieldGroup, FieldLabel, FieldInput, FieldHelper } from '../components/Field';
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useAuth } from '../auth/useAuth'
+import Card from '../components/Card'
+import Button from '../components/Button'
+import { FieldGroup, FieldLabel, FieldInput, FieldHelper } from '../components/Field'
 
 export function SignUp() {
-  const { signUp } = useAuth();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
+  const { signUp } = useAuth()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [success, setSuccess] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
+    e.preventDefault()
+    setError(null)
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
-      return;
+      setError('Passwords do not match')
+      return
     }
 
     if (password.length < 6) {
-      setError('Password must be at least 6 characters');
-      return;
+      setError('Password must be at least 6 characters')
+      return
     }
 
-    setLoading(true);
+    setLoading(true)
 
-    const result = await signUp(email, password);
+    const result = await signUp(email, password)
 
     if (result.error) {
-      setError(result.error.message);
-      setLoading(false);
-      return;
+      setError(result.error.message)
+      setLoading(false)
+      return
     }
 
-    setSuccess(true);
-    setLoading(false);
-  };
+    setSuccess(true)
+    setLoading(false)
+  }
 
   if (success) {
     return (
@@ -62,7 +62,7 @@ export function SignUp() {
           </Card>
         </div>
       </div>
-    );
+    )
   }
 
   return (
@@ -112,9 +112,7 @@ export function SignUp() {
               />
             </FieldGroup>
 
-            {error && (
-              <FieldHelper error>{error}</FieldHelper>
-            )}
+            {error && <FieldHelper error>{error}</FieldHelper>}
 
             <Button type="submit" variant="accent" block disabled={loading}>
               {loading ? 'Creating account...' : 'Create account'}
@@ -123,12 +121,11 @@ export function SignUp() {
 
           <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>
             <p className="t-body">
-              Already have an account?{' '}
-              <Link to="/sign-in">Sign in</Link>
+              Already have an account? <Link to="/sign-in">Sign in</Link>
             </p>
           </div>
         </Card>
       </div>
     </div>
-  );
+  )
 }

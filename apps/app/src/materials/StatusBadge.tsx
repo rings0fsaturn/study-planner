@@ -44,7 +44,12 @@ export function IngestionProgress({ status }: { status: IngestionState }) {
       </div>
       <div className="material-progress-label">
         {INGESTION_STATES.map((step) => (
-          <span key={step} className={INGESTION_STATES.indexOf(status) >= INGESTION_STATES.indexOf(step) ? 'is-done' : ''}>
+          <span
+            key={step}
+            className={
+              INGESTION_STATES.indexOf(status) >= INGESTION_STATES.indexOf(step) ? 'is-done' : ''
+            }
+          >
             {step}
           </span>
         ))}

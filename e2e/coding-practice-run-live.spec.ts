@@ -1,5 +1,5 @@
-import { expect, type Page } from '@playwright/test';
-import { test } from './fixtures';
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
 
 /**
  * Live coding practice run check (issue #45) against the real stack.
@@ -53,37 +53,37 @@ import { test } from './fixtures';
  * (No `--` separator: options after it are read as test-file filters.) Restart
  * the runtime before re-running after app edits (WSL staleness, rule 53).
  */
-const APP_URL = 'http://localhost:5173';
-const INTELLIGENCE_URL = process.env.VITE_INTELLIGENCE_URL ?? 'http://127.0.0.1:8000';
-const SUPABASE_URL = process.env.SUPABASE_URL ?? 'https://kabpmbhlvfbrhtbxjaua.supabase.co';
-const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
-const PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY ?? '';
-const EVIDENCE_DIR = '.work/active/issue-45-coding-practice-runs/plan/evidence';
-const TITLE_PREFIX = 'E2E#45 Coding Practice';
-const GENERATION_WAIT_MS = 150_000;
-const GRADE_WAIT_MS = 120_000;
-const INGESTION_WAIT_MS = 300_000;
+const APP_URL = 'http://localhost:5173'
+const INTELLIGENCE_URL = process.env.VITE_INTELLIGENCE_URL ?? 'http://127.0.0.1:8000'
+const SUPABASE_URL = process.env.SUPABASE_URL ?? 'https://kabpmbhlvfbrhtbxjaua.supabase.co'
+const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? ''
+const PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY ?? ''
+const EVIDENCE_DIR = '.work/active/issue-45-coding-practice-runs/plan/evidence'
+const TITLE_PREFIX = 'E2E#45 Coding Practice'
+const GENERATION_WAIT_MS = 150_000
+const GRADE_WAIT_MS = 120_000
+const INGESTION_WAIT_MS = 300_000
 /** The lazy CodeMirror chunk has to download and mount. */
-const EDITOR_WAIT_MS = 60_000;
+const EDITOR_WAIT_MS = 60_000
 /** Pyodide is a ~10 MB wasm load in dev; bounded so it cannot hang the run. */
-const ADVISORY_WAIT_MS = 150_000;
+const ADVISORY_WAIT_MS = 150_000
 /** Fresh runs allowed while the provider keeps judging the material unsuitable. */
-const RUN_ROLLS = 6;
+const RUN_ROLLS = 6
 /** Worst case one roll costs ~8 min (run start + tab wait + 2 x 150 s generation
  * waits), so 6 rolls need a 45 min ceiling; the happy path is a single roll. */
-const SCENARIO_TIMEOUT_MS = 2_700_000;
+const SCENARIO_TIMEOUT_MS = 2_700_000
 /** The learner's submission: a valid program that cannot pass the hidden tests. */
-const SUBMISSION = '# e2e #45: submitted through the practice run editor\nprint("not the answer")\n';
+const SUBMISSION = '# e2e #45: submitted through the practice run editor\nprint("not the answer")\n'
 
 const clean = (raw: string | undefined): string =>
   (raw ?? '')
     .trim()
     .replace(/^[`'"]+|[`'"]+$/g, '')
-    .trim();
-const EMAIL = clean(process.env.E2E_LIVE_EMAIL);
-const PASSWORD = clean(process.env.E2E_LIVE_PASSWORD);
+    .trim()
+const EMAIL = clean(process.env.E2E_LIVE_EMAIL)
+const PASSWORD = clean(process.env.E2E_LIVE_PASSWORD)
 
-test.skip(!EMAIL || !PASSWORD, 'E2E_LIVE_EMAIL / E2E_LIVE_PASSWORD not set');
+test.skip(!EMAIL || !PASSWORD, 'E2E_LIVE_EMAIL / E2E_LIVE_PASSWORD not set')
 
 /**
  * Code-bearing plain text, written as a worksheet because the generator's
@@ -165,63 +165,63 @@ def max_of(nums):
 Every exercise is self-contained: the signature, the input contract, the output
 contract, worked examples, and the edge cases the tests check. The bodies are
 deliberately unimplemented; callers invoke the functions directly.
-`;
+`
 
 function serviceHeaders(): Record<string, string> {
-  if (!SERVICE_ROLE_KEY) throw new Error('SUPABASE_SERVICE_ROLE_KEY not set');
-  return { apikey: SERVICE_ROLE_KEY, Authorization: `Bearer ${SERVICE_ROLE_KEY}` };
+  if (!SERVICE_ROLE_KEY) throw new Error('SUPABASE_SERVICE_ROLE_KEY not set')
+  return { apikey: SERVICE_ROLE_KEY, Authorization: `Bearer ${SERVICE_ROLE_KEY}` }
 }
 
 async function userToken(): Promise<string> {
-  if (!PUBLISHABLE_KEY) throw new Error('SUPABASE_PUBLISHABLE_KEY not set');
+  if (!PUBLISHABLE_KEY) throw new Error('SUPABASE_PUBLISHABLE_KEY not set')
   const response = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
     method: 'POST',
     headers: { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({ email: EMAIL, password: PASSWORD }),
-  });
-  expect(response.ok, `sign-in failed: ${response.status}`).toBe(true);
-  const body = (await response.json()) as { access_token?: string };
-  expect(body.access_token).toBeTruthy();
-  return body.access_token as string;
+  })
+  expect(response.ok, `sign-in failed: ${response.status}`).toBe(true)
+  const body = (await response.json()) as { access_token?: string }
+  expect(body.access_token).toBeTruthy()
+  return body.access_token as string
 }
 
 interface Projection {
-  materialId: string;
-  skillTag: string;
-  mastery: number;
-  n: number;
-  modelVersion: string;
+  materialId: string
+  skillTag: string
+  mastery: number
+  n: number
+  modelVersion: string
 }
 
 async function projectionsForMaterial(token: string, materialId: string): Promise<Projection[]> {
   const response = await fetch(`${INTELLIGENCE_URL}/v1/mastery?materialId=${materialId}`, {
     headers: { Authorization: `Bearer ${token}` },
-  });
-  expect(response.ok, `mastery failed: ${response.status}`).toBe(true);
-  return (await response.json()) as Projection[];
+  })
+  expect(response.ok, `mastery failed: ${response.status}`).toBe(true)
+  return (await response.json()) as Projection[]
 }
 
 const observationSum = (projections: Projection[]): number =>
-  projections.reduce((sum, projection) => sum + projection.n, 0);
+  projections.reduce((sum, projection) => sum + projection.n, 0)
 
 /** Every assessment this material owns (a practice run never writes an event pointer). */
 async function assessmentsForMaterial(materialId: string): Promise<string[]> {
   const response = await fetch(
     `${SUPABASE_URL}/rest/v1/assessments?select=id&material_id=eq.${materialId}`,
     { headers: serviceHeaders() },
-  );
-  expect(response.ok, `assessment read failed: ${response.status}`).toBe(true);
-  return ((await response.json()) as Array<{ id: string }>).map((row) => row.id);
+  )
+  expect(response.ok, `assessment read failed: ${response.status}`).toBe(true)
+  return ((await response.json()) as Array<{ id: string }>).map((row) => row.id)
 }
 
 async function attemptsForAssessments(ids: string[]): Promise<unknown[]> {
-  if (ids.length === 0) return [];
+  if (ids.length === 0) return []
   const response = await fetch(
     `${SUPABASE_URL}/rest/v1/question_attempts?select=id&assessment_id=in.(${ids.join(',')})`,
     { headers: serviceHeaders() },
-  );
-  expect(response.ok, `attempt read failed: ${response.status}`).toBe(true);
-  return (await response.json()) as unknown[];
+  )
+  expect(response.ok, `attempt read failed: ${response.status}`).toBe(true)
+  return (await response.json()) as unknown[]
 }
 
 /**
@@ -233,50 +233,52 @@ async function cleanupMaterial(materialId: string): Promise<void> {
   await fetch(`${SUPABASE_URL}/rest/v1/materials?id=eq.${materialId}`, {
     method: 'DELETE',
     headers: { ...serviceHeaders(), Prefer: 'return=minimal' },
-  });
-  const materials = await fetch(
-    `${SUPABASE_URL}/rest/v1/materials?select=id&id=eq.${materialId}`,
-    { headers: serviceHeaders() },
-  );
-  expect(await materials.json(), 'the created material must be gone').toEqual([]);
-  expect(await assessmentsForMaterial(materialId), 'its assessments cascade away').toEqual([]);
+  })
+  const materials = await fetch(`${SUPABASE_URL}/rest/v1/materials?select=id&id=eq.${materialId}`, {
+    headers: serviceHeaders(),
+  })
+  expect(await materials.json(), 'the created material must be gone').toEqual([])
+  expect(await assessmentsForMaterial(materialId), 'its assessments cascade away').toEqual([])
 }
 
 async function signIn(page: Page): Promise<void> {
-  await page.goto(`${APP_URL}/study/sign-in`);
-  await page.getByLabel('Email').fill(EMAIL);
-  await page.getByLabel('Password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.waitForURL(/\/study\/(home|onboarding)/, { timeout: 90000 });
+  await page.goto(`${APP_URL}/study/sign-in`)
+  await page.getByLabel('Email').fill(EMAIL)
+  await page.getByLabel('Password').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await page.waitForURL(/\/study\/(home|onboarding)/, { timeout: 90000 })
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible({
     timeout: 30000,
-  });
+  })
 }
 
 /** Create a code-bearing plain-text material through the real add-material form. */
 async function createCodingMaterial(page: Page): Promise<{ id: string; title: string }> {
-  const title = `${TITLE_PREFIX} ${Date.now()}`;
-  await page.goto(`${APP_URL}/study/materials/new`);
+  const title = `${TITLE_PREFIX} ${Date.now()}`
+  await page.goto(`${APP_URL}/study/materials/new`)
   await expect(page.getByRole('heading', { name: 'Add material' })).toBeVisible({
     timeout: 30000,
-  });
+  })
   // Scope to the source grid: the library cards reuse the same source words
   // (rule 16), so a bare name match is ambiguous.
   await page
     .locator('.material-source-grid')
     .getByRole('button', { name: /Plain text/i })
-    .click();
-  await page.getByLabel('Title').fill(title);
-  await page.getByLabel(/^Plain text/).fill(MATERIAL_TEXT);
-  await page.getByRole('button', { name: 'Add and process' }).click();
+    .click()
+  await page.getByLabel('Title').fill(title)
+  await page.getByLabel(/^Plain text/).fill(MATERIAL_TEXT)
+  await page.getByRole('button', { name: 'Add and process' }).click()
   // The row id is a UUID, so match it exactly: a looser `[^/]+` also matches
   // the `/materials/new` form URL this page is already on.
-  await page.waitForURL(/\/study\/materials\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/, {
-    timeout: 60000,
-  });
-  const id = page.url().split('/').pop() as string;
-  expect(id).toBeTruthy();
-  return { id, title };
+  await page.waitForURL(
+    /\/study\/materials\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+    {
+      timeout: 60000,
+    },
+  )
+  const id = page.url().split('/').pop() as string
+  expect(id).toBeTruthy()
+  return { id, title }
 }
 
 /**
@@ -287,40 +289,40 @@ async function createCodingMaterial(page: Page): Promise<{ id: string; title: st
  * false, because `goto` resolves before React has fetched and painted).
  */
 async function openReadyPractice(page: Page, materialId: string): Promise<void> {
-  const start = page.getByRole('button', { name: 'Start practice run' });
-  const deadline = Date.now() + INGESTION_WAIT_MS;
+  const start = page.getByRole('button', { name: 'Start practice run' })
+  const deadline = Date.now() + INGESTION_WAIT_MS
   for (;;) {
-    await page.goto(`${APP_URL}/study/materials/${materialId}/practice`);
+    await page.goto(`${APP_URL}/study/materials/${materialId}/practice`)
     const ready = await start
       .waitFor({ state: 'visible', timeout: 8000 })
       .then(() => true)
-      .catch(() => false);
-    if (ready) return;
+      .catch(() => false)
+    if (ready) return
     if (Date.now() > deadline) {
-      throw new Error(`material ${materialId} never reached ready`);
+      throw new Error(`material ${materialId} never reached ready`)
     }
   }
 }
 
 /** Configure a coding-focus run and wait for the run route to resolve. */
 async function startCodingRun(page: Page, materialId: string, problems: number): Promise<void> {
-  await page.goto(`${APP_URL}/study/materials/${materialId}/practice`);
+  await page.goto(`${APP_URL}/study/materials/${materialId}/practice`)
   await expect(page.getByRole('button', { name: 'Start practice run' })).toBeVisible({
     timeout: 30000,
-  });
+  })
   // The code-bearing honesty note must not appear: it renders only when the
   // ingestion scan found no code (hasCode === false).
   await page
     .getByRole('group', { name: 'Practice focus' })
     .getByRole('button', { name: 'Coding' })
-    .click();
-  await expect(page.getByText(/No code blocks detected/i)).toHaveCount(0);
-  await page.getByLabel('Number of questions').fill(String(problems));
-  await page.getByRole('button', { name: 'Start practice run' }).click();
-  await page.waitForURL(/\/study\/materials\/[^/]+\/practice\/[^/]+$/, { timeout: 60000 });
+    .click()
+  await expect(page.getByText(/No code blocks detected/i)).toHaveCount(0)
+  await page.getByLabel('Number of questions').fill(String(problems))
+  await page.getByRole('button', { name: 'Start practice run' }).click()
+  await page.waitForURL(/\/study\/materials\/[^/]+\/practice\/[^/]+$/, { timeout: 60000 })
   await expect(page.getByRole('heading', { name: 'Practice run' })).toBeVisible({
     timeout: 30000,
-  });
+  })
 }
 
 /**
@@ -331,7 +333,7 @@ async function startCodingRun(page: Page, materialId: string, problems: number):
 async function waitForProblem(page: Page, problemNumber: number): Promise<'taker' | 'failed'> {
   await expect(page.getByRole('region', { name: `Problem ${problemNumber}` })).toBeVisible({
     timeout: 60000,
-  });
+  })
   return Promise.race([
     page
       .getByLabel('Answer this question')
@@ -342,8 +344,8 @@ async function waitForProblem(page: Page, problemNumber: number): Promise<'taker
       .waitFor({ state: 'visible', timeout: GENERATION_WAIT_MS })
       .then(() => 'failed' as const),
   ]).catch(() => {
-    throw new Error(`problem ${problemNumber} reached neither an answer nor a failure`);
-  });
+    throw new Error(`problem ${problemNumber} reached neither an answer nor a failure`)
+  })
 }
 
 /**
@@ -357,26 +359,31 @@ async function startRunFullyGenerated(
   problems: number,
 ): Promise<void> {
   for (let roll = 0; roll < RUN_ROLLS; roll++) {
-    await startCodingRun(page, materialId, problems);
-    await expect(page.getByRole('tab')).toHaveCount(problems, { timeout: 60_000 });
+    await startCodingRun(page, materialId, problems)
+    await expect(page.getByRole('tab')).toHaveCount(problems, { timeout: 60_000 })
     // The navigator labels each problem from the run's own pointer record; a
     // pending problem must read `coding`, never the pre-#45 hardcoded `written`.
-    await expect(page.getByRole('tab').first()).toContainText('coding');
+    await expect(page.getByRole('tab').first()).toContainText('coding')
 
-    let complete = true;
+    let complete = true
     for (let index = 1; index <= problems && complete; index++) {
-      await page.getByRole('tab').nth(index - 1).click();
-      const outcome = await waitForProblem(page, index);
-      if (outcome === 'failed') complete = false;
+      await page
+        .getByRole('tab')
+        .nth(index - 1)
+        .click()
+      const outcome = await waitForProblem(page, index)
+      if (outcome === 'failed') complete = false
     }
     if (complete) {
-      await page.getByRole('tab').first().click();
-      return;
+      await page.getByRole('tab').first().click()
+      return
     }
     if (roll === RUN_ROLLS - 1) {
-      throw new Error('coding generation judged the material unsuitable for every run');
+      throw new Error('coding generation judged the material unsuitable for every run')
     }
-    console.log(`[coding-practice-live] a problem was unsuitable; starting a fresh run (roll ${roll + 1})`);
+    console.log(
+      `[coding-practice-live] a problem was unsuitable; starting a fresh run (roll ${roll + 1})`,
+    )
   }
 }
 
@@ -396,41 +403,39 @@ async function answerCodingProblem(
   page: Page,
   problemNumber: number,
 ): Promise<'editor' | 'prediction'> {
-  const region = page.getByLabel('Answer this question');
-  const editor = region.getByRole('textbox', { name: 'Your code' });
-  const prediction = region.getByLabel('Predicted output');
+  const region = page.getByLabel('Answer this question')
+  const editor = region.getByRole('textbox', { name: 'Your code' })
+  const prediction = region.getByLabel('Predicted output')
   const kind = await Promise.race([
-    editor
-      .waitFor({ state: 'visible', timeout: EDITOR_WAIT_MS })
-      .then(() => 'editor' as const),
+    editor.waitFor({ state: 'visible', timeout: EDITOR_WAIT_MS }).then(() => 'editor' as const),
     prediction
       .waitFor({ state: 'visible', timeout: EDITOR_WAIT_MS })
       .then(() => 'prediction' as const),
   ]).catch(() => {
     throw new Error(
       `problem ${problemNumber} rendered neither a code editor nor a prediction input`,
-    );
-  });
+    )
+  })
 
   if (kind === 'editor') {
-    await editor.click();
-    await page.keyboard.press('ControlOrMeta+a');
+    await editor.click()
+    await page.keyboard.press('ControlOrMeta+a')
     // Per-key typing is mangled by CodeMirror's indentOnInput (rule 16).
-    await page.keyboard.insertText(SUBMISSION);
+    await page.keyboard.insertText(SUBMISSION)
   } else {
-    await prediction.fill('0');
+    await prediction.fill('0')
   }
 
-  const submit = region.getByRole('button', { name: 'Submit answer' });
-  await expect(submit).toBeEnabled({ timeout: 30000 });
-  await submit.click();
+  const submit = region.getByRole('button', { name: 'Submit answer' })
+  await expect(submit).toBeEnabled({ timeout: 30000 })
+  await submit.click()
   await expect(
     page.getByRole('tab', {
       name: new RegExp(`Question ${problemNumber}, (correct|partial|incorrect)`),
     }),
-  ).toBeVisible({ timeout: GRADE_WAIT_MS });
-  console.log(`[coding-practice-live] problem ${problemNumber} answered on the ${kind} branch`);
-  return kind;
+  ).toBeVisible({ timeout: GRADE_WAIT_MS })
+  console.log(`[coding-practice-live] problem ${problemNumber} answered on the ${kind} branch`)
+  return kind
 }
 
 /**
@@ -443,194 +448,189 @@ async function assertSandboxVerdicts(
   page: Page,
   kinds: Array<'editor' | 'prediction'>,
 ): Promise<void> {
-  const index = kinds.indexOf('editor');
+  const index = kinds.indexOf('editor')
   if (index === -1) {
     console.log(
       '[coding-practice-live] every problem was output_prediction; no sandbox verdict table to assert',
-    );
-    return;
+    )
+    return
   }
-  if (index > 0) await page.getByRole('tab').nth(index).click();
-  const panel = page.getByRole('region', { name: `Problem ${index + 1}` });
-  await expect(panel.getByRole('table', { name: 'Test results' })).toBeVisible();
-  await expect(panel.getByRole('columnheader', { name: 'Case' })).toBeVisible();
+  if (index > 0) await page.getByRole('tab').nth(index).click()
+  const panel = page.getByRole('region', { name: `Problem ${index + 1}` })
+  await expect(panel.getByRole('table', { name: 'Test results' })).toBeVisible()
+  await expect(panel.getByRole('columnheader', { name: 'Case' })).toBeVisible()
   // Hidden rows are veiled; their content and the reference solution never render.
-  await expect(panel.getByText(/Hidden test \d/).first()).toBeVisible();
+  await expect(panel.getByText(/Hidden test \d/).first()).toBeVisible()
 }
 
 /** The desktop end-to-end scenario. Assumes an authenticated session. */
 async function codingRunScenario(page: Page, materialId: string): Promise<void> {
-  const token = await userToken();
-  const before = observationSum(await projectionsForMaterial(token, materialId));
+  const token = await userToken()
+  const before = observationSum(await projectionsForMaterial(token, materialId))
 
-  await openReadyPractice(page, materialId);
-  await startRunFullyGenerated(page, materialId, 2);
+  await openReadyPractice(page, materialId)
+  await startRunFullyGenerated(page, materialId, 2)
 
-  await waitForProblem(page, 1);
+  await waitForProblem(page, 1)
   // The panel names the family from the server's own question.
-  await expect(page.getByRole('region', { name: 'Problem 1' })).toContainText('coding');
+  await expect(page.getByRole('region', { name: 'Problem 1' })).toContainText('coding')
 
   // Advisory: browser-only feedback on the visible tests. It is labelled
   // advisory, and it runs before the server has seen the source. The lazy
   // chunk can still be mounting, so wait rather than sample once.
-  const advisory = page.getByRole('button', { name: 'Run visible tests' });
+  const advisory = page.getByRole('button', { name: 'Run visible tests' })
   const advisoryVisible = await advisory
     .waitFor({ state: 'visible', timeout: 30_000 })
     .then(() => true)
-    .catch(() => false);
+    .catch(() => false)
   if (advisoryVisible) {
-    await advisory.click();
-    await expect(page.getByText(/Advisory - the server grade is authoritative/i)).toBeVisible();
-    await expect(advisory).toBeEnabled({ timeout: ADVISORY_WAIT_MS });
-    console.log('[coding-practice-live] desktop: advisory check completed');
+    await advisory.click()
+    await expect(page.getByText(/Advisory - the server grade is authoritative/i)).toBeVisible()
+    await expect(advisory).toBeEnabled({ timeout: ADVISORY_WAIT_MS })
+    console.log('[coding-practice-live] desktop: advisory check completed')
   }
 
-  const firstKind = await answerCodingProblem(page, 1);
+  const firstKind = await answerCodingProblem(page, 1)
 
   // Resume: a full reload restores the run from its local pointer and keeps
   // problem 1's grade while landing on the first ungraded problem.
-  await page.reload();
+  await page.reload()
   await expect(page.getByRole('heading', { name: 'Practice run' })).toBeVisible({
     timeout: 30000,
-  });
-  await expect(page.getByRole('region', { name: 'Problem 2' })).toBeVisible({ timeout: 60000 });
+  })
+  await expect(page.getByRole('region', { name: 'Problem 2' })).toBeVisible({ timeout: 60000 })
   await expect(
     page.getByRole('tab', { name: /Question 1, (correct|partial|incorrect)/ }),
-  ).toBeVisible();
+  ).toBeVisible()
 
-  const secondKind = await answerCodingProblem(page, 2);
-  await expect(page.getByText('2 of 2 done')).toBeVisible({ timeout: 60000 });
+  const secondKind = await answerCodingProblem(page, 2)
+  await expect(page.getByText('2 of 2 done')).toBeVisible({ timeout: 60000 })
 
-  const finish = page.getByRole('button', { name: 'Finish run' });
-  await expect(finish).toBeEnabled({ timeout: 60000 });
-  await finish.click();
+  const finish = page.getByRole('button', { name: 'Finish run' })
+  await expect(finish).toBeEnabled({ timeout: 60000 })
+  await finish.click()
 
   // The summary carries the server's own verdict table and the family label.
-  const summary = page.getByRole('region', { name: 'Run summary' });
-  await expect(summary).toBeVisible({ timeout: 60000 });
-  await expect(summary.getByText(/2 of 2 problems graded/)).toBeVisible();
-  await assertSandboxVerdicts(page, [firstKind, secondKind]);
-  await expect(page.getByRole('region', { name: 'Problem 1' })).toContainText('coding');
+  const summary = page.getByRole('region', { name: 'Run summary' })
+  await expect(summary).toBeVisible({ timeout: 60000 })
+  await expect(summary.getByText(/2 of 2 problems graded/)).toBeVisible()
+  await assertSandboxVerdicts(page, [firstKind, secondKind])
+  await expect(page.getByRole('region', { name: 'Problem 1' })).toContainText('coding')
 
   /** Authored server-side content must never reach the browser. */
   const REDACTION_RE =
-    /answerBlock|answer_block|referenceAnswer|reference_answer|rubricVersion|maxScore|correctIndex|referenceSolution|acceptedValue|"hiddenTests"/i;
-  expect(await page.locator('body').innerText()).not.toMatch(REDACTION_RE);
-  await page.screenshot({ path: `${EVIDENCE_DIR}/coding-run-desktop.png`, fullPage: true });
+    /answerBlock|answer_block|referenceAnswer|reference_answer|rubricVersion|maxScore|correctIndex|referenceSolution|acceptedValue|"hiddenTests"/i
+  expect(await page.locator('body').innerText()).not.toMatch(REDACTION_RE)
+  await page.screenshot({ path: `${EVIDENCE_DIR}/coding-run-desktop.png`, fullPage: true })
 
   // AC3: the coding grade is an ordinary observation the projection rebuilds from.
-  const after = observationSum(await projectionsForMaterial(token, materialId));
-  console.log(`[coding-practice-live] desktop: material observations ${before} -> ${after}`);
-  expect(after, 'a graded coding problem must move mastery').toBeGreaterThan(before);
+  const after = observationSum(await projectionsForMaterial(token, materialId))
+  console.log(`[coding-practice-live] desktop: material observations ${before} -> ${after}`)
+  expect(after, 'a graded coding problem must move mastery').toBeGreaterThan(before)
 }
 
 /** The phone scenario: graded path at 375 px plus the abandoned-run negative. */
 async function codingRunPhoneScenario(page: Page, materialId: string): Promise<void> {
-  const token = await userToken();
+  const token = await userToken()
 
-  await openReadyPractice(page, materialId);
-  await startRunFullyGenerated(page, materialId, 1);
-  await waitForProblem(page, 1);
-  await answerCodingProblem(page, 1);
+  await openReadyPractice(page, materialId)
+  await startRunFullyGenerated(page, materialId, 1)
+  await waitForProblem(page, 1)
+  await answerCodingProblem(page, 1)
 
   // Phone-only layout: the navigator is the sticky horizontal strip and the
   // content column never overflows the viewport (a leaked desktop viewport
   // fails these instead of passing quietly).
-  const navigator = page.getByRole('tablist', { name: 'Question navigator' });
-  expect(await navigator.evaluate((node) => getComputedStyle(node).position)).toBe('sticky');
-  expect(await navigator.evaluate((node) => getComputedStyle(node).flexDirection)).toBe('row');
+  const navigator = page.getByRole('tablist', { name: 'Question navigator' })
+  expect(await navigator.evaluate((node) => getComputedStyle(node).position)).toBe('sticky')
+  expect(await navigator.evaluate((node) => getComputedStyle(node).flexDirection)).toBe('row')
   const overflow = await page.evaluate(
     () => document.scrollingElement!.scrollWidth - document.scrollingElement!.clientWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
-  await page.screenshot({ path: `${EVIDENCE_DIR}/coding-run-phone.png`, fullPage: true });
+  )
+  expect(overflow).toBeLessThanOrEqual(0)
+  await page.screenshot({ path: `${EVIDENCE_DIR}/coding-run-phone.png`, fullPage: true })
 
-  await page.getByRole('button', { name: 'Finish run' }).click();
+  await page.getByRole('button', { name: 'Finish run' }).click()
   await expect(page.getByRole('region', { name: 'Run summary' })).toBeVisible({
     timeout: 60000,
-  });
+  })
 
   // The negative half of AC3/AC4: a second run is generated and abandoned
   // without an answer, so it creates no attempt row and moves no observation.
   // Only the *new* assessments count: the graded run above already owns rows.
-  const before = observationSum(await projectionsForMaterial(token, materialId));
-  const priorIds = new Set(await assessmentsForMaterial(materialId));
-  await startRunFullyGenerated(page, materialId, 1);
-  await waitForProblem(page, 1);
-  await page.getByRole('button', { name: 'Abandon run' }).click();
-  await expect(page.getByText(/Run abandoned/)).toBeVisible({ timeout: 30000 });
+  const before = observationSum(await projectionsForMaterial(token, materialId))
+  const priorIds = new Set(await assessmentsForMaterial(materialId))
+  await startRunFullyGenerated(page, materialId, 1)
+  await waitForProblem(page, 1)
+  await page.getByRole('button', { name: 'Abandon run' }).click()
+  await expect(page.getByText(/Run abandoned/)).toBeVisible({ timeout: 30000 })
 
-  const abandonedIds = (await assessmentsForMaterial(materialId)).filter(
-    (id) => !priorIds.has(id),
-  );
-  expect(abandonedIds.length, 'the abandoned run still generated its assessment').toBeGreaterThan(0);
-  expect(await attemptsForAssessments(abandonedIds), 'no attempt row was created').toEqual([]);
-  const after = observationSum(await projectionsForMaterial(token, materialId));
-  expect(after, 'abandoned work must not move mastery').toBe(before);
+  const abandonedIds = (await assessmentsForMaterial(materialId)).filter((id) => !priorIds.has(id))
+  expect(abandonedIds.length, 'the abandoned run still generated its assessment').toBeGreaterThan(0)
+  expect(await attemptsForAssessments(abandonedIds), 'no attempt row was created').toEqual([])
+  const after = observationSum(await projectionsForMaterial(token, materialId))
+  expect(after, 'abandoned work must not move mastery').toBe(before)
 }
 
 test.describe('coding practice run live (desktop 1280)', () => {
-  test.use({ viewport: { width: 1280, height: 720 }, actionTimeout: 30_000 });
+  test.use({ viewport: { width: 1280, height: 720 }, actionTimeout: 30_000 })
 
   test('configure, grade in the sandbox, reload-resume, finish, summary', async ({
     page,
     errors,
   }) => {
-    test.setTimeout(SCENARIO_TIMEOUT_MS);
-    let materialId: string | null = null;
-    let failure: unknown;
+    test.setTimeout(SCENARIO_TIMEOUT_MS)
+    let materialId: string | null = null
+    let failure: unknown
     try {
-      await signIn(page);
-      const material = await createCodingMaterial(page);
-      materialId = material.id;
-      console.log(`[coding-practice-live] desktop material ${material.title} (${material.id})`);
-      await codingRunScenario(page, material.id);
-      const pageErrors = errors().filter((entry) => entry.startsWith('pageerror:'));
-      expect(pageErrors).toEqual([]);
+      await signIn(page)
+      const material = await createCodingMaterial(page)
+      materialId = material.id
+      console.log(`[coding-practice-live] desktop material ${material.title} (${material.id})`)
+      await codingRunScenario(page, material.id)
+      const pageErrors = errors().filter((entry) => entry.startsWith('pageerror:'))
+      expect(pageErrors).toEqual([])
     } catch (error) {
-      failure = error;
+      failure = error
     }
     if (materialId) {
       try {
-        await cleanupMaterial(materialId);
+        await cleanupMaterial(materialId)
       } catch (error) {
-        console.warn(`[coding-practice-live] cleanup failed: ${String(error)}`);
-        if (failure == null) failure = error;
+        console.warn(`[coding-practice-live] cleanup failed: ${String(error)}`)
+        if (failure == null) failure = error
       }
     }
-    if (failure != null) throw failure;
-  });
-});
+    if (failure != null) throw failure
+  })
+})
 
 test.describe('coding practice run live (phone 375)', () => {
-  test.use({ viewport: { width: 375, height: 812 }, actionTimeout: 30_000 });
+  test.use({ viewport: { width: 375, height: 812 }, actionTimeout: 30_000 })
 
-  test('graded coding run and an abandoned run that observes nothing', async ({
-    page,
-    errors,
-  }) => {
-    test.setTimeout(SCENARIO_TIMEOUT_MS);
-    let materialId: string | null = null;
-    let failure: unknown;
+  test('graded coding run and an abandoned run that observes nothing', async ({ page, errors }) => {
+    test.setTimeout(SCENARIO_TIMEOUT_MS)
+    let materialId: string | null = null
+    let failure: unknown
     try {
-      await signIn(page);
-      const material = await createCodingMaterial(page);
-      materialId = material.id;
-      console.log(`[coding-practice-live] phone material ${material.title} (${material.id})`);
-      await codingRunPhoneScenario(page, material.id);
-      const pageErrors = errors().filter((entry) => entry.startsWith('pageerror:'));
-      expect(pageErrors).toEqual([]);
+      await signIn(page)
+      const material = await createCodingMaterial(page)
+      materialId = material.id
+      console.log(`[coding-practice-live] phone material ${material.title} (${material.id})`)
+      await codingRunPhoneScenario(page, material.id)
+      const pageErrors = errors().filter((entry) => entry.startsWith('pageerror:'))
+      expect(pageErrors).toEqual([])
     } catch (error) {
-      failure = error;
+      failure = error
     }
     if (materialId) {
       try {
-        await cleanupMaterial(materialId);
+        await cleanupMaterial(materialId)
       } catch (error) {
-        console.warn(`[coding-practice-live] cleanup failed: ${String(error)}`);
-        if (failure == null) failure = error;
+        console.warn(`[coding-practice-live] cleanup failed: ${String(error)}`)
+        if (failure == null) failure = error
       }
     }
-    if (failure != null) throw failure;
-  });
-});
+    if (failure != null) throw failure
+  })
+})

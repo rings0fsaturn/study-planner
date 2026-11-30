@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import itertools
 import json
 import math
 import statistics
@@ -77,7 +78,7 @@ def _lag1_autocorrelation(values: list[float]) -> float | None:
     if len(values) < 3:
         return None
     mean = statistics.fmean(values)
-    numerator = sum((left - mean) * (right - mean) for left, right in zip(values, values[1:]))
+    numerator = sum((left - mean) * (right - mean) for left, right in itertools.pairwise(values))
     denominator = sum((value - mean) ** 2 for value in values)
     if denominator <= 1e-12:
         return None
@@ -94,7 +95,7 @@ def _shift_frequency_per_100_days(values: list[float]) -> float | None:
     if len(values) < 6:
         return None
     logged = [math.log1p(max(0.0, value)) for value in values]
-    diffs = [abs(right - left) for left, right in zip(logged, logged[1:])]
+    diffs = [abs(right - left) for left, right in itertools.pairwise(logged)]
     if not diffs:
         return None
     center = statistics.median(diffs)
@@ -124,9 +125,7 @@ def _read_withdrawal_keys(registration_path: Path) -> set[tuple[str, str, str]]:
 
 
 def moment_bounds_hash(moment_bounds: dict[str, Any]) -> str:
-    encoded = json.dumps(moment_bounds.get("bounds", moment_bounds), sort_keys=True).encode(
-        "utf-8"
-    )
+    encoded = json.dumps(moment_bounds.get("bounds", moment_bounds), sort_keys=True).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()[:12]
 
 
@@ -179,7 +178,7 @@ def derive_oulad_moment_bounds(
     for key, days in series_by_key.items():
         active_days = sorted(day for day, clicks in days.items() if clicks > 0)
         if len(active_days) >= 2:
-            gaps.extend(float(right - left) for left, right in zip(active_days, active_days[1:]))
+            gaps.extend(float(right - left) for left, right in itertools.pairwise(active_days))
         if len(active_days) >= min_points:
             dense = _dense_clicks(days)
             logged_dense = [math.log1p(value) for value in dense]

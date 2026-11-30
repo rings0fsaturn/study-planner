@@ -47,9 +47,7 @@ function renderDetail(assessments: FakeAssessmentClient, userId?: string) {
       </AssessmentProvider>
     </MemoryRouter>
   )
-  return render(
-    userId ? <EventStoreProvider userId={userId}>{page}</EventStoreProvider> : page,
-  )
+  return render(userId ? <EventStoreProvider userId={userId}>{page}</EventStoreProvider> : page)
 }
 
 describe('AssessmentDetail', () => {
@@ -132,7 +130,10 @@ describe('AssessmentDetail', () => {
       ...generatingAssessment(),
       status: 'failed',
       warnings: [
-        { code: 'citation_missing', message: 'citation chunk deadbeef is outside the retrieval context' },
+        {
+          code: 'citation_missing',
+          message: 'citation chunk deadbeef is outside the retrieval context',
+        },
       ],
       recipe: {
         formats: ['written'],
@@ -272,25 +273,23 @@ describe('AssessmentDetail review surface (P4)', () => {
     client.scriptGetAssessment(ASSESSMENT)
     // Submit: mint a server attemptId and grade it immediately (AttemptTaker
     // pattern) — each submit is a fresh clientAttemptId row.
-    client.submitAssessmentAttempt.mockImplementation(
-      async (_assessmentId, questionId, input) => {
-        const attemptId = `att-${input.clientAttemptId}`
-        const grade = scriptedGrades.get('next') ?? gradeFor(1)
-        scriptedGrades.delete('next')
-        scriptedAttempts.set(input.clientAttemptId, {
-          attemptId,
-          clientAttemptId: input.clientAttemptId,
-          questionId,
-          assessmentId: ASSESSMENT.id,
-          submittedAt: new Date().toISOString(),
-          status: 'graded',
-          answer: input.answer ?? { index: 0 },
-          grade: { ...grade, attemptId },
-        })
-        scriptedGrades.set(input.clientAttemptId, grade)
-        return { attemptId, questionId, status: 'queued', jobId: `job-${attemptId}` }
-      },
-    )
+    client.submitAssessmentAttempt.mockImplementation(async (_assessmentId, questionId, input) => {
+      const attemptId = `att-${input.clientAttemptId}`
+      const grade = scriptedGrades.get('next') ?? gradeFor(1)
+      scriptedGrades.delete('next')
+      scriptedAttempts.set(input.clientAttemptId, {
+        attemptId,
+        clientAttemptId: input.clientAttemptId,
+        questionId,
+        assessmentId: ASSESSMENT.id,
+        submittedAt: new Date().toISOString(),
+        status: 'graded',
+        answer: input.answer ?? { index: 0 },
+        grade: { ...grade, attemptId },
+      })
+      scriptedGrades.set(input.clientAttemptId, grade)
+      return { attemptId, questionId, status: 'queued', jobId: `job-${attemptId}` }
+    })
     // Read: return every recorded attempt (seed rows + fresh submits).
     client.listAssessmentAttempts.mockImplementation(async () => {
       const records: AttemptRecord[] = [...scriptedAttempts.values()].map((record) => ({
@@ -302,8 +301,7 @@ describe('AssessmentDetail review surface (P4)', () => {
                 attemptId: record.attemptId,
               }
             : null,
-        status:
-          scriptedGrades.get(record.clientAttemptId) != null ? 'graded' : 'queued',
+        status: scriptedGrades.get(record.clientAttemptId) != null ? 'graded' : 'queued',
       }))
       return records.filter((record) => record.clientAttemptId !== 'next')
     })
@@ -336,7 +334,9 @@ describe('AssessmentDetail review surface (P4)', () => {
     expect(screen.queryByRole('button', { name: 'Submit answer' })).not.toBeInTheDocument()
     // Redaction gate on the wired page.
     const html = view.container.innerHTML
-    expect(html).not.toMatch(/answerBlock|answer_block|correctIndex|correct_index|referenceSolution|hiddenTest/i)
+    expect(html).not.toMatch(
+      /answerBlock|answer_block|correctIndex|correct_index|referenceSolution|hiddenTest/i,
+    )
   })
 
   it('per-question retry mints a fresh attempt and keeps history append-only', async () => {
@@ -357,9 +357,12 @@ describe('AssessmentDetail review surface (P4)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }))
 
     // Fresh attempt lands: history shows both attempts, oldest first.
-    await waitFor(() => {
-      expect(client.submitAssessmentAttempt).toHaveBeenCalledTimes(1)
-    }, { timeout: 6000 })
+    await waitFor(
+      () => {
+        expect(client.submitAssessmentAttempt).toHaveBeenCalledTimes(1)
+      },
+      { timeout: 6000 },
+    )
     const input = client.submitAssessmentAttempt.mock.calls[0][2]
     expect(input.clientAttemptId).not.toBe('ca-seed')
     expect(input.answer).toEqual({ index: 0 })
@@ -398,9 +401,12 @@ describe('AssessmentDetail review surface (P4)', () => {
     fireEvent.click(radios[0])
     fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }))
 
-    await waitFor(() => {
-      expect(client.submitAssessmentAttempt).toHaveBeenCalledTimes(1)
-    }, { timeout: 6000 })
+    await waitFor(
+      () => {
+        expect(client.submitAssessmentAttempt).toHaveBeenCalledTimes(1)
+      },
+      { timeout: 6000 },
+    )
     expect(client.submitAssessmentAttempt.mock.calls[0][2].clientAttemptId).not.toBe('ca-seed')
 
     await waitFor(
@@ -468,22 +474,20 @@ describe('AssessmentDetail written assessment (#41)', () => {
 
   it('heads the page by family and grades a written answer into the rubric table', async () => {
     const recorded: AttemptRecord[] = []
-    client.submitAssessmentAttempt.mockImplementation(
-      async (_assessmentId, questionId, input) => {
-        const attemptId = `att-${input.clientAttemptId}`
-        recorded.push({
-          attemptId,
-          clientAttemptId: input.clientAttemptId,
-          questionId,
-          assessmentId: writtenAssessment.id,
-          submittedAt: '2026-09-10T10:00:00Z',
-          status: 'graded',
-          answer: input.answer,
-          grade: writtenGrade({ attemptId, questionId }),
-        })
-        return { attemptId, questionId, status: 'queued', jobId: 'job-written-1' }
-      },
-    )
+    client.submitAssessmentAttempt.mockImplementation(async (_assessmentId, questionId, input) => {
+      const attemptId = `att-${input.clientAttemptId}`
+      recorded.push({
+        attemptId,
+        clientAttemptId: input.clientAttemptId,
+        questionId,
+        assessmentId: writtenAssessment.id,
+        submittedAt: '2026-09-10T10:00:00Z',
+        status: 'graded',
+        answer: input.answer,
+        grade: writtenGrade({ attemptId, questionId }),
+      })
+      return { attemptId, questionId, status: 'queued', jobId: 'job-written-1' }
+    })
     client.listAssessmentAttempts.mockImplementation(async () => recorded)
 
     const view = renderDetail(client, 'written-user')
@@ -501,10 +505,9 @@ describe('AssessmentDetail written assessment (#41)', () => {
     })
 
     // The written answer shape rides the wire once the flow's Dexie writes settle.
-    await waitFor(
-      () => expect(client.submitAssessmentAttempt).toHaveBeenCalledTimes(1),
-      { timeout: 8000 },
-    )
+    await waitFor(() => expect(client.submitAssessmentAttempt).toHaveBeenCalledTimes(1), {
+      timeout: 8000,
+    })
     expect(client.submitAssessmentAttempt.mock.calls[0][2].answer).toEqual({ text: WRITTEN_TEXT })
 
     // Graded → the review card replaces the taking UI with the rubric table.

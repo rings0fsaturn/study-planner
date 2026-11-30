@@ -6,11 +6,7 @@ import type {
   TimeOfDay,
   ContextInsight,
 } from './types'
-import {
-  BAYESIAN_PRIOR_MEAN,
-  BAYESIAN_PRIOR_VARIANCE,
-  MIN_SESSIONS_PER_BUCKET,
-} from './config'
+import { BAYESIAN_PRIOR_MEAN, BAYESIAN_PRIOR_VARIANCE, MIN_SESSIONS_PER_BUCKET } from './config'
 import { calibrationDenominator, isCalibrationSession } from './calibrationDenominator'
 
 export interface HierarchicalResult {
@@ -26,8 +22,7 @@ export function updatePosterior(
   observationVariance: number,
 ): BayesianPosterior {
   const posteriorVariance =
-    (prior.variance * observationVariance) /
-    (prior.variance + observationVariance)
+    (prior.variance * observationVariance) / (prior.variance + observationVariance)
   const posteriorMean =
     (prior.variance * observation + observationVariance * prior.mean) /
     (prior.variance + observationVariance)
@@ -40,8 +35,10 @@ export function updatePosterior(
 
 export function inferTimeOfDay(startedAt: string | undefined): TimeOfDay {
   if (!startedAt) return 'afternoon'
-  const date = new Date(startedAt)
-  const hour = date.getHours()
+  // Timestamps without an offset are treated as UTC so the bucket does not
+  // depend on the machine's timezone.
+  const normalized = /[zZ]$|[+-]\d{2}:\d{2}$/.test(startedAt) ? startedAt : `${startedAt}Z`
+  const hour = new Date(normalized).getUTCHours()
   if (hour < 12) return 'morning'
   if (hour < 17) return 'afternoon'
   return 'evening'
@@ -73,9 +70,7 @@ export function computeHierarchicalModel(
     }
   }
 
-  const paceRatios = activeSessions.map(
-    (s) => s.activeMinutes! / calibrationDenominator(s)!,
-  )
+  const paceRatios = activeSessions.map((s) => s.activeMinutes! / calibrationDenominator(s)!)
   const observationVariance = computeEmpiricalVariance(paceRatios)
 
   // Level 0: Global posterior
@@ -85,11 +80,7 @@ export function computeHierarchicalModel(
     sessionCount: 0,
   }
   for (const ratio of paceRatios) {
-    globalPosterior = updatePosterior(
-      globalPosterior,
-      ratio,
-      observationVariance,
-    )
+    globalPosterior = updatePosterior(globalPosterior, ratio, observationVariance)
   }
 
   // Level 1: Per-role posteriors (inherit global as prior)
@@ -123,7 +114,10 @@ export function computeHierarchicalModel(
   }
 
   // Level 2: Per-role × time-of-day (insights only)
-  const contextGroups = new Map<string, { role: MaterialRole; timeOfDay: TimeOfDay; ratios: number[] }>()
+  const contextGroups = new Map<
+    string,
+    { role: MaterialRole; timeOfDay: TimeOfDay; ratios: number[] }
+  >()
   for (const session of activeSessions) {
     if (session.materialRole) {
       const tod = inferTimeOfDay(session.startedAt)
@@ -143,9 +137,7 @@ export function computeHierarchicalModel(
     if (group.ratios.length >= MIN_SESSIONS_PER_BUCKET) {
       const rolePrior = roleMultipliers[group.role]
       const priorMean = rolePrior ? rolePrior.multiplier : globalPosterior.mean
-      const priorVariance = rolePrior
-        ? 1 / (rolePrior.confidence ** 2)
-        : globalPosterior.variance
+      const priorVariance = rolePrior ? 1 / rolePrior.confidence ** 2 : globalPosterior.variance
       const contextVariance = computeEmpiricalVariance(group.ratios)
 
       let contextPosterior: BayesianPosterior = {
@@ -154,11 +146,7 @@ export function computeHierarchicalModel(
         sessionCount: 0,
       }
       for (const ratio of group.ratios) {
-        contextPosterior = updatePosterior(
-          contextPosterior,
-          ratio,
-          contextVariance,
-        )
+        contextPosterior = updatePosterior(contextPosterior, ratio, contextVariance)
       }
 
       const label = `${group.role} in the ${group.timeOfDay}`

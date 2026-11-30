@@ -115,12 +115,18 @@ export type PinSet = Pin[]
 const WEEKEND_DAYS: ReadonlyArray<DayOfWeek> = ['Sat', 'Sun']
 const WEEKDAY_DAYS: ReadonlyArray<DayOfWeek> = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
 const DAY_OFFSETS: Record<DayOfWeek, number> = {
-  Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6,
+  Mon: 0,
+  Tue: 1,
+  Wed: 2,
+  Thu: 3,
+  Fri: 4,
+  Sat: 5,
+  Sun: 6,
 }
 
 const UNDER_CAPACITY_BUFFER_THRESHOLD = 1.3 // Decision 5
-const MATERIAL_TOTAL_TOLERANCE = 0.15        // Material totals honored within ±15%
-const ANCHOR_STRIDE_MAX = 2                  // Weeks; warn if exceeded
+const MATERIAL_TOTAL_TOLERANCE = 0.15 // Material totals honored within ±15%
+const ANCHOR_STRIDE_MAX = 2 // Weeks; warn if exceeded
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Public entry point — generateRoadmap
@@ -130,15 +136,9 @@ export function generateRoadmap(input: RoadmapInput): RoadmapOutput {
   const validation = validateInputs(input)
   const grid = buildSlotGrid(input)
   const totalCapacityMinutes = sumCapacity(grid)
-  const totalMaterialMinutes = input.materials.reduce(
-    (s, m) => s + m.totalMinutes, 0,
-  )
+  const totalMaterialMinutes = input.materials.reduce((s, m) => s + m.totalMinutes, 0)
 
-  const capacityCheck = computeCapacityCheck(
-    totalCapacityMinutes,
-    totalMaterialMinutes,
-    input,
-  )
+  const capacityCheck = computeCapacityCheck(totalCapacityMinutes, totalMaterialMinutes, input)
 
   const warnings: Warning[] = []
   if (capacityCheck.status === 'over-capacity') {
@@ -163,19 +163,12 @@ export function generateRoadmap(input: RoadmapInput): RoadmapOutput {
   const avgSlotCapacity = grid.length > 0 ? totalCapacityMinutes / grid.length : 0
   const slotsNeededByMaterial = new Map<string, number>()
   for (const m of input.materials) {
-    const needed = avgSlotCapacity > 0
-      ? Math.ceil(m.totalMinutes / avgSlotCapacity)
-      : 0
+    const needed = avgSlotCapacity > 0 ? Math.ceil(m.totalMinutes / avgSlotCapacity) : 0
     slotsNeededByMaterial.set(m.id, needed)
   }
 
   // Stage 4: tag slots with roles
-  const tagged = tagSlotsWithRoles(
-    grid,
-    input.materials,
-    slotsNeededByMaterial,
-    input.weeks,
-  )
+  const tagged = tagSlotsWithRoles(grid, input.materials, slotsNeededByMaterial, input.weeks)
 
   // Anchor stride warning
   const anchorStrideWarning = checkAnchorStride(tagged, input.weeks)
@@ -185,9 +178,7 @@ export function generateRoadmap(input: RoadmapInput): RoadmapOutput {
   const assigned = assignMaterialsToSlots(tagged, input.materials)
 
   // Surface unresolved-tie count for the consumer's commit-disable logic
-  const unresolvedTies = assigned.filter(
-    (s) => s.candidateMaterialIds.length >= 2,
-  ).length
+  const unresolvedTies = assigned.filter((s) => s.candidateMaterialIds.length >= 2).length
   if (unresolvedTies > 0) {
     warnings.push({
       kind: 'unresolved-tie-count',
@@ -229,12 +220,8 @@ function buildSlotGrid(input: RoadmapInput): Slot[] {
   const slots: Slot[] = []
   const weekdayCount = input.selectedStudyDays.filter(isWeekday).length
   const weekendCount = input.selectedStudyDays.filter(isWeekend).length
-  const weekdayPerSlot = weekdayCount > 0
-    ? (input.weekdayHours * 60) / weekdayCount
-    : 0
-  const weekendPerSlot = weekendCount > 0
-    ? (input.weekendHours * 60) / weekendCount
-    : 0
+  const weekdayPerSlot = weekdayCount > 0 ? (input.weekdayHours * 60) / weekdayCount : 0
+  const weekendPerSlot = weekendCount > 0 ? (input.weekendHours * 60) / weekendCount : 0
 
   for (let w = 0; w < input.weeks; w++) {
     for (const day of input.selectedStudyDays) {
@@ -327,8 +314,8 @@ function tagSlotsWithRoles(
   }
 
   // Phase boundaries (Decision: phase split at floor(N/3) and floor(2N/3))
-  const phase1End = Math.floor(weeks / 3)        // exclusive
-  const phase2End = Math.floor((2 * weeks) / 3)  // exclusive
+  const phase1End = Math.floor(weeks / 3) // exclusive
+  const phase2End = Math.floor((2 * weeks) / 3) // exclusive
 
   // Anchor: spread evenly across all weeks using stride pattern
   tagAnchor(out, needed.anchor, weeks)
@@ -342,7 +329,10 @@ function tagSlotsWithRoles(
   return out
 }
 
-function tagShortTimeline(slots: Slot[], needed: { anchor: number; foundation: number; practice: number }): Slot[] {
+function tagShortTimeline(
+  slots: Slot[],
+  needed: { anchor: number; foundation: number; practice: number },
+): Slot[] {
   // Order chronologically (already in that order from buildSlotGrid)
   let i = 0
   // Foundations earliest
@@ -506,9 +496,7 @@ function assignMaterialsToSlots(slots: Slot[], materials: Material[]): Slot[] {
     const queue = [...byRole[role]]
     if (queue.length === 0) continue
 
-    const roleSlots = out
-      .filter((s) => s.role === role)
-      .sort(slotChronoCompare)
+    const roleSlots = out.filter((s) => s.role === role).sort(slotChronoCompare)
 
     for (const slot of roleSlots) {
       if (queue.length === 0) {
@@ -551,9 +539,7 @@ function countAnticipatedSessions(
   for (const role of ['foundation', 'anchor', 'practice'] as const) {
     const queue = [...byRole[role]].sort((a, b) => a.additionOrder - b.additionOrder)
     if (queue.length === 0) continue
-    const roleSlots = slots
-      .filter((s) => s.role === role)
-      .sort(slotChronoCompare)
+    const roleSlots = slots.filter((s) => s.role === role).sort(slotChronoCompare)
     for (const slot of roleSlots) {
       if (queue.length === 0) break
       const m = queue.shift()!
@@ -581,9 +567,7 @@ function groupSlotsIntoWeeks(slots: Slot[], input: RoadmapInput): RoadmapWeek[] 
     weeks.push({
       weekIndex: w,
       startDate: addDaysISO(input.startDate, w * 7),
-      slots: slots
-        .filter((s) => s.weekIndex === w)
-        .sort(slotChronoCompare),
+      slots: slots.filter((s) => s.weekIndex === w).sort(slotChronoCompare),
     })
   }
   return weeks
@@ -620,9 +604,7 @@ export function inferRole(
   // Rule 2: contains "interview" AND total < 200m → practice
   if (INTERVIEW_KEYWORD.test(title) && estimatedMinutes < 200) return 'practice'
   // Rule 3: largest seen so far → anchor
-  const maxExisting = existingMaterials.reduce(
-    (max, m) => Math.max(max, m.totalMinutes), 0,
-  )
+  const maxExisting = existingMaterials.reduce((max, m) => Math.max(max, m.totalMinutes), 0)
   if (estimatedMinutes >= maxExisting) return 'anchor'
   // Rule 4: otherwise → foundation
   return 'foundation'
@@ -654,7 +636,8 @@ export function addMaterialToRoadmap(
   )
 
   // Compute slots needed for the new material
-  const avgCapacity = candidates.reduce((sum, s) => sum + s.capacityMinutes, 0) / Math.max(candidates.length, 1)
+  const avgCapacity =
+    candidates.reduce((sum, s) => sum + s.capacityMinutes, 0) / Math.max(candidates.length, 1)
   const slotsNeeded = avgCapacity > 0 ? Math.ceil(newMaterial.totalMinutes / avgCapacity) : 0
 
   // Place per role rule
@@ -663,14 +646,10 @@ export function addMaterialToRoadmap(
     // Pick from spread across weeks
     toPlace = pickEvenlyAcrossWeeks(candidates, slotsNeeded)
   } else if (newMaterial.role === 'foundation') {
-    toPlace = candidates
-      .sort(slotChronoCompare)
-      .slice(0, slotsNeeded)
+    toPlace = candidates.sort(slotChronoCompare).slice(0, slotsNeeded)
   } else {
     // practice — back-loaded
-    toPlace = candidates
-      .sort((a, b) => slotChronoCompare(b, a))
-      .slice(0, slotsNeeded)
+    toPlace = candidates.sort((a, b) => slotChronoCompare(b, a)).slice(0, slotsNeeded)
   }
 
   // Detect overflow (insufficient rest days)
@@ -733,10 +712,7 @@ export function removeMaterialFromRoadmap(
  * Open Q1: full re-plan honoring pins.
  * Pins are placed as fixed scaffolding; the rest of the schedule is regenerated.
  */
-export function regenerateRoadmap(
-  input: RoadmapInput,
-  pins: PinSet,
-): RoadmapOutput {
+export function regenerateRoadmap(input: RoadmapInput, pins: PinSet): RoadmapOutput {
   // Generate a fresh roadmap, then overlay pins on top.
   const fresh = generateRoadmap(input)
   const flat = fresh.weeks.flatMap((w) => w.slots).map((s) => ({ ...s }))
@@ -745,9 +721,7 @@ export function regenerateRoadmap(
   // Apply pins (overwrite generated assignments)
   let pinOverflowMinutes = 0
   for (const pin of pins) {
-    const slot = flat.find(
-      (s) => s.weekIndex === pin.weekIndex && s.dayOfWeek === pin.dayOfWeek,
-    )
+    const slot = flat.find((s) => s.weekIndex === pin.weekIndex && s.dayOfWeek === pin.dayOfWeek)
     if (!slot) {
       // Pin refers to a slot that doesn't exist in the new layout
       pinOverflowMinutes += pin.plannedMinutes
@@ -782,9 +756,7 @@ function rebuildRoadmapOutput(
   const weekIndices = new Set(flatSlots.map((s) => s.weekIndex))
   const weeks: RoadmapWeek[] = []
   for (const w of [...weekIndices].sort((a, b) => a - b)) {
-    const wSlots = flatSlots
-      .filter((s) => s.weekIndex === w)
-      .sort(slotChronoCompare)
+    const wSlots = flatSlots.filter((s) => s.weekIndex === w).sort(slotChronoCompare)
     weeks.push({
       weekIndex: w,
       startDate: wSlots[0]?.date ?? '',

@@ -57,10 +57,7 @@ GRADED_AT = "2026-09-10T10:16:04Z"
 
 def _payload(*scores: float, feedback: str = "Reasonable.") -> dict:
     return {
-        "criteria": [
-            {"score": score, "feedback": feedback}
-            for score in scores
-        ],
+        "criteria": [{"score": score, "feedback": feedback} for score in scores],
         "explanation": "You covered the mechanism and named both estimates.",
     }
 
@@ -88,9 +85,7 @@ def test_full_marks_score_one_and_count_as_correct() -> None:
     assert graded["modelVersion"] == "deepseek/deepseek-v4-flash-0731"
     assert graded["gradedAt"] == GRADED_AT
     assert graded["attemptId"] == "attempt-written-01"
-    assert graded["perSkill"] == [
-        {"skillTag": "Optimization", "score": 1.0, "correct": True}
-    ]
+    assert graded["perSkill"] == [{"skillTag": "Optimization", "score": 1.0, "correct": True}]
 
 
 def test_weighted_composition_matches_the_contract_fixture() -> None:
@@ -150,12 +145,8 @@ def test_breakdown_labels_and_weights_come_from_the_authored_rubric() -> None:
     assert [item["weight"] for item in graded["rubricBreakdown"]] == [
         item["weight"] for item in authored
     ]
-    assert [item["feedback"] for item in graded["rubricBreakdown"]] == [
-        "Missing the term."
-    ] * 3
-    assert graded["explanation"] == (
-        "You covered the mechanism and named both estimates."
-    )
+    assert [item["feedback"] for item in graded["rubricBreakdown"]] == ["Missing the term."] * 3
+    assert graded["explanation"] == ("You covered the mechanism and named both estimates.")
 
 
 def test_result_carries_only_public_fields_and_no_hidden_material() -> None:

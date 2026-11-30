@@ -152,8 +152,10 @@ def test_mastery_requires_auth() -> None:
 
     _os.environ["SUPABASE_JWT_SECRET"] = TEST_AUTH_SECRET
     transport = httpx.ASGITransport(app=app)
+
     async def request_without_token() -> httpx.Response:
         async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
             return await client.get("/v1/mastery")
+
     response = asyncio.run(request_without_token())
     assert response.status_code == 401

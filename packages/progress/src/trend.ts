@@ -22,20 +22,22 @@ export function analyzeTrend(
     }
   }
 
-  const paceRatios = activeSessions.map(
-    (s) => s.activeMinutes! / calibrationDenominator(s)!,
-  )
+  const paceRatios = activeSessions.map((s) => s.activeMinutes! / calibrationDenominator(s)!)
 
   const mean = paceRatios.reduce((s, r) => s + r, 0) / paceRatios.length
   const sumSq = paceRatios.reduce((s, r) => s + (r - mean) ** 2, 0)
   const measurementVariance =
-    paceRatios.length > 1
-      ? Math.max(sumSq / (paceRatios.length - 1), 0.001)
-      : 0.01
+    paceRatios.length > 1 ? Math.max(sumSq / (paceRatios.length - 1), 0.001) : 0.01
 
   const breakpoints = cusumResult.breakpoints
-  const segmentStarts = [0, ...breakpoints.map((bp) => bp + 1).filter((s) => s < activeSessions.length)]
-  const segmentEnds = [...breakpoints.filter((bp) => bp < activeSessions.length), activeSessions.length - 1]
+  const segmentStarts = [
+    0,
+    ...breakpoints.map((bp) => bp + 1).filter((s) => s < activeSessions.length),
+  ]
+  const segmentEnds = [
+    ...breakpoints.filter((bp) => bp < activeSessions.length),
+    activeSessions.length - 1,
+  ]
 
   const segments: Array<[number, number]> = []
   for (let i = 0; i < segmentStarts.length; i++) {
@@ -55,8 +57,7 @@ export function analyzeTrend(
     const segmentSessions = activeSessions.slice(start, end + 1)
 
     if (segmentRatios.length < MIN_SESSIONS_PER_BUCKET) {
-      const segMean =
-        segmentRatios.reduce((s, r) => s + r, 0) / segmentRatios.length
+      const segMean = segmentRatios.reduce((s, r) => s + r, 0) / segmentRatios.length
       return {
         startSessionIndex: start,
         endSessionIndex: end,

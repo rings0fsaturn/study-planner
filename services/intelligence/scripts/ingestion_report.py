@@ -86,7 +86,7 @@ def percentile(values: list[float], pct: float) -> float:
     if not values:
         return 0.0
     ordered = sorted(values)
-    index = min(len(ordered) - 1, int(round(pct / 100.0 * (len(ordered) - 1))))
+    index = min(len(ordered) - 1, round(pct / 100.0 * (len(ordered) - 1)))
     return ordered[index]
 
 
@@ -144,9 +144,7 @@ def build_report(material_id: str) -> str:
     load_env_file(Path(__file__).parents[1] / ".env")
     client = Client(require_env("SUPABASE_URL"), require_env("SUPABASE_SERVICE_ROLE_KEY"))
 
-    materials = client.get(
-        MATERIALS_TABLE, {"id": f"eq.{material_id}", "select": "*", "limit": 1}
-    )
+    materials = client.get(MATERIALS_TABLE, {"id": f"eq.{material_id}", "select": "*", "limit": 1})
     if not materials:
         raise SystemExit(f"material {material_id} not found")
     material = materials[0]
@@ -221,8 +219,7 @@ def build_report(material_id: str) -> str:
             mean_tokens = statistics.mean(tokens) if tokens else 0
             mean_texts = statistics.mean(texts) if texts else 0
             lines.append(
-                f"- **Mean tokens/call:** {mean_tokens:.0f} · "
-                f"**Mean texts/call:** {mean_texts:.0f}"
+                f"- **Mean tokens/call:** {mean_tokens:.0f} · **Mean texts/call:** {mean_texts:.0f}"
             )
             mean_latency = fmt_ms(statistics.mean(latencies))
             lines.append(
@@ -237,15 +234,13 @@ def build_report(material_id: str) -> str:
             lines.append(f"- **Outcomes:** {outcome_text}")
             throughput = sum(tokens) / max(1.0, sum(latencies) / 1000.0)
             lines.append(
-                f"- **Embedding throughput:** {throughput:,.0f} tokens/s "
-                "(provider wall time)"
+                f"- **Embedding throughput:** {throughput:,.0f} tokens/s (provider wall time)"
             )
             lines.append("")
 
         total_latency = sum(float(r.get("latency_ms") or 0) for r in telemetry)
         lines.append(
-            f"**Sum of stage latencies (worker-side pipeline time):** "
-            f"{fmt_ms(total_latency)}"
+            f"**Sum of stage latencies (worker-side pipeline time):** {fmt_ms(total_latency)}"
         )
         lines.append("")
 
@@ -253,8 +248,7 @@ def build_report(material_id: str) -> str:
     lines.append("")
     skipped = sum(1 for chunk in chunks if chunk.get("skipped"))
     lines.append(
-        f"- **Total chunks:** {len(chunks)} · "
-        f"**Skipped (provider zero vector):** {skipped}"
+        f"- **Total chunks:** {len(chunks)} · **Skipped (provider zero vector):** {skipped}"
     )
     token_stats = chunk_token_stats(chunks)
     if "error" not in token_stats and token_stats.get("count"):

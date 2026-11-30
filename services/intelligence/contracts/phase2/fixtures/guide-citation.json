@@ -1,1 +1,12 @@
-{"frame":"citation","sequence":2,"correlationId":"corr-guide","citations":[{"chunkId":"chunk-1","materialId":"mat-1","quote":"A normalized value has a consistent scale."}]}
+{
+  "frame": "citation",
+  "sequence": 2,
+  "correlationId": "corr-guide",
+  "citations": [
+    {
+      "chunkId": "chunk-1",
+      "materialId": "mat-1",
+      "quote": "A normalized value has a consistent scale."
+    }
+  ]
+}

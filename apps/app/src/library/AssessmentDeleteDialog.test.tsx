@@ -1,10 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import {
-  AssessmentDeleteDialog,
-  type AssessmentDeleteTarget,
-} from './AssessmentDeleteDialog'
+import { AssessmentDeleteDialog, type AssessmentDeleteTarget } from './AssessmentDeleteDialog'
 
 const TARGET: AssessmentDeleteTarget = {
   assessmentId: 'a-1',
@@ -13,11 +10,13 @@ const TARGET: AssessmentDeleteTarget = {
   generating: false,
 }
 
-function renderDialog(overrides: {
-  confirming?: boolean
-  error?: string | null
-  target?: AssessmentDeleteTarget | null
-} = {}) {
+function renderDialog(
+  overrides: {
+    confirming?: boolean
+    error?: string | null
+    target?: AssessmentDeleteTarget | null
+  } = {},
+) {
   const onCancel = vi.fn()
   const onConfirm = vi.fn()
   const view = render(
@@ -44,12 +43,14 @@ describe('AssessmentDeleteDialog', () => {
   it('renders an accessible confirm dialog naming the assessment and what goes away', async () => {
     renderDialog()
     const dialog = screen.getByRole('dialog', { name: 'Confirm delete this assessment?' })
-    expect(dialog.parentElement).toBe(document.body)
+    expect(dialog.closest('[role="presentation"]')?.parentElement).toBe(document.body)
     expect(screen.getByText('Operating Systems')).toBeInTheDocument()
     expect(screen.getByText(/Objective · Sep 20 · 3 questions/)).toBeInTheDocument()
     expect(screen.getByText(/question and all attempts, including local rows/i)).toBeInTheDocument()
     expect(screen.getByText(/cached copy on this device/i)).toBeInTheDocument()
-    expect(screen.getByText(/Practice history keeps pointing here as unavailable/i)).toBeInTheDocument()
+    expect(
+      screen.getByText(/Practice history keeps pointing here as unavailable/i),
+    ).toBeInTheDocument()
     expect(screen.queryByText(/still generating/i)).toBeNull()
     expect(screen.getByRole('button', { name: 'Delete assessment' })).toBeInTheDocument()
     await waitFor(() => expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus())
@@ -110,7 +111,9 @@ describe('AssessmentDeleteDialog', () => {
       target: { ...TARGET, generating: true },
       error: 'A deletion job is already open for this assessment.',
     })
-    expect(screen.getByText(/still generating: deletion also drops its queued generation job/i)).toBeInTheDocument()
+    expect(
+      screen.getByText(/still generating: deletion also drops its queued generation job/i),
+    ).toBeInTheDocument()
     const alert = screen.getByRole('alert')
     expect(alert).toHaveTextContent('A deletion job is already open for this assessment.')
   })
@@ -157,7 +160,9 @@ describe('AssessmentDeleteDialog', () => {
       const close = useCallback(() => setOpen(false), [])
       return (
         <>
-          <button type="button" onClick={() => setOpen(true)}>Open delete</button>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open delete
+          </button>
           <AssessmentDeleteDialog
             open={open}
             target={TARGET}
@@ -189,7 +194,9 @@ describe('AssessmentDeleteDialog', () => {
       const close = useCallback(() => setOpen(false), [])
       return (
         <>
-          <button ref={opener} type="button" onClick={() => setOpen(true)}>Open delete</button>
+          <button ref={opener} type="button" onClick={() => setOpen(true)}>
+            Open delete
+          </button>
           <AssessmentDeleteDialog
             open={open}
             target={TARGET}

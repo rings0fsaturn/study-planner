@@ -51,10 +51,7 @@ describe('deriveBookingStatuses', () => {
 
   it('marks future unmatched bookings booked and past unmatched bookings missed', () => {
     const result = deriveBookingStatuses(
-      [
-        booking({ id: 'past', date: '2026-06-09' }),
-        booking({ id: 'future', date: '2026-06-11' }),
-      ],
+      [booking({ id: 'past', date: '2026-06-09' }), booking({ id: 'future', date: '2026-06-11' })],
       [],
       '2026-06-10',
     )
@@ -75,8 +72,6 @@ describe('deriveBookingStatuses', () => {
       '2026-06-10',
     )
 
-    expect(result.unplanned).toEqual([
-      { date: '2026-06-10', sessionIds: ['a', 'b'], minutes: 45 },
-    ])
+    expect(result.unplanned).toEqual([{ date: '2026-06-10', sessionIds: ['a', 'b'], minutes: 45 }])
   })
 })

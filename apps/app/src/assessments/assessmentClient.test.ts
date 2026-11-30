@@ -1,9 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import {
-  AssessmentClient,
-  HttpAssessmentFetch,
-  type AssessmentFetchLike,
-} from './assessmentClient'
+import { AssessmentClient, HttpAssessmentFetch, type AssessmentFetchLike } from './assessmentClient'
 import {
   AssessmentServiceError,
   type Assessment,
@@ -11,7 +7,12 @@ import {
   type GenerationRequest,
   type LoopDecisionInput,
 } from './types'
-import { masteryProjection, difficultyRecommendation, feedbackCopy, loopDecision } from './testing/fakeAssessmentClient'
+import {
+  masteryProjection,
+  difficultyRecommendation,
+  feedbackCopy,
+  loopDecision,
+} from './testing/fakeAssessmentClient'
 import type { FeedbackCopyInput } from '../roadmap/feedback/types'
 
 function copyInput(overrides: Partial<FeedbackCopyInput> = {}): FeedbackCopyInput {
@@ -203,9 +204,11 @@ describe('AssessmentClient', () => {
   })
 
   it('getRecommendations sends X-Request-ID on the wire (rule 17)', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify([difficultyRecommendation()]), { status: 200 }),
-    )
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify([difficultyRecommendation()]), { status: 200 }),
+      )
     vi.stubGlobal('fetch', fetchMock)
     const client = new AssessmentClient(new HttpAssessmentFetch(async () => null, 'http://intel'))
 
@@ -393,7 +396,11 @@ describe('AssessmentClient', () => {
   })
 
   it('deleteAssessment preserves the conflict of an already-open delete job', async () => {
-    const conflict = new AssessmentServiceError('conflict', 'assessment deletion already in progress', false)
+    const conflict = new AssessmentServiceError(
+      'conflict',
+      'assessment deletion already in progress',
+      false,
+    )
     const client = new AssessmentClient(
       new FakeFetch(async () => {
         throw conflict
@@ -440,9 +447,11 @@ describe('AssessmentClient', () => {
   })
 
   it('deleteAssessment surfaces the request id sent on the wire, reused across the retry (rule 17)', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ code: 'internal_error', message: 'boom' }), { status: 500 }),
-    )
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ code: 'internal_error', message: 'boom' }), { status: 500 }),
+      )
     vi.stubGlobal('fetch', fetchMock)
     const client = new AssessmentClient(new HttpAssessmentFetch(async () => null, 'http://intel'))
 
@@ -571,13 +580,15 @@ describe('HttpAssessmentFetch', () => {
   })
 
   it('does not retry 429 and surfaces retryAfterSeconds', async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(
-      new Response('{}', { status: 429, headers: { 'retry-after': '45' } }),
-    )
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('{}', { status: 429, headers: { 'retry-after': '45' } }))
     vi.stubGlobal('fetch', fetchMock)
 
     const fetchLike = new HttpAssessmentFetch(async () => null, 'http://intel')
-    const error = await fetchLike.fetchJson('/v1/assessments/generate', {}).catch((err: unknown) => err)
+    const error = await fetchLike
+      .fetchJson('/v1/assessments/generate', {})
+      .catch((err: unknown) => err)
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect((error as AssessmentServiceError).code).toBe('quota_exhausted')
     expect((error as AssessmentServiceError).retryAfterSeconds).toBe(45)
@@ -586,36 +597,43 @@ describe('HttpAssessmentFetch', () => {
 
   it('distinguishes a validation 409 from a conflict 409 by body code', async () => {
     const fetchMock = vi.fn().mockResolvedValueOnce(
-      new Response(JSON.stringify({ code: 'validation_failed', message: 'material is not ready' }), {
-        status: 409,
-      }),
+      new Response(
+        JSON.stringify({ code: 'validation_failed', message: 'material is not ready' }),
+        {
+          status: 409,
+        },
+      ),
     )
     vi.stubGlobal('fetch', fetchMock)
 
     const fetchLike = new HttpAssessmentFetch(async () => null, 'http://intel')
-    const error = await fetchLike.fetchJson('/v1/assessments/generate', {}).catch((err: unknown) => err)
+    const error = await fetchLike
+      .fetchJson('/v1/assessments/generate', {})
+      .catch((err: unknown) => err)
     expect((error as AssessmentServiceError).code).toBe('validation')
     expect((error as AssessmentServiceError).message).toMatch(/not ready/)
     vi.unstubAllGlobals()
 
-    const conflictMock = vi.fn().mockResolvedValueOnce(
-      new Response(JSON.stringify({ code: 'conflict' }), { status: 409 }),
-    )
+    const conflictMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ code: 'conflict' }), { status: 409 }))
     vi.stubGlobal('fetch', conflictMock)
-    const conflictError = await fetchLike.fetchJson('/v1/assessments/generate', {}).catch(
-      (err: unknown) => err,
-    )
+    const conflictError = await fetchLike
+      .fetchJson('/v1/assessments/generate', {})
+      .catch((err: unknown) => err)
     expect((conflictError as AssessmentServiceError).code).toBe('conflict')
     vi.unstubAllGlobals()
   })
 
   it('preserves the service conflict message of a delete double-confirm', async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({ code: 'conflict', message: 'assessment deletion already in progress' }),
-        { status: 409 },
-      ),
-    )
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ code: 'conflict', message: 'assessment deletion already in progress' }),
+          { status: 409 },
+        ),
+      )
     vi.stubGlobal('fetch', fetchMock)
 
     const fetchLike = new HttpAssessmentFetch(async () => null, 'http://intel')
@@ -650,9 +668,7 @@ describe('HttpAssessmentFetch', () => {
     expect((error as AssessmentServiceError).message).toBe('assessment not found')
     expect((error as AssessmentServiceError).requestId).toBe('req-404')
 
-    const fallback = await fetchLike
-      .fetchJson('/v1/assessments/gone')
-      .catch((err: unknown) => err)
+    const fallback = await fetchLike.fetchJson('/v1/assessments/gone').catch((err: unknown) => err)
     expect((fallback as AssessmentServiceError).message).toBe('resource not found')
     expect(fetchMock).toHaveBeenCalledTimes(2)
     vi.unstubAllGlobals()

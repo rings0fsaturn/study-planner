@@ -11,12 +11,7 @@ export function toMaterialKind(kind: MaterialSourceKind): MaterialKind {
 }
 
 export type IngestionState =
-  | 'pending'
-  | 'extracting'
-  | 'chunking'
-  | 'embedding'
-  | 'ready'
-  | 'failed'
+  'pending' | 'extracting' | 'chunking' | 'embedding' | 'ready' | 'failed'
 
 export const INGESTION_STATES: IngestionState[] = [
   'pending',
@@ -128,13 +123,7 @@ export interface MaterialReplaceInput {
 }
 
 export type MaterialServiceErrorCode =
-  | 'unauthorized'
-  | 'not_found'
-  | 'conflict'
-  | 'validation'
-  | 'timeout'
-  | 'network'
-  | 'unknown'
+  'unauthorized' | 'not_found' | 'conflict' | 'validation' | 'timeout' | 'network' | 'unknown'
 
 export class MaterialServiceError extends Error {
   readonly code: MaterialServiceErrorCode
@@ -153,9 +142,7 @@ export function isReady(material: Pick<MaterialRecord, 'ingestionState'>): boole
 }
 
 export function isProcessing(material: Pick<MaterialRecord, 'ingestionState'>): boolean {
-  return (
-    material.ingestionState !== 'ready' && material.ingestionState !== 'failed'
-  )
+  return material.ingestionState !== 'ready' && material.ingestionState !== 'failed'
 }
 
 /** A manual (contentless) material is valid for roadmap planning. */

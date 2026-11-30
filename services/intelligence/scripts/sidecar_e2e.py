@@ -152,9 +152,7 @@ def cmd_preflight(args: argparse.Namespace) -> int:
             "EMBEDDER_URL": os.getenv("EMBEDDER_URL", EMBEDDER_HEALTH_URL),
             "INGESTION_BATCH_SIZE": os.getenv("INGESTION_BATCH_SIZE", "100"),
             "INGESTION_MAX_BATCH_TOKENS": os.getenv("INGESTION_MAX_BATCH_TOKENS", "4000"),
-            "INGESTION_MAX_TOKENS_PER_MINUTE": os.getenv(
-                "INGESTION_MAX_TOKENS_PER_MINUTE", "0"
-            ),
+            "INGESTION_MAX_TOKENS_PER_MINUTE": os.getenv("INGESTION_MAX_TOKENS_PER_MINUTE", "0"),
         },
         "health": health,
         "preflight": {"ok": True, "problems": []},
@@ -404,9 +402,7 @@ def cmd_reembed(args: argparse.Namespace) -> int:
         if nulls:
             problems.append(f"{len(nulls)} NULL vectors remain")
         if len(post_chunks) != len(pre_chunks):
-            problems.append(
-                f"chunk count changed {len(pre_chunks)} -> {len(post_chunks)}"
-            )
+            problems.append(f"chunk count changed {len(pre_chunks)} -> {len(post_chunks)}")
         if problems:
             raise SystemExit(f"REEMBED VERIFICATION FAILED: {'; '.join(problems)}")
         telemetry = client.get(
@@ -502,9 +498,7 @@ def cmd_pdf_run(args: argparse.Namespace) -> int:
     run = run_id()
     material_id = uuid.uuid4().hex
     with _service_client(key) as client:
-        owner_id = args.owner_id or _find_owner(
-            client, base, key, os.getenv("E2E_LIVE_EMAIL")
-        )
+        owner_id = args.owner_id or _find_owner(client, base, key, os.getenv("E2E_LIVE_EMAIL"))
         # 1) Upload the raw PDF (deterministic path; x-upsert per rule 36).
         object_path = f"{owner_id}/{material_id}/{pdf.name}"
         upload = client.post(
@@ -594,11 +588,15 @@ def cmd_pdf_run(args: argparse.Namespace) -> int:
             },
             "telemetry_report_md": report_text,
         }
-        json_path, md_path = save_evidence(run, manifest)
+        _json_path, _md_path = save_evidence(run, manifest)
         # 7) Cleanup (D-07): the PDF material is a throwaway.
         client.delete(f"{base}/rest/v1/materials?id=eq.{material_id}").raise_for_status()
-        client.delete(f"{base}/rest/v1/content_chunks?material_id=eq.{material_id}").raise_for_status()
-        client.delete(f"{base}/rest/v1/ingestion_jobs?material_id=eq.{material_id}").raise_for_status()
+        client.delete(
+            f"{base}/rest/v1/content_chunks?material_id=eq.{material_id}"
+        ).raise_for_status()
+        client.delete(
+            f"{base}/rest/v1/ingestion_jobs?material_id=eq.{material_id}"
+        ).raise_for_status()
         client.delete(
             f"{base}/storage/v1/object/material-raw/{object_path}",
             headers={"apikey": key, "Authorization": f"Bearer {key}"},
@@ -671,9 +669,7 @@ def cmd_guard_probe(args: argparse.Namespace) -> int:
                     break
             time.sleep(5)
         if not job or job.get("status") != "failed":
-            raise SystemExit(
-                f"guard probe did not fail the job: {job} (no auto-retry, D-08)"
-            )
+            raise SystemExit(f"guard probe did not fail the job: {job} (no auto-retry, D-08)")
         problems = []
         if job.get("error_code") != "validation_failed":
             problems.append(f"error_code={job.get('error_code')!r}")

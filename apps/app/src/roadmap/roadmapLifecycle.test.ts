@@ -39,7 +39,9 @@ function roadmapPayload(overrides: Partial<RoadmapCreatedPayload> = {}): Roadmap
   }
 }
 
-function noSlotsRoadmapPayload(overrides: Partial<RoadmapCreatedPayload> = {}): RoadmapCreatedPayload {
+function noSlotsRoadmapPayload(
+  overrides: Partial<RoadmapCreatedPayload> = {},
+): RoadmapCreatedPayload {
   const payload = roadmapPayload({
     materialIds: ['mat-1', 'mat-2'],
     ...overrides,
@@ -48,11 +50,7 @@ function noSlotsRoadmapPayload(overrides: Partial<RoadmapCreatedPayload> = {}): 
   return payload
 }
 
-function event(
-  kind: string,
-  payload: unknown,
-  createdAt: string,
-): Event {
+function event(kind: string, payload: unknown, createdAt: string): Event {
   return { kind, payload: payload as Record<string, unknown>, createdAt }
 }
 

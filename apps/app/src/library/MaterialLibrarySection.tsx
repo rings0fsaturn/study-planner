@@ -17,9 +17,7 @@ export function MaterialLibrarySection({ materialId }: { materialId: string }) {
         Assessments and practice runs
       </h3>
       {loading ? (
-        <p className="t-body-sm library-backlink-loading">
-          Loading assessments…
-        </p>
+        <p className="t-body-sm library-backlink-loading">Loading assessments…</p>
       ) : assessmentRows.length === 0 && runRows.length === 0 ? (
         <p className="t-body-sm">No assessments or practice runs for this material yet.</p>
       ) : (

@@ -1,8 +1,8 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom'
 
 interface AbandonedSessionBannerProps {
-  activeMinutes: number;
-  onDismiss: () => void;
+  activeMinutes: number
+  onDismiss: () => void
 }
 
 export function AbandonedSessionBanner({ activeMinutes, onDismiss }: AbandonedSessionBannerProps) {
@@ -19,9 +19,7 @@ export function AbandonedSessionBanner({ activeMinutes, onDismiss }: AbandonedSe
         <div className="banner-title">We didn't hear back from your session yesterday</div>
         <div className="banner-desc">
           It wasn't logged.
-          {activeMinutes > 0 && (
-            <> You studied ~{activeMinutes} min before we lost you. </>
-          )}
+          {activeMinutes > 0 && <> You studied ~{activeMinutes} min before we lost you. </>}
           <Link to="/log">Log it manually</Link> if you studied.
         </div>
       </div>
@@ -31,5 +29,5 @@ export function AbandonedSessionBanner({ activeMinutes, onDismiss }: AbandonedSe
         </svg>
       </button>
     </div>
-  );
+  )
 }

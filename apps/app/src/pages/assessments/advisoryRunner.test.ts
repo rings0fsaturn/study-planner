@@ -87,9 +87,7 @@ describe('runAdvisoryTests', () => {
     ])
     expect(results[0].passed).toBe(true)
 
-    const crlf = await run('print(6)\r\n', [
-      { name: 'crlf', stdin: '', expectedOutput: '6\n' },
-    ])
+    const crlf = await run('print(6)\r\n', [{ name: 'crlf', stdin: '', expectedOutput: '6\n' }])
     expect(crlf[0].passed).toBe(true)
   })
 

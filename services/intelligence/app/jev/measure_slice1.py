@@ -84,7 +84,7 @@ def summarize_suitability(
     verdicts = [_verdict_suitability(c, approve_at, block_at) for c in scored]
     predicted = [v == "not_derivable" for v in verdicts]
     actual = [str(c.get("label") or "") == "not_derivable" for c in scored]
-    tp = sum(p and a for p, a in zip(predicted, actual))
+    tp = sum(p and a for p, a in zip(predicted, actual, strict=False))
     return {
         "approve_at": approve_at,
         "block_at": block_at,
@@ -112,7 +112,7 @@ def summarize_citation(
     routed = [_verdict_citation(c, stands_at) for c in scored]
     predicted = [v in _CITATION_REJECTS and stands for v, stands in routed]
     actual = [str(c.get("label") or "") in _CITATION_REJECTS for c in scored]
-    tp = sum(p and a for p, a in zip(predicted, actual))
+    tp = sum(p and a for p, a in zip(predicted, actual, strict=False))
     return {
         "stands_at": stands_at,
         "n": len(calls),

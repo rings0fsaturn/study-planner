@@ -207,8 +207,7 @@ WRITTEN_ATTEMPT = {
 def _ok_response(*scores: float) -> NormalizedGenerationResponse:
     payload = {
         "criteria": [
-            {"score": score, "feedback": f"criterion {index}"}
-            for index, score in enumerate(scores)
+            {"score": score, "feedback": f"criterion {index}"} for index, score in enumerate(scores)
         ],
         "explanation": "You named both estimates; the mechanism is implied.",
     }
@@ -350,9 +349,7 @@ def test_retryable_provider_failure_redelivers_without_consuming_the_attempt(
 ) -> None:
     repo = FakeGradingRepo(WRITTEN_ATTEMPT, WRITTEN_QUESTION)
     queue = FakeQueue([_message("attempt-written-01")])
-    adapter = FakeRubricAdapter(
-        _failure_response(outcome, code, True, retry_after=retry_after)
-    )
+    adapter = FakeRubricAdapter(_failure_response(outcome, code, True, retry_after=retry_after))
     _written_worker(repo, adapter, queue).run_once()
 
     assert repo.finished == []
@@ -371,9 +368,7 @@ def test_retryable_provider_failure_redelivers_without_consuming_the_attempt(
         ("provider_error", "provider_error"),
     ],
 )
-def test_non_retryable_provider_failure_fails_the_attempt_closed(
-    outcome: str, code: str
-) -> None:
+def test_non_retryable_provider_failure_fails_the_attempt_closed(outcome: str, code: str) -> None:
     repo = FakeGradingRepo(WRITTEN_ATTEMPT, WRITTEN_QUESTION)
     queue = FakeQueue([_message("attempt-written-01")])
     adapter = FakeRubricAdapter(_failure_response(outcome, code, False))

@@ -62,9 +62,11 @@ def format_failures(candidate: dict, blueprint: GenerationBlueprint) -> list[str
     if not isinstance(difficulty, int) or difficulty != blueprint.difficulty:
         failures.append("difficulty_mismatch")
     skill_tags = candidate.get("skillTags")
-    if not isinstance(skill_tags, list) or not skill_tags:
-        failures.append("skillTags_invalid")
-    elif not all(isinstance(tag, str) and tag.strip() for tag in skill_tags):
+    if (
+        not isinstance(skill_tags, list)
+        or not skill_tags
+        or not all(isinstance(tag, str) and tag.strip() for tag in skill_tags)
+    ):
         failures.append("skillTags_invalid")
     return failures
 
@@ -120,9 +122,11 @@ def written_format_failures(candidate: dict, blueprint: GenerationBlueprint) -> 
     if not isinstance(difficulty, int) or difficulty != blueprint.difficulty:
         failures.append("difficulty_mismatch")
     skill_tags = candidate.get("skillTags")
-    if not isinstance(skill_tags, list) or not skill_tags:
-        failures.append("skillTags_invalid")
-    elif not all(isinstance(tag, str) and tag.strip() for tag in skill_tags):
+    if (
+        not isinstance(skill_tags, list)
+        or not skill_tags
+        or not all(isinstance(tag, str) and tag.strip() for tag in skill_tags)
+    ):
         failures.append("skillTags_invalid")
     failures.extend(_rubric_failures(candidate.get("rubric")))
     reference = candidate.get("referenceAnswer")
@@ -288,9 +292,11 @@ def coding_format_failures(candidate: dict, blueprint: GenerationBlueprint) -> l
     if not isinstance(difficulty, int) or difficulty != blueprint.difficulty:
         failures.append("difficulty_mismatch")
     skill_tags = candidate.get("skillTags")
-    if not isinstance(skill_tags, list) or not skill_tags:
-        failures.append("skillTags_invalid")
-    elif not all(isinstance(tag, str) and tag.strip() for tag in skill_tags):
+    if (
+        not isinstance(skill_tags, list)
+        or not skill_tags
+        or not all(isinstance(tag, str) and tag.strip() for tag in skill_tags)
+    ):
         failures.append("skillTags_invalid")
     subtype = candidate.get("subtype")
     if subtype not in CODING_SUBTYPES:

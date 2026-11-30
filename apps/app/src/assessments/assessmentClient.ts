@@ -81,9 +81,7 @@ function retryAfterSeconds(response: Response): number | undefined {
 }
 
 function isAbortError(err: unknown): boolean {
-  return Boolean(
-    err && typeof err === 'object' && 'name' in err && err.name === 'AbortError',
-  )
+  return Boolean(err && typeof err === 'object' && 'name' in err && err.name === 'AbortError')
 }
 
 async function errorBody(response: Response): Promise<{ code?: string; message?: string }> {
@@ -98,10 +96,7 @@ async function errorBody(response: Response): Promise<{ code?: string; message?:
   }
 }
 
-export function normalizeAssessmentError(
-  err: unknown,
-  requestId?: string,
-): AssessmentServiceError {
+export function normalizeAssessmentError(err: unknown, requestId?: string): AssessmentServiceError {
   if (err instanceof AssessmentServiceError) {
     return err.requestId || !requestId
       ? err
@@ -114,15 +109,39 @@ export function normalizeAssessmentError(
         )
   }
   if (err instanceof TypeError) {
-    return new AssessmentServiceError('network', 'assessment request failed', true, undefined, requestId)
+    return new AssessmentServiceError(
+      'network',
+      'assessment request failed',
+      true,
+      undefined,
+      requestId,
+    )
   }
   if (isAbortError(err)) {
-    return new AssessmentServiceError('timeout', 'assessment request timed out', true, undefined, requestId)
+    return new AssessmentServiceError(
+      'timeout',
+      'assessment request timed out',
+      true,
+      undefined,
+      requestId,
+    )
   }
   if (err instanceof Error) {
-    return new AssessmentServiceError('unknown', err.message || 'assessment request failed', false, undefined, requestId)
+    return new AssessmentServiceError(
+      'unknown',
+      err.message || 'assessment request failed',
+      false,
+      undefined,
+      requestId,
+    )
   }
-  return new AssessmentServiceError('unknown', 'assessment request failed', false, undefined, requestId)
+  return new AssessmentServiceError(
+    'unknown',
+    'assessment request failed',
+    false,
+    undefined,
+    requestId,
+  )
 }
 
 /**
@@ -132,16 +151,15 @@ export function normalizeAssessmentError(
 export class HttpAssessmentFetch implements AssessmentFetchLike {
   constructor(
     private readonly tokenProvider: () => Promise<string | null>,
-    private readonly baseUrl: string =
-      import.meta.env.VITE_INTELLIGENCE_URL ?? 'http://localhost:8000',
+    private readonly baseUrl: string = (import.meta.env as { VITE_INTELLIGENCE_URL?: string })
+      .VITE_INTELLIGENCE_URL ?? 'http://localhost:8000',
   ) {}
 
   async fetchJson(path: string, init: RequestInit = {}): Promise<unknown> {
     // One id per logical call (POST callers mint it; GETs get one here),
     // reused across retry attempts so backend lines join.
     const requestId =
-      (init.headers as Record<string, string> | undefined)?.['X-Request-ID'] ??
-      crypto.randomUUID()
+      (init.headers as Record<string, string> | undefined)?.['X-Request-ID'] ?? crypto.randomUUID()
     // ponytail: POST callers pass their own X-Request-ID + Idempotency-Key;
     // fetchJson only fills the header for callers that did not (GETs).
     let lastError: unknown
@@ -161,7 +179,13 @@ export class HttpAssessmentFetch implements AssessmentFetchLike {
           signal: controller.signal,
         })
         if (response.status === 401) {
-          throw new AssessmentServiceError('unauthorized', 'not signed in', false, undefined, requestId)
+          throw new AssessmentServiceError(
+            'unauthorized',
+            'not signed in',
+            false,
+            undefined,
+            requestId,
+          )
         }
         if (response.status === 404) {
           // 404 is a resolved "gone" for every resource this client reads
@@ -313,17 +337,12 @@ export class AssessmentClient implements AssessmentClientLike {
     questionId: string,
     input: AttemptSubmitInput,
   ): Promise<AttemptCreated> {
-    return this.post(
-      `/v1/assessments/${assessmentId}/questions/${questionId}/attempts`,
-      input,
-    )
+    return this.post(`/v1/assessments/${assessmentId}/questions/${questionId}/attempts`, input)
   }
 
   listAssessmentAttempts(assessmentId: string): Promise<AttemptRecord[]> {
     return this.run(async () => {
-      const payload = await this.fetchLike.fetchJson(
-        `/v1/assessments/${assessmentId}/attempts`,
-      )
+      const payload = await this.fetchLike.fetchJson(`/v1/assessments/${assessmentId}/attempts`)
       return payload as AttemptRecord[]
     })
   }
@@ -348,7 +367,12 @@ export class AssessmentClient implements AssessmentClientLike {
       const params = new URLSearchParams()
       if (materialId) params.set('materialId', materialId)
       if (skillTag) params.set('skillTag', skillTag)
-      if (typeof currentBand === 'number' && Number.isInteger(currentBand) && currentBand >= 1 && currentBand <= 5) {
+      if (
+        typeof currentBand === 'number' &&
+        Number.isInteger(currentBand) &&
+        currentBand >= 1 &&
+        currentBand <= 5
+      ) {
         params.set('currentBand', String(currentBand))
       }
       const query = params.toString()
@@ -360,7 +384,13 @@ export class AssessmentClient implements AssessmentClientLike {
         { headers: { 'X-Request-ID': requestId } },
       )
       if (!Array.isArray(payload)) {
-        throw new AssessmentServiceError('service', 'malformed recommendations', false, undefined, requestId)
+        throw new AssessmentServiceError(
+          'service',
+          'malformed recommendations',
+          false,
+          undefined,
+          requestId,
+        )
       }
       return payload as AdaptiveRecommendation[]
     })

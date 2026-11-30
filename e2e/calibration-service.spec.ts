@@ -39,7 +39,7 @@ function futureDateInputValue(daysFromNow: number): string {
 test.describe('Home calibration service path', () => {
   test.beforeEach(() => {
     if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-      test.skip()
+      test.skip(true, 'SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not set')
     }
   })
 
@@ -97,7 +97,9 @@ test.describe('Home calibration service path', () => {
 
       await page.locator('.onboarding-add-manually-btn').click()
       const material = page.locator('.material-row').last()
-      await material.locator('input[type="text"][placeholder="Material title"]').fill('Calibration Material')
+      await material
+        .locator('input[type="text"][placeholder="Material title"]')
+        .fill('Calibration Material')
       await material.locator('input[type="number"]').fill('120')
       await page.locator('.onboarding-form-build-btn').click()
       await page.locator('.schedule-card').waitFor({ state: 'visible' })
@@ -112,9 +114,7 @@ test.describe('Home calibration service path', () => {
     }
 
     await expect(page.getByText(/Good/)).toBeVisible()
-    await expect
-      .poll(() => calibrationRequests.length)
-      .toBeGreaterThan(0)
+    await expect.poll(() => calibrationRequests.length).toBeGreaterThan(0)
 
     const request = calibrationRequests[calibrationRequests.length - 1] as {
       nextContext?: {

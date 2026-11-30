@@ -17,9 +17,7 @@ from app.rerank import RerankerClient
 
 def _handler(status: int = 200, body: dict | None = None) -> httpx.MockTransport:
     payload = body if body is not None else {"indices": [2, 0, 1]}
-    return httpx.MockTransport(
-        lambda request: httpx.Response(status, json=payload)
-    )
+    return httpx.MockTransport(lambda request: httpx.Response(status, json=payload))
 
 
 def _client(transport: httpx.MockTransport) -> RerankerClient:

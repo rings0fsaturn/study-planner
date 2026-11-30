@@ -1,52 +1,52 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ROLE_TO_LABEL } from '@study-tracker/roadmap-engine';
-import type { SessionSlotData } from './types';
-import type { SessionMaterialOption } from './sessionPlanning';
-import { withSelectedMaterial } from './sessionPlanning';
-import { SessionDial } from './SessionDial';
+import { useEffect, useMemo, useState } from 'react'
+import { ROLE_TO_LABEL } from '@study-tracker/roadmap-engine'
+import type { SessionSlotData } from './types'
+import type { SessionMaterialOption } from './sessionPlanning'
+import { withSelectedMaterial } from './sessionPlanning'
+import { SessionDial } from './SessionDial'
 
 interface PreSessionSetupProps {
-  initialSlotData?: SessionSlotData;
-  materials: SessionMaterialOption[];
-  onStart: (slotData: SessionSlotData) => void | Promise<void>;
-  onCancel: () => void;
+  initialSlotData?: SessionSlotData
+  materials: SessionMaterialOption[]
+  onStart: (slotData: SessionSlotData) => void | Promise<void>
+  onCancel: () => void
   /** Today's daily study budget in minutes (hoursPerDay × 60). */
-  dailyCapacityMinutes?: number;
+  dailyCapacityMinutes?: number
   /** Minutes already logged today; the soft cap is capacity − done (D5). */
-  minutesDoneToday?: number;
+  minutesDoneToday?: number
   /** Recommended planned length (already clamped to the cap). */
-  recommendedMinutes?: number;
+  recommendedMinutes?: number
 }
 
 function formatMinutes(minutes: number): string {
-  const mm = Math.max(0, Math.round(minutes));
-  if (mm < 60) return `${mm} min`;
-  const hours = Math.floor(mm / 60);
-  const rest = mm % 60;
-  return rest === 0 ? `${hours} hr` : `${hours} hr ${rest} min`;
+  const mm = Math.max(0, Math.round(minutes))
+  if (mm < 60) return `${mm} min`
+  const hours = Math.floor(mm / 60)
+  const rest = mm % 60
+  return rest === 0 ? `${hours} hr` : `${hours} hr ${rest} min`
 }
 
 /** Compact duration matching the mock's rec-line ("1h", "2h", "1h 30m"). */
 function compactDuration(minutes: number): string {
-  const mm = Math.max(0, Math.round(minutes));
-  const h = Math.floor(mm / 60);
-  const r = mm % 60;
-  if (h === 0) return `${r}m`;
-  return r === 0 ? `${h}h` : `${h}h ${r}m`;
+  const mm = Math.max(0, Math.round(minutes))
+  const h = Math.floor(mm / 60)
+  const r = mm % 60
+  if (h === 0) return `${r}m`
+  return r === 0 ? `${h}h` : `${h}h ${r}m`
 }
 
 function iconFor(kind: SessionMaterialOption['kind']): string {
-  if (kind === 'youtube') return 'YT';
-  if (kind === 'article') return 'AR';
-  if (kind === 'file') return 'PDF';
-  return 'NB';
+  if (kind === 'youtube') return 'YT'
+  if (kind === 'article') return 'AR'
+  if (kind === 'file') return 'PDF'
+  return 'NB'
 }
 
 function kindLabel(kind: SessionMaterialOption['kind']): string {
-  if (kind === 'youtube') return 'YouTube';
-  if (kind === 'article') return 'Article';
-  if (kind === 'file') return 'PDF file';
-  return 'Manual';
+  if (kind === 'youtube') return 'YouTube'
+  if (kind === 'article') return 'Article'
+  if (kind === 'file') return 'PDF file'
+  return 'Manual'
 }
 
 export function PreSessionSetup({
@@ -60,34 +60,35 @@ export function PreSessionSetup({
 }: PreSessionSetupProps) {
   const [selectedMaterialId, setSelectedMaterialId] = useState(
     initialSlotData?.materialId ?? materials[0]?.materialId ?? '',
-  );
-  const [plannedMinutes, setPlannedMinutes] = useState(initialSlotData?.plannedMinutes ?? 50);
-  const [pickerOpen, setPickerOpen] = useState(false);
+  )
+  const [plannedMinutes, setPlannedMinutes] = useState(initialSlotData?.plannedMinutes ?? 50)
+  const [pickerOpen, setPickerOpen] = useState(false)
 
   useEffect(() => {
-    if (initialSlotData?.materialId) setSelectedMaterialId(initialSlotData.materialId);
-    if (initialSlotData?.plannedMinutes) setPlannedMinutes(initialSlotData.plannedMinutes);
-  }, [initialSlotData]);
+    if (initialSlotData?.materialId) setSelectedMaterialId(initialSlotData.materialId)
+    if (initialSlotData?.plannedMinutes) setPlannedMinutes(initialSlotData.plannedMinutes)
+  }, [initialSlotData])
 
   const selectedMaterial = useMemo(
     () => materials.find((material) => material.materialId === selectedMaterialId) ?? materials[0],
     [materials, selectedMaterialId],
-  );
+  )
 
   // Fall back to a 2h budget when capacity is unknown so the dial still scales.
-  const budgetMinutes = dailyCapacityMinutes && dailyCapacityMinutes > 0 ? dailyCapacityMinutes : 120;
-  const capMinutes = Math.max(0, budgetMinutes - minutesDoneToday);
-  const recommended = recommendedMinutes ?? initialSlotData?.plannedMinutes ?? 50;
-  const startDisabled = !initialSlotData || !selectedMaterial;
+  const budgetMinutes =
+    dailyCapacityMinutes && dailyCapacityMinutes > 0 ? dailyCapacityMinutes : 120
+  const capMinutes = Math.max(0, budgetMinutes - minutesDoneToday)
+  const recommended = recommendedMinutes ?? initialSlotData?.plannedMinutes ?? 50
+  const startDisabled = !initialSlotData || !selectedMaterial
 
   const handleStart = async () => {
-    if (!initialSlotData || !selectedMaterial) return;
+    if (!initialSlotData || !selectedMaterial) return
     await onStart({
       ...withSelectedMaterial(initialSlotData, selectedMaterial),
       plannedMinutes,
       plannedSessionMinutes: plannedMinutes,
-    });
-  };
+    })
+  }
 
   if (!initialSlotData || !selectedMaterial) {
     return (
@@ -97,11 +98,13 @@ export function PreSessionSetup({
           <div className="session-title">Pick something to study</div>
           <div className="session-subtitle">Your material directory is empty for this roadmap.</div>
           <div className="session-actions">
-            <button className="btn btn-secondary" onClick={onCancel}>Back home</button>
+            <button className="btn btn-secondary" onClick={onCancel}>
+              Back home
+            </button>
           </div>
         </div>
       </div>
-    );
+    )
   }
 
   return (
@@ -113,7 +116,10 @@ export function PreSessionSetup({
         </div>
         <div className="session-title">{selectedMaterial.title}</div>
         <div className="session-subtitle">
-          Suggested for today · {kindLabel(selectedMaterial.kind)} · est ~{formatMinutes(selectedMaterial.remainingEstimatedMinutes || selectedMaterial.estimatedMinutes)}
+          Suggested for today · {kindLabel(selectedMaterial.kind)} · est ~
+          {formatMinutes(
+            selectedMaterial.remainingEstimatedMinutes || selectedMaterial.estimatedMinutes,
+          )}
         </div>
 
         <div className="material-strip session-setup-strip">
@@ -121,10 +127,14 @@ export function PreSessionSetup({
           <div className="material-strip-body">
             <div className="material-strip-title">{selectedMaterial.title}</div>
             <div className="material-strip-meta">
-              {selectedMaterial.kind.toUpperCase()} · {selectedMaterial.started ? 'in progress' : 'not started'}
+              {selectedMaterial.kind.toUpperCase()} ·{' '}
+              {selectedMaterial.started ? 'in progress' : 'not started'}
             </div>
           </div>
-          <button className="btn btn-secondary btn-sm session-setup-change" onClick={() => setPickerOpen(true)}>
+          <button
+            className="btn btn-secondary btn-sm session-setup-change"
+            onClick={() => setPickerOpen(true)}
+          >
             Change
           </button>
         </div>
@@ -143,7 +153,11 @@ export function PreSessionSetup({
         />
 
         <div className="session-actions">
-          <button className="btn btn-accent" onClick={() => void handleStart()} disabled={startDisabled}>
+          <button
+            className="btn btn-accent"
+            onClick={() => void handleStart()}
+            disabled={startDisabled}
+          >
             Start session
           </button>
           <button className="btn btn-secondary" onClick={() => setPickerOpen(true)}>
@@ -153,8 +167,19 @@ export function PreSessionSetup({
       </div>
 
       {pickerOpen && (
-        <div className="modal-overlay" role="dialog" aria-modal="true" aria-label="Choose material" onClick={() => setPickerOpen(false)}>
-          <div className="modal-card session-material-picker" onClick={(event) => event.stopPropagation()}>
+        <div
+          className="modal-overlay"
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setPickerOpen(false)
+          }}
+        >
+          <div
+            className="modal-card session-material-picker"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Choose material"
+          >
             <div className="modal-eyebrow">Choose material</div>
             <div className="modal-title">What do you want to study?</div>
             <div className="chooser">
@@ -169,19 +194,24 @@ export function PreSessionSetup({
                   <span className="material-strip-body">
                     <span className="material-strip-title">{material.title}</span>
                     <span className="material-strip-meta">
-                      {ROLE_TO_LABEL[material.role]} · {material.done ? 'done' : material.started ? 'in progress' : 'not started'}
+                      {ROLE_TO_LABEL[material.role]} ·{' '}
+                      {material.done ? 'done' : material.started ? 'in progress' : 'not started'}
                     </span>
                   </span>
                 </button>
               ))}
             </div>
             <div className="session-picker-actions">
-              <button className="btn btn-secondary btn-sm" onClick={() => setPickerOpen(false)}>Cancel</button>
-              <button className="btn btn-primary btn-sm" onClick={() => setPickerOpen(false)}>Use this material</button>
+              <button className="btn btn-secondary btn-sm" onClick={() => setPickerOpen(false)}>
+                Cancel
+              </button>
+              <button className="btn btn-primary btn-sm" onClick={() => setPickerOpen(false)}>
+                Use this material
+              </button>
             </div>
           </div>
         </div>
       )}
     </div>
-  );
+  )
 }

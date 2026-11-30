@@ -16,11 +16,15 @@ interface MaterialsContextValue {
 const MaterialsContext = createContext<MaterialsContextValue | null>(null)
 
 function defaultClient(): MaterialClient {
+  // The real client satisfies these narrow surfaces, but checking it structurally exceeds
+  // TypeScript's instantiation depth (TS2589), so it crosses the boundary untyped.
+  const client: unknown = supabase
+  const storage: unknown = supabase.storage
   return new MaterialClient(
-    supabase as unknown as MaterialTableLike,
-    supabase.storage as unknown as MaterialStorageLike,
-    supabase as unknown as MaterialRpcLike,
-    supabase as unknown as MaterialAuthLike,
+    client as MaterialTableLike,
+    storage as MaterialStorageLike,
+    client as MaterialRpcLike,
+    client as MaterialAuthLike,
   )
 }
 
@@ -30,10 +34,7 @@ interface MaterialsProviderProps {
 }
 
 export function MaterialsProvider({ children, client }: MaterialsProviderProps) {
-  const value = useMemo(
-    () => ({ client: client ?? defaultClient() }),
-    [client],
-  )
+  const value = useMemo(() => ({ client: client ?? defaultClient() }), [client])
   return <MaterialsContext.Provider value={value}>{children}</MaterialsContext.Provider>
 }
 

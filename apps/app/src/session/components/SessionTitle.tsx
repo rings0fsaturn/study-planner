@@ -1,7 +1,7 @@
 interface SessionTitleProps {
-  title: string;
+  title: string
 }
 
 export function SessionTitle({ title }: SessionTitleProps) {
-  return <div className="session-title">{title}</div>;
+  return <div className="session-title">{title}</div>
 }
