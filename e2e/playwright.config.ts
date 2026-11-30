@@ -4,7 +4,10 @@ import { defineConfig, devices } from '@playwright/test'
 
 // The service specs need the full stack. The smoke only renders static pages,
 // so it starts Vite alone and stays runnable on hosts without Docker.
-const appServerCommand = process.env.E2E_APP_SERVER === 'vite' ? 'pnpm dev:app' : 'pnpm dev:full'
+const appServerCommand =
+  process.env.E2E_APP_SERVER === 'vite'
+    ? 'pnpm --filter @study-tracker/app exec vite'
+    : 'pnpm dev:full'
 
 export default defineConfig({
   testDir: '.',

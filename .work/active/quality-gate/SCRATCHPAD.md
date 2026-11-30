@@ -27,3 +27,6 @@ _state.md: active/quality-gate/state.md · Updated: 2026-11-30T09:00_
 - 08:50 EDIT   smoke starts Vite via `E2E_APP_SERVER=vite`; mutation floor 64, low 70, high 80.
 - 08:55 EDIT   added coverage steps for progress, roadmap, and the service; wired push, PR, schedule, and Sonar into `verify.yml`.
 - 09:00 DONE   full nightly tier 23/23 in 155.5 s; mutation 64.96%; audit clean.
+- 09:10 FOUND  first CI run failed on setup, not logic: `uv sync` skipped workspace packages, the smoke started `dev:app` which needs PDF assets, and the app suite ran twice.
+- 09:15 EDIT   `uv sync --all-packages`, Vite-only smoke command, duplicate nightly runs removed, evidence upload added.
+- 09:20 DONE   nightly tier 20/20 in 112.9 s after removing the duplicate suites.

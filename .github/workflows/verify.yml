@@ -37,7 +37,7 @@ jobs:
         with:
           enable-cache: true
       - run: pnpm install --frozen-lockfile
-      - run: uv sync --frozen
+      - run: uv sync --frozen --all-packages
       - name: Write app env for the smoke
         if: env.TIER == 'nightly'
         env:
@@ -47,6 +47,12 @@ jobs:
           printf 'SUPABASE_URL=%s\nSUPABASE_PUBLISHABLE_KEY=%s\n' "$SUPABASE_URL" "$SUPABASE_PUBLISHABLE_KEY" > apps/app/.env.local
       - name: Verify
         run: pnpm verify --tier="$TIER"
+      - name: Upload verify evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-evidence
+          path: .dev/verify/latest.json
       - name: SonarQube scan
         if: env.TIER == 'nightly'
         uses: SonarSource/sonarqube-scan-action@v8

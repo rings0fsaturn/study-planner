@@ -1,6 +1,6 @@
 # quality-gate
 
-**Status:** implemented 2026-11-30; push and nightly green locally; first CI run pending.
+**Status:** implemented 2026-11-30; push and nightly green locally; the first CI run exposed two setup gaps that are now fixed and re-running.
 **Goal:** agent-written code cannot reach a commit or a nightly run without passing format, lint, types, architecture, no-suppression, unit, coverage, mutation, audit, and smoke checks.
 
 ## What runs
@@ -31,7 +31,7 @@ The nightly job writes the app env from repository secrets, then runs the SonarQ
 
 - commit tier: 11 passed in 63.6 s.
 - push tier: 15 passed in 83.1 s.
-- nightly tier: 23 passed in 155.5 s.
+- nightly tier: 20 passed in 112.9 s.
 - Stryker on `packages/progress`: 64.96% (1,018 killed, 20 timed out, 524 survived, 36 no coverage).
 - Production audit: no known vulnerabilities.
 - Smoke: 10 tests in 11.6 s against Vite and marketing.

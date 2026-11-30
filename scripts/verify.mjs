@@ -76,7 +76,7 @@ const STEPS = [
   },
   {
     id: 'test:engines',
-    tiers: ['commit', 'push', 'nightly'],
+    tiers: ['commit', 'push'],
     cmd: 'pnpm',
     args: [
       '--filter',
@@ -88,7 +88,7 @@ const STEPS = [
   },
   {
     id: 'test:app',
-    tiers: ['commit', 'push', 'nightly'],
+    tiers: ['commit', 'push'],
     cmd: 'pnpm',
     args: ['--filter', 'app', 'test', '--pool=forks'],
   },
@@ -106,7 +106,7 @@ const STEPS = [
   },
   {
     id: 'test:service',
-    tiers: ['push', 'nightly'],
+    tiers: ['push'],
     cmd: 'uv',
     args: ['run', 'pytest', 'services/intelligence/tests', '-q'],
   },
