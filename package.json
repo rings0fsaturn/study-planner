@@ -24,6 +24,8 @@
     "hooks:install": "git config core.hooksPath .githooks"
   },
   "devDependencies": {
+    "@emnapi/core": "1.11.3",
+    "@emnapi/runtime": "1.11.3",
     "@playwright/test": "^1.42.0",
     "@stryker-mutator/core": "^8.7.1",
     "@stryker-mutator/vitest-runner": "^8.7.1",
@@ -51,5 +53,10 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.105.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "ws": "8.23.1"
+    }
   }
 }
