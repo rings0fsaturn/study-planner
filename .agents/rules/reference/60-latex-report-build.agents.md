@@ -5,7 +5,7 @@ description: Compile and inspect dissertation reports with the repository's Tiny
 
 # LaTeX Report Build
 
-Identify the active report and read its local decisions, chapter structure, and [`college/mydeliverables/REPORT_WRITING_GUIDE.md`](../../college/mydeliverables/REPORT_WRITING_GUIDE.md) before editing.
+Identify the active report and read its local decisions, chapter structure, and [`college/mydeliverables/REPORT_WRITING_GUIDE.md`](../../../college/mydeliverables/REPORT_WRITING_GUIDE.md) before editing.
 Do not assume every review report has the same monolithic or modular layout.
 
 TinyTeX is installed outside the default shell path.

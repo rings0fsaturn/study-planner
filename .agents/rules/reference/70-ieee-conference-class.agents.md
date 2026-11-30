@@ -5,7 +5,7 @@ description: Keep the journal paper compliant with the repository's IEEEtran con
 
 # IEEE Conference Class
 
-Use the local [`IEEEtran_HOWTO.pdf`](../../college/mydeliverables/3rd-Review/journal/IEEEtran_HOWTO.pdf), [`IEEEtran.cls`](../../college/mydeliverables/3rd-Review/journal/IEEEtran.cls), and conference template as the format authority.
+Use the local [`IEEEtran_HOWTO.pdf`](../../../college/mydeliverables/3rd-Review/journal/IEEEtran_HOWTO.pdf), [`IEEEtran.cls`](../../../college/mydeliverables/3rd-Review/journal/IEEEtran.cls), and conference template as the format authority.
 Use this canonical class declaration unless the target venue explicitly requires another option:
 
 ```latex

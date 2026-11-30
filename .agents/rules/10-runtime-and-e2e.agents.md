@@ -8,7 +8,7 @@ description: Use the managed full-app lifecycle and the repository Playwright co
 Use `./full-app` for runtime work that touches the React app, authenticated routes, the Intelligence Service, or generation/ingestion jobs.
 The `full` profile starts the GPU sidecar (:8200), the Piston sandbox (:2000), the service, the React app, and the ingestion/generation/grading worker, while `all` also starts the marketing site.
 The worker is portless: `./full-app status full` reports it as `health=running` and its log is `.dev/full-app/logs/worker.log`.
-`./full-app` starts, stops, and health-checks the sidecar and Piston as Compose dependencies (rule 51), so all five dependencies move together.
+`./full-app` starts, stops, and health-checks the sidecar and Piston as Compose dependencies (see [`reference/51-docker-runtime.agents.md`](reference/51-docker-runtime.agents.md)), so all five dependencies move together.
 `./full-app logs sidecar|piston` delegates to `docker compose logs`.
 Coding generation and grading need Piston on `:2000`; embedding-dependent stages need the sidecar on `:8200`.
 

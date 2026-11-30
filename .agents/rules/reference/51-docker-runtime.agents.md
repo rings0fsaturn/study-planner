@@ -37,7 +37,7 @@ Invoke that binary directly for `compose up`, `ps`, `logs`, and `images`, and do
 not read the missing Linux client as a broken stack or as a reason to skip
 containerized verification.
 Published container ports are reachable from this distro on `127.0.0.1`, so a
-host-run service keeps using `http://localhost:<port>` URLs (rule 54's sidecar on
+host-run service keeps using `http://localhost:<port>` URLs (see [`54-gpu-inference-sidecar.agents.md`](54-gpu-inference-sidecar.agents.md) for the sidecar on
 `:8200` and the Piston sandbox on `:2000` both behave this way).
 
 Use public registries for all base images by default.

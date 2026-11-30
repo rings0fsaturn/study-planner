@@ -48,7 +48,7 @@ Request caps: at most 100 passages (`MAX_PAIRS`) and 8192 chars per passage
 GPU latency measured on the RX 9070 XT: ~325 ms per 50-pair request at batch 8
 (~126x over CPU), so the typed client's 30 s timeout is ample.
 The typed client lives in `services/intelligence/app/rerank.py`, normalizes
-errors per rule 22, and defaults `RERANKER_URL` to `http://localhost:8200`.
+errors per [`22-fetch-error-normalization.agents.md`](../22-fetch-error-normalization.agents.md), and defaults `RERANKER_URL` to `http://localhost:8200`.
 The root compose stack has no reranker service anymore; a containerized caller
 must point `RERANKER_URL` at the GPU host (for example
 `http://host.docker.internal:8200`).
@@ -124,36 +124,15 @@ back to CPU.
 
 ## Idle CPU on WSL2 (known upstream bug)
 
-The container burns about two full CPU cores (~200%) for the whole lifetime of
-the GPU context, even with zero `/embed` or `/rerank` traffic, under WSL2 DXG.
-This is upstream ROCm bug `ROCm/librocdxg#60`, not an app fault.
-WSL2 DXG cannot deliver GPU interrupts, so ROCr's `AsyncEventsLoop` threads
-(`rocr::core::Runtime::AsyncEventsLoop` in `libhsa-runtime64.so.1`) fall into a
-no-sleep polling loop.
-OpenMP env vars such as `OMP_WAIT_POLICY=PASSIVE` and `OMP_NUM_THREADS` do not
-stop it; they only bound the intra-op pool.
-`HSA_TOOLS_DISABLE_REGISTER=1` does not stop it either; that workaround targets
-a different (`InterruptSignal::WaitRelaxed`, ROCm 10-only) spin class.
-The upstream fix (`ROCm/rocm-systems#7898`, escalating backoff in the polling
-loop, measured 182% down to 1%) was merged 2026-08-18 but is not in any release
-as of 2026-10-01: ROCm 7.14.0 predates it and 7.14.1 still lacks it
-(`ROCm/rocm-systems#12674`).
-This checkout's `rocm7.14` build (`ROCR 1.21.0-local-build-2b22ab01`) was
-verified unfixed 2026-10-10 (no `PollNap` symbols, 196% idle, two threads at
-99.9% with `wchan=0`).
-Contain it with the compose `deploy.resources.limits.cpus` cap already present
-in `services/embedder/docker-compose.yml` (currently 4 cores: the two spin
-threads plus headroom for real tokenization work) plus the `nice -n 19` in the
-Dockerfile `CMD` (spinners yield to co-tenants; GPU-bound inference throughput
-is unaffected).
-Verify the cap with `docker inspect <id> --format '{{.HostConfig.NanoCpus}}'`.
-Verify fix presence in any candidate image with
-`strings /opt/rocm/lib/libhsa-runtime64.so.1 | grep PollNap` (present means the
-`#7898` backoff is compiled in); when a release carries it, re-pin `ROCM_IMAGE`
-and drop the `nice` wrapper.
-Inference stays GPU-bound, so neither containment changes throughput.
-Do not chase env-var workarounds for the spin; the defect is in the bundled
-runtime.
+The container burns about two full CPU cores for the whole lifetime of the GPU context, even with zero `/embed` or `/rerank` traffic.
+This is upstream ROCm bug `ROCm/librocdxg#60`, not an app fault: WSL2 DXG cannot deliver GPU interrupts, so ROCr's `AsyncEventsLoop` threads in `libhsa-runtime64.so.1` fall into a no-sleep polling loop.
+Do not chase env-var workarounds (`OMP_WAIT_POLICY`, `OMP_NUM_THREADS`, `HSA_TOOLS_DISABLE_REGISTER`); the defect is in the bundled runtime.
+The upstream fix (`ROCm/rocm-systems#7898`) is merged but unreleased, so this image still spins.
+Contain it with the compose `deploy.resources.limits.cpus` cap in `services/embedder/docker-compose.yml` (4 cores: two spin threads plus tokenization headroom) and the `nice -n 19` in the Dockerfile `CMD`.
+Neither changes inference throughput, because inference stays GPU-bound.
+
+Check the cap with `docker inspect <id> --format '{{.HostConfig.NanoCpus}}'`.
+Check fix presence in a candidate image with `strings /opt/rocm/lib/libhsa-runtime64.so.1 | grep PollNap`; when a release carries it, re-pin `ROCM_IMAGE` and drop the `nice` wrapper.
 
 ## Start only when needed
 

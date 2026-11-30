@@ -15,6 +15,7 @@ Close or release the previous user's database resources when the active user cha
 
 Treat stored events as durable product history.
 Prefer additive event evolution and backward-compatible readers over rewriting existing records.
+When a writer spreads a stored payload, write every derived optional field explicitly from the current call and delete it in the branch where it does not apply; a spread keeps stale values.
 Keep event timestamps in ISO 8601 form and preserve event ordering semantics.
 
 Use the live schema declarations in `apps/app/src/events/EventStoreProvider.tsx` as the current schema source.

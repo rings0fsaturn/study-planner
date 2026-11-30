@@ -43,7 +43,7 @@ npx --yes supabase@latest db query --linked --project-ref kabpmbhlvfbrhtbxjaua "
 
 `db push` connects to the remote Postgres through the pooler, applies each
 pending migration, and dumps the schema to diff against the previous state.
-That dump phase plus the host's flaky egress (rule 52) can make a push appear
+That dump phase plus the host's flaky egress (see [`52-github-cli-and-token.agents.md`](52-github-cli-and-token.agents.md)) can make a push appear
 stuck; give it minutes, and read `--debug` output before assuming failure.
 A final "Remote database is up to date." in a dry-run means every local
 migration is already applied remotely, including one an earlier interrupted

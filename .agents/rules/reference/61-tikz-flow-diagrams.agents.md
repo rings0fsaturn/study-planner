@@ -5,7 +5,7 @@ description: Produce inspectable vector TikZ architecture and flow diagrams for 
 
 # TikZ Flow Diagrams
 
-Read [`college/mydeliverables/TIKZ_DIAGRAM_GUIDE.md`](../../college/mydeliverables/TIKZ_DIAGRAM_GUIDE.md) before creating or revising report diagrams.
+Read [`college/mydeliverables/TIKZ_DIAGRAM_GUIDE.md`](../../../college/mydeliverables/TIKZ_DIAGRAM_GUIDE.md) before creating or revising report diagrams.
 Use standalone TikZ and vector PDF output for architecture, process, and feedback-loop diagrams.
 
 Plan the coordinate grid and routing channels before styling details.
