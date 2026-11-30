@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
       TIER: ${{ (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref_name == 'project/phase-2')) && 'nightly' || inputs.tier || 'push' }}
